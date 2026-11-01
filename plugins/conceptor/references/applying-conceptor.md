@@ -139,7 +139,11 @@ Attach or revise repeatable checks when they provide useful evidence for the con
 
 ## Execute with shared ownership
 
-Give a worker the governing meaning pointers, changed contract, settled shared interfaces, actual consumers, write boundary, and required evidence. Include what must remain valid. The worker returns unexpected dependencies rather than extending its write scope. The root integrates the full consumer path; separate component passes do not multiply into application acceptance.
+Give a worker the governing meaning pointers and relevant reasons, constraints and exceptions, changed contract, settled shared interfaces, actual consumers, write boundary, and required evidence. Include what must remain valid. The worker returns unexpected dependencies rather than extending its write scope. The root integrates the full consumer path; separate component passes do not multiply into application acceptance.
+
+For continuing work that depends on the parent's decisions and investigation, inherit the relevant context when the host supports it. A bounded assignment can use a fresh context when the assignment supplies the governing meaning and the contract above. Each worker reads the sources needed for its responsibility; the root owns the whole-capability account and supplies consequential omissions or later corrections. Independent initial review uses the [fresh review context](design-handoff.md#obtain-independent-semantic-review), without the builder's clearance verdict.
+
+Choose each worker's model and reasoning effort for its assignment under the host's policy and caller's budget. A parent's model does not determine every child's model. When OnePersonLabs is available, follow its maintained subagent guidance through the applicable host instructions for delegation, model, effort and context selection. Conceptor supplies project meaning and these local handoff requirements; the native host or caller owns agent execution and scheduling.
 
 Use the native host's producer, edit and recovery paths. Do not add a second scheduler or invalidation registry merely to coordinate this work. Keep the complete intended outcome visible through the caller's task context while finishing connected behavior. Explain its ownership, main flow, and consequential failure behavior through clear interfaces and nearby reasons, then demonstrate the affected behavior in its real consumer under existing verification rules.
 

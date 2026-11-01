@@ -103,9 +103,20 @@ the design prose; contract names alone do not establish compatibility.
 ## Obtain independent semantic review
 
 The native root or Conductor director starts one read-only reviewer using the host's
-native agent facility. Use an independent context with the original governing request,
-actual `reviewInput`, exact bindings, review template and source locations. Do not pass the planner's verdict as the review conclusion. The
+native agent facility. Use a fresh context with the original governing request and
+accepted corrections, actual `reviewInput`, exact bindings, review template and
+source locations. Exclude the planner's clearance verdict. The
 reviewer must read the governing sources and compare the actual design against them.
+
+Choose the reviewer's model and reasoning effort deliberately for the review's
+scope, uncertainty and consequences within the caller's budget and host policy.
+A planner running Astra does not require an Astra reviewer or other Astra children.
+Check the native agent interface's actual model, effort and context controls before
+launching; distinguish the requested selection from any reported runtime selection.
+When OnePersonLabs is available, follow its maintained subagent guidance through
+the applicable host instructions for this selection. Use
+`$onepersonlabs:configure-harness` only when configuration or diagnosis is needed.
+Conceptor's review requirements here remain complete without that plugin or Conductor.
 
 Ask the reviewer to identify missing obligations, candidate promotion, unsupported
 deferrals and incompatible scenarios. It must trace the most discriminating cases
