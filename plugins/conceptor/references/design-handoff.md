@@ -102,7 +102,7 @@ the design prose; contract names alone do not establish compatibility.
 
 ## Obtain independent semantic review
 
-The native root or Conductor director starts one read-only reviewer using the host's
+The native root starts one read-only reviewer using the host's
 native agent facility. Use a fresh context with the original governing request and
 accepted corrections, actual `reviewInput`, exact bindings, review template and
 source locations. Exclude the planner's clearance verdict. The
@@ -116,7 +116,7 @@ launching; distinguish the requested selection from any reported runtime selecti
 When OnePersonLabs is available, follow its maintained subagent guidance through
 the applicable host instructions for this selection. Use
 `$onepersonlabs:configure-harness` only when configuration or diagnosis is needed.
-Conceptor's review requirements here remain complete without that plugin or Conductor.
+Conceptor's review requirements here remain complete without that plugin.
 
 Ask the reviewer to identify missing obligations, candidate promotion, unsupported
 deferrals and incompatible scenarios. It must trace the most discriminating cases
@@ -161,10 +161,9 @@ repository cannot reuse it.
 
 For native work, `$conceptor:apply-change` consumes this result before dependent edits.
 Native editing tools are not intercepted; work that bypasses this entrypoint has not
-used this handoff. For Conductor, configure the command adapter described below. Its
-coordinator validates before a builder turn and before publication.
+used this handoff.
 
-## Recovery and the Conductor adapter
+## Recover the reviewed design
 
 Retain the checked input (`scope`, proposal, increment and normalized review) with the
 caller's existing task record while it has a live implementation/recovery consumer.
@@ -177,23 +176,3 @@ On resumption, recover that input and call `handoff` again. If the exact review 
 cannot be recovered, report that specific gap rather than claiming clearance or
 silently spending another model run. Remove temporary recovery copies when their
 consumer finishes or the claim is superseded; preserve authored design decisions.
-
-Conductor's optional repository setting is:
-
-```json
-{
-  "designHandoff": {
-    "command": "node",
-    "args": ["ABSOLUTE_PLUGIN_ROOT/runtime/cli.mjs", "handoff", "--request", "-"]
-  }
-}
-```
-
-Use the actual supported plugin path. Dispatch/resume supplies the checked input as
-`designHandoff`. Conductor adds the current issue identity and request revision,
-executes in the job worktree, and passes the ready implementation context to the
-original builder. Missing, stale, malformed or unavailable results block that job
-without starting a model turn. Resume with a repaired handoff preserves the original
-owner. The director prepares the handoff; a builder is not responsible for producing
-the prerequisite to its own first launch. This setting does not release interaction
-gates, holds or admission restrictions, or install/activate either plugin.

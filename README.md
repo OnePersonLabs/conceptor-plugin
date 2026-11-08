@@ -8,7 +8,7 @@ Use `$conceptor:plan-change` to investigate a change and develop a proposal thro
 
 Use `$conceptor:apply-change` to implement a direct request or a proposal. A prior plan, issue, or separate approval step is not required. The skill reconciles work on resumption against actual project files and Git state.
 
-In an active project, planning prepares the declared capability scope, checks a concrete design and bounded increment, and obtains independent source review. Implementation consumes a current `ready` handoff containing that design and fresh governing context. A direct implementation request performs this preparation inline. See [the design handoff](plugins/conceptor/references/design-handoff.md) for capability metadata, native review, and the optional Conductor adapter. The runtime invokes no models; the host owns reviewer execution, model and effort selection, context controls, and authorization. Conceptor works without OnePersonLabs or Conductor; when available, OnePersonLabs supplies general subagent policy.
+In an active project, planning prepares the declared capability scope, checks a concrete design and bounded increment, and obtains independent source review. Implementation consumes a current `ready` handoff containing that design and fresh governing context. A direct implementation request performs this preparation inline. See [the design handoff](plugins/conceptor/references/design-handoff.md) for capability metadata, native review, and recovery. The runtime invokes no models; the host owns reviewer execution, model and effort selection, context controls, and authorization. Conceptor works without OnePersonLabs; when available, OnePersonLabs supplies general subagent policy.
 
 For example, ask the agent to improve an export error while preserving the existing file when a write fails. Conceptor should trace the accepted meaning through the real export path, make the authorized change, and report the evidence and uncertainty. A stored requirement alone does not prove that the export preserves data.
 
@@ -65,8 +65,6 @@ Use `focus` to retrieve selected meaning, `revisit` to refresh discovery, and `r
 - `$conceptor:reconcile-and-learn` reconciles consequential decisions, implementation, and evidence.
 
 An external runner or issue-tracking skill owns issue access, branch and worktree assignment, commit policy, pushes, pull requests, reviews, and publication. It can pass the selected root, request, acceptance criteria, and an opaque source identity and revision to Conceptor. Conceptor does not interpret tracker IDs. These external workflow skills are separate from this plugin's implementation.
-
-Conductor can consume the handoff through its optional command adapter before builder execution and publication. The [handoff protocol](plugins/conceptor/references/design-handoff.md#recovery-and-the-conductor-adapter) describes the input and failure path. Configuration and installation do not start Conductor work or release existing gates.
 
 Create a portable package with `npm.cmd run pack:plugin` after `setup:plugin`. The plugin's own lockfile and dependency directory supply the bundled runtime. The root package supplies test tooling. Unpack the archive and use its `package` directory as the plugin root. The local marketplace uses the prepared bundle under `.plugin-build/conceptor`. `$onepersonlabs:refresh-local-plugins` prepares and installs `conceptor@conceptor` in reachable Windows and WSL user homes. Preparation requires Node.js 24+, npm, and `tar`.
 

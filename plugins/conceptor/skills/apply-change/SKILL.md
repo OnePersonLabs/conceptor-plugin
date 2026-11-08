@@ -21,7 +21,7 @@ Before dependent edits, execute `handoff` through the plugin's JSON CLI with the
 
 For a direct implementation request without this input, perform [plan-change's preparation and independent review](../plan-change/SKILL.md) inline under the existing authorization. Do not require another user planning ceremony. Missing capability metadata must be recovered from existing sources within that authority; unresolved product choices remain unresolved. A stale scope, request, design or increment requires updated preparation and bound review. A missing saved review requires recovery of the exact native result or an explicit report of the gap; do not silently repeat a model evaluation.
 
-Only `status: ready` with `format: conceptor-design-handoff/1` supplies the implementation context. Other results block dependent edits while independent safe work can continue. Native editing tools are not intercepted, so this skill cannot enforce the prerequisite for edits made outside this workflow. Conductor enforces it for builder turns it owns.
+Only `status: ready` with `format: conceptor-design-handoff/1` supplies the implementation context. Other results block dependent edits while independent safe work can continue. Native editing tools are not intercepted, so this skill cannot enforce the prerequisite for edits made outside this workflow.
 
 ## Implement and verify
 
