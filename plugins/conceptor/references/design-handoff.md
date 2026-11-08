@@ -18,8 +18,7 @@ edited detail. [The intent comparison](applying-conceptor.md#compare-intent-befo
 gives concrete examples. Completion requires artifacts and implementation to agree
 with accepted intent; current code does not automatically settle a discrepancy.
 
-This choice does not bypass a configured mandatory Conductor `designHandoff`
-adapter. A required handoff must pass the unchanged validator. Missing, stale or
+This choice does not bypass a handoff required by the caller or its bindings. A required handoff must pass the unchanged validator. Missing, stale or
 blocked required handoffs block dependent edits, including equivalent wording work.
 
 ## Prepare the governing scope

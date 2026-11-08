@@ -18,7 +18,7 @@ Inspect the affected action, data, persistence, timing, permissions, failure and
 | `Save` to `Save automatically` | Changes the promised trigger and timing. Reconcile the interaction and persistence contract, then complete required design review before dependent implementation. |
 | `Delete permanently` to `Move to trash` | Changes the promised disposal and recovery behavior. Reconcile the affected artifacts and obtain required design review before dependent implementation. |
 
-Reuse does not change the handoff validator or its bindings. Changed governing artifact bytes, request, proposal or increment can invalidate a handoff even when semantic equivalence is established. Revalidate any required handoff and recover applicable review evidence; reprepare and obtain bound review when its inputs changed. Never bypass a configured mandatory Conductor `designHandoff` adapter. A missing, stale or blocked required handoff blocks dependent edits. Continue independent safe work and report the exact dependency.
+Reuse does not change the handoff validator or its bindings. Changed governing artifact bytes, request, proposal or increment can invalidate a handoff even when semantic equivalence is established. Revalidate any required handoff and recover applicable review evidence; reprepare and obtain bound review when its inputs changed. Never bypass a handoff required by the caller. A missing, stale or blocked required handoff blocks dependent edits. Continue independent safe work and report the exact dependency.
 
 ## Recover the governing meaning
 

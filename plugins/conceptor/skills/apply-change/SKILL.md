@@ -25,7 +25,7 @@ When a design commitment is needed, perform [$conceptor:plan-change](../plan-cha
 
 Reuse a reviewed design only while its request, scope, design, increment and review bindings remain applicable. A narrative claim of prior review is insufficient. A stale scope, request, design or increment requires updated preparation and bound review. Recover a missing saved review from the exact native result or report the gap; do not silently repeat a model evaluation. Reuse verification only for the behavior and inputs it actually covers.
 
-When a handoff is required, only `status: ready` with `format: conceptor-design-handoff/1` supplies implementation context. Missing, stale or blocked required handoffs block dependent edits while independent safe work can continue. Never bypass a configured mandatory Conductor `designHandoff` adapter, including for equivalent wording changes. Native editing tools are not intercepted, so this skill cannot enforce the prerequisite outside this workflow.
+When a handoff is required, only `status: ready` with `format: conceptor-design-handoff/1` supplies implementation context. Missing, stale or blocked required handoffs block dependent edits while independent safe work can continue. Never bypass a handoff required by the caller, including for equivalent wording changes. Native editing tools are not intercepted, so this skill cannot enforce the prerequisite outside this workflow.
 
 ## Implement and verify
 
