@@ -7,6 +7,21 @@ reuse a current reviewed design for another implementation turn. Conceptor runs 
 models and stores no task state; the native host owns agent execution and the caller
 owns the task and its review result.
 
+First compare the requested outcome with relevant governing artifacts and current
+behavior. Check promises, requirements, constraints and interactions; edit size and
+file type do not establish equivalence. Inspect affected actions, data, persistence,
+timing, permissions, failure and recovery paths, and accessibility meaning. When
+meaning changes, reconcile affected artifacts and complete required independent
+design review before dependent implementation. When meaning is unchanged, reuse
+applicable reviewed design and verification and update artifacts describing the
+edited detail. [The intent comparison](applying-conceptor.md#compare-intent-before-editing)
+gives concrete examples. Completion requires artifacts and implementation to agree
+with accepted intent; current code does not automatically settle a discrepancy.
+
+This choice does not bypass a configured mandatory Conductor `designHandoff`
+adapter. A required handoff must pass the unchanged validator. Missing, stale or
+blocked required handoffs block dependent edits, including equivalent wording work.
+
 ## Prepare the governing scope
 
 Resolve the actual plugin and project roots. Invoke the packaged runtime, not a
@@ -108,21 +123,21 @@ accepted corrections, actual `reviewInput`, exact bindings, review template and
 source locations. Exclude the planner's clearance verdict. The
 reviewer must read the governing sources and compare the actual design against them.
 
-Choose the reviewer's model and reasoning effort deliberately for the review's
-scope, uncertainty and consequences within the caller's budget and host policy.
-A planner running Astra does not require an Astra reviewer or other Astra children.
-Check the native agent interface's actual model, effort and context controls before
-launching; distinguish the requested selection from any reported runtime selection.
-When OnePersonLabs is available, follow its maintained subagent guidance through
-the applicable host instructions for this selection. Use
-`$onepersonlabs:configure-harness` only when configuration or diagnosis is needed.
-Conceptor's review requirements here remain complete without that plugin.
+The host or caller owns reviewer execution, model, effort, budget and context
+controls. Follow its applicable delegation policy; Conceptor requires independent
+source review in the fresh context above, without requiring OnePersonLabs.
 
 Ask the reviewer to identify missing obligations, candidate promotion, unsupported
 deferrals and incompatible scenarios. It must trace the most discriminating cases
 through the proposed contracts and consumers. It should permit a legitimate small
 increment when the larger contracts remain credible. Source coverage that cannot
 be established remains an explicit finding or limit, not a passing assertion.
+Keep accepted meaning, proposed mechanisms and current implementation distinct.
+Inspect source access and contradictions before deciding clearance; ask only for
+unresolved material decisions. Check affected actions, data, persistence, timing,
+permissions, recovery and accessibility through their consumers. Report findings
+that change correctness, capability fit or clearance; do not expand the assignment
+with incidental cleanup or new evidence machinery.
 
 The reviewer returns `conceptor-design-review/1` with the exact bindings, its actual
 `reviewerId`, all `reviewedRefs`, `verdict` (`clear`, `findings` or `blocked`), a
@@ -159,9 +174,13 @@ and review against the new inputs. A different worktree can consume the result o
 within the same Git repository and with matching governing inputs. An unrelated
 repository cannot reuse it.
 
-For native work, `$conceptor:apply-change` consumes this result before dependent edits.
-Native editing tools are not intercepted; work that bypasses this entrypoint has not
-used this handoff.
+For native work that requires this handoff, `$conceptor:apply-change` consumes the
+ready result before dependent edits. Reuse is limited to applicable bindings and
+verification coverage. Updating a governing artifact's exact label can change its
+hash even when meaning stays the same; do not relabel a stale handoff as current or
+alter the validator to skip it. Reprepare and obtain bound review when required
+inputs changed. Native editing tools are not intercepted; work that bypasses this
+entrypoint has not used this handoff.
 
 ## Recover the reviewed design
 

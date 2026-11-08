@@ -8,7 +8,9 @@ Use `$conceptor:plan-change` to investigate a change and develop a proposal thro
 
 Use `$conceptor:apply-change` to implement a direct request or a proposal. A prior plan, issue, or separate approval step is not required. The skill reconciles work on resumption against actual project files and Git state.
 
-In an active project, planning prepares the declared capability scope, checks a concrete design and bounded increment, and obtains independent source review. Implementation consumes a current `ready` handoff containing that design and fresh governing context. A direct implementation request performs this preparation inline. See [the design handoff](plugins/conceptor/references/design-handoff.md) for capability metadata, native review, and recovery. The runtime invokes no models; the host owns reviewer execution, model and effort selection, context controls, and authorization. Conceptor works without OnePersonLabs; when available, OnePersonLabs supplies general subagent policy.
+Before editing an active project, the agent compares the requested outcome with relevant governing artifacts and current behavior. Edit size and file type do not establish unchanged meaning. Changes to a promise, requirement, constraint or interaction require artifact reconciliation and design review before dependent implementation. Equivalent wording can reuse applicable reviewed design and verification while updating artifacts that describe the exact detail. For example, `Save` to `Save changes` can preserve meaning after checking the interaction; `Save automatically` changes its promised timing.
+
+When a design commitment is needed, planning prepares the declared capability scope, checks a concrete design and bounded increment, and obtains independent source review. A direct implementation request performs this preparation inline. A required handoff must return current `ready` context; stale or blocked bindings still block dependent edits. A configured mandatory Conductor `designHandoff` adapter always applies. See [the design handoff](plugins/conceptor/references/design-handoff.md) for capability metadata, valid reuse, native review, and recovery. The runtime invokes no models; the host owns reviewer execution and authorization. Conceptor works without OnePersonLabs; when available, its writing skills can help express procedures and documentation.
 
 For example, ask the agent to improve an export error while preserving the existing file when a write fails. Conceptor should trace the accepted meaning through the real export path, make the authorized change, and report the evidence and uncertainty. A stored requirement alone does not prove that the export preserves data.
 
@@ -60,7 +62,7 @@ Use `focus` to retrieve selected meaning, `revisit` to refresh discovery, and `r
 ## Plugin skills
 
 - `$conceptor:plan-change` prepares capability scope and an independently reviewed proposal without authorizing meaning edits or implementation.
-- `$conceptor:apply-change` validates a current design handoff and implements its authorized increment, including preparation for a direct request.
+- `$conceptor:apply-change` compares requested intent with artifacts and behavior, reuses applicable design or prepares a required handoff, and implements the authorized change.
 - `$conceptor:recover-meaning` recovers governing meaning, current participants, and relevant uncertainty.
 - `$conceptor:reconcile-and-learn` reconciles consequential decisions, implementation, and evidence.
 

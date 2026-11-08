@@ -2,7 +2,23 @@
 
 Conceptor preserves what a system must do, why it matters, and where implementation and evidence bear on that meaning. Use it to make the next decision without reconstructing the full history. The shared reasoning loop is: recover relevant meaning, predict consequences, implement when authorized, compare actual effects, reconcile, and retain useful learning. Code remains revisable; an implementation discovery can justify an explicit meaning decision.
 
-Use this reference from `$conceptor:plan-change` and `$conceptor:apply-change`. Planning alone does not authorize accepted meaning changes or implementation; an explicit request can separately authorize reconciliation. The caller owns task identity, progress, and recovery. The skills execute [the design handoff](design-handoff.md): prepare the project scope, validate a proposal, obtain native independent review, and consume the validated implementation context. Scoped discovery helpers remain optional; their [request contracts](guide.md) define what they can establish. Native tools are not intercepted.
+Use this reference from `$conceptor:plan-change` and `$conceptor:apply-change`. Planning alone does not authorize accepted meaning changes or implementation; an explicit request can separately authorize reconciliation. The caller owns task identity, progress, and recovery. When a design commitment is needed, the skills execute [the design handoff](design-handoff.md): prepare project scope, validate a proposal, obtain native independent review, and consume validated implementation context. Applicable reviewed design can be reused under the conditions below. Scoped discovery helpers remain optional; their [request contracts](guide.md) define what they can establish. Native tools are not intercepted.
+
+The host or caller owns general delegation, model selection and verification policy. Conceptor owns source-grounded meaning, independent semantic review and artifact integrity. When OnePersonLabs is available, use `$onepersonlabs:write-technical` for procedures and review prompts and `$onepersonlabs:write-documentation` for reader documentation. These writing skills do not replace Conceptor's design review and are not dependencies.
+
+## Compare intent before editing
+
+Before editing, compare the requested outcome with the relevant governing artifacts and current behavior. Determine whether it changes a promise, requirement, constraint, or interaction. Do not infer equivalence from the edit's size or file type. If meaning changes, reconcile the affected artifacts and complete the required design review before dependent implementation. If meaning is unchanged, reuse applicable design clearance and verification, and update artifacts that describe the edited detail. Complete the change only when the affected artifacts and implementation agree with the accepted intent.
+
+Inspect the affected action, data, persistence, timing, permissions, failure and recovery behavior, and accessibility meaning. Read relevant Concept prose, requirements, design and interface artifacts, and current implementation. A discrepancy does not make current code the accepted specification: recover the governing decision or ask for the unresolved material decision. Do not ask the user to repeat discoverable facts.
+
+| Requested edit | Comparison and consequence |
+| --- | --- |
+| `Save` to `Save changes` | Equivalent only after the context establishes the same action, data, persistence, timing, permissions, recovery and accessibility meaning. Reuse applicable design clearance and verification; update artifacts that name the exact label. |
+| `Save` to `Save automatically` | Changes the promised trigger and timing. Reconcile the interaction and persistence contract, then complete required design review before dependent implementation. |
+| `Delete permanently` to `Move to trash` | Changes the promised disposal and recovery behavior. Reconcile the affected artifacts and obtain required design review before dependent implementation. |
+
+Reuse does not change the handoff validator or its bindings. Changed governing artifact bytes, request, proposal or increment can invalidate a handoff even when semantic equivalence is established. Revalidate any required handoff and recover applicable review evidence; reprepare and obtain bound review when its inputs changed. Never bypass a configured mandatory Conductor `designHandoff` adapter. A missing, stale or blocked required handoff blocks dependent edits. Continue independent safe work and report the exact dependency.
 
 ## Recover the governing meaning
 
@@ -143,8 +159,6 @@ Give a worker the governing meaning pointers and relevant reasons, constraints a
 
 For continuing work that depends on the parent's decisions and investigation, inherit the relevant context when the host supports it. A bounded assignment can use a fresh context when the assignment supplies the governing meaning and the contract above. Each worker reads the sources needed for its responsibility; the root owns the whole-capability account and supplies consequential omissions or later corrections. Independent initial review uses the [fresh review context](design-handoff.md#obtain-independent-semantic-review), without the builder's clearance verdict.
 
-Choose each worker's model and reasoning effort for its assignment under the host's policy and caller's budget. A parent's model does not determine every child's model. When OnePersonLabs is available, follow its maintained subagent guidance through the applicable host instructions for delegation, model, effort and context selection. Conceptor supplies project meaning and these local handoff requirements; the native host or caller owns agent execution and scheduling.
-
 Use the native host's producer, edit and recovery paths. Do not add a second scheduler or invalidation registry merely to coordinate this work. Keep the complete intended outcome visible through the caller's task context while finishing connected behavior. Explain its ownership, main flow, and consequential failure behavior through clear interfaces and nearby reasons, then demonstrate the affected behavior in its real consumer under existing verification rules.
 
 ## Compare results and reassess the premise
@@ -198,7 +212,7 @@ Keep physical hardware, native lifecycle, acoustic output, and timing claims wit
 
 ## Routine changes and useful reuse
 
-For an explanatory button-label edit whose action, state, ownership, persistence, and accessibility meaning stay unchanged, inspect current context and make the edit. Use the existing appropriate rendered check when required. No new Concept, Lens, provider query, consumer inventory, or permanent test is needed. If the label changes the action promised to the user, inspect that interaction contract.
+For an explanatory button-label edit, use [the intent comparison](#compare-intent-before-editing) before concluding that meaning is unchanged. Update artifacts that describe the exact label, reuse applicable design and verification, and use an appropriate rendered check when required. No new Concept, Lens, provider query, consumer inventory, or permanent test is needed solely because the label changed. Check reuse remains bounded to its inputs and claim; a required handoff remains required.
 
 For a new exporter already matched by a correct `src/export/*.mjs` selector, preserve the glob. Refresh membership when using the helper and inspect whether the existing check covers the new behavior. Preserve current evidence for unaffected participants; keep uncovered behavior unresolved. No new Concept is needed merely because there is a new file.
 

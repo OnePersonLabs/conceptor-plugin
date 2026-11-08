@@ -16,7 +16,7 @@ For the design path, that record also needs an accepted capability root and refe
 
 Use `$conceptor:plan-change` when you want to investigate before implementation. The agent compares relevant sources and corrections with existing meaning, checks the design against the affected capability and compatible scenarios, and returns a proposal. Small implementation steps must account for what they defer and how those capabilities still fit. Planning alone leaves meaning and implementation unchanged. If you explicitly ask to record an accepted clarification, the agent can reconcile its meaning owner without starting code; host Plan Mode and write restrictions still apply.
 
-The skill runs `prepare-design` and `check-design`, then asks the native host for an independent source review. Give that reviewer the original request and returned source context. The host's model permissions and budget still apply. A `review-required` result means structural checks succeeded; a current `ready` result from `handoff` supplies the reviewed design and selected increment that implementation consumes. [The handoff guide](../plugins/conceptor/references/design-handoff.md) describes this sequence and its recovery path.
+For a needed design commitment, the skill runs `prepare-design` and `check-design`, then asks the native host for an independent source review. Give that reviewer the original request and returned source context. The host's model permissions and budget still apply. A `review-required` result means structural checks succeeded; a current `ready` result from `handoff` supplies the reviewed design and selected increment that implementation consumes. Applicable reviewed design and verification can be reused for unchanged meaning. [The handoff guide](../plugins/conceptor/references/design-handoff.md) describes this sequence and its recovery path.
 
 Use `$conceptor:apply-change` when you want implementation. It accepts a direct request or a prior proposal; an issue, proposal, and separate approval step are not prerequisites. For example:
 
@@ -26,7 +26,9 @@ Check the failure path and explain what the evidence establishes. Keep the
 change local; do not push it.
 ```
 
-The skill recovers relevant meaning and validates the design handoff before dependent edits. For a direct request, it prepares and reviews the design inline without another approval ceremony. It then inspects the export path, implements the authorized increment, and compares the result with its actual consumer. Your host's permissions and Plan Mode remain in control. If a material choice or required independent review is unavailable, the agent reports that dependency and continues only independent safe work.
+Before editing, the skill compares the requested outcome with governing artifacts and current behavior. It checks affected actions, data, persistence, timing, permissions, recovery and accessibility; a small text edit is not automatically equivalent. Changes to a promise, requirement, constraint or interaction require reconciliation and design review before dependent implementation. For unchanged meaning, it reuses applicable reviewed design and verification and updates artifacts that describe the edited detail.
+
+For a direct request needing a design commitment, it prepares and reviews the design inline without another approval ceremony. A required handoff must be current and ready; a configured mandatory Conductor `designHandoff` adapter still applies to equivalent wording changes. The agent then implements the authorized change and compares the result with its actual consumer. Your host's permissions and Plan Mode remain in control. If a material decision or required review is unavailable, it reports that dependency and continues only independent safe work. Artifacts and implementation must agree with accepted intent before completion.
 
 ## Project and task state
 
