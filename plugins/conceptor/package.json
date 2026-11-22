@@ -11,6 +11,7 @@
   },
   "files": [
     ".codex-plugin",
+    ".claude-plugin",
     "skills",
     "references",
     "runtime"

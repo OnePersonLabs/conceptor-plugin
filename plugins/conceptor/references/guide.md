@@ -59,7 +59,7 @@ The helper returns file-based Units. They can represent coordinated functions, c
 
 ## CLI and helper requests
 
-The installed package needs Node.js 24 and its declared npm runtime dependencies. Resolve `PLUGIN_ROOT` from the actual installed plugin location. Runtime is packaged inside the plugin; do not resolve another Conceptor version or assume a workspace checkout.
+The installed package needs Node.js 24 and its declared npm runtime dependencies. Resolve `PLUGIN_ROOT` from the actual installed plugin location: the directory two levels above the loaded skill's directory. In Claude Code it is also `${CLAUDE_PLUGIN_ROOT}`. Runtime is packaged inside the plugin; do not resolve another Conceptor version or assume a workspace checkout.
 
 ```text
 node PLUGIN_ROOT/runtime/cli.mjs focus --root PROJECT --request REQUEST.json

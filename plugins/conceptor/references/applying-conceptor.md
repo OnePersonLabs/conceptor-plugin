@@ -6,6 +6,8 @@ Use this reference from `$conceptor:plan-change` and `$conceptor:apply-change`. 
 
 The host or caller owns general delegation, model selection and verification policy. Conceptor owns source-grounded meaning, independent semantic review and artifact integrity. When OnePersonLabs is available, use `$onepersonlabs:write-technical` for procedures and review prompts and `$onepersonlabs:write-documentation` for reader documentation. These writing skills do not replace Conceptor's design review and are not dependencies.
 
+Conceptor runs in Codex and Claude Code. Skill references are written `$conceptor:name`; in Claude Code invoke them as `/conceptor:name` or with the Skill tool. Native mechanisms map by host: Codex Plan Mode is Claude Code plan mode, Codex question cards are `AskUserQuestion`, and a native read-only reviewer is a Codex subagent or a Claude `Agent` subagent. The runtime itself is host-neutral and invokes no models.
+
 ## Compare intent before editing
 
 Before editing, compare the requested outcome with the relevant governing artifacts and current behavior. Determine whether it changes a promise, requirement, constraint, or interaction. Do not infer equivalence from the edit's size or file type. If meaning changes, reconcile the affected artifacts and complete the required design review before dependent implementation. If meaning is unchanged, reuse applicable design clearance and verification, and update artifacts that describe the edited detail. Complete the change only when the affected artifacts and implementation agree with the accepted intent.

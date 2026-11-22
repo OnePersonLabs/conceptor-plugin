@@ -1,0 +1,13 @@
+{
+  "name": "conceptor",
+  "owner": { "name": "OnePersonLabs" },
+  "metadata": { "description": "Conceptor shared-meaning skills for Claude Code and Codex." },
+  "plugins": [
+    {
+      "name": "conceptor",
+      "source": "./.plugin-build/conceptor",
+      "description": "Recover shared meaning, carry out native work, and reconcile scoped evidence.",
+      "category": "development"
+    }
+  ]
+}

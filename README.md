@@ -22,7 +22,7 @@ Accepted project meaning lives in `.conceptor/meaning/` as readable Markdown. Th
 
 ## Install the plugin
 
-Clone the [Conceptor repository](https://github.com/OnePersonLabs/conceptor-plugin) into a permanent directory. With Node.js 24+, npm, Git, `tar`, and Codex available, run these commands in PowerShell:
+Clone the [Conceptor repository](https://github.com/OnePersonLabs/conceptor-plugin) into a permanent directory. With Node.js 24+, npm, Git, `tar`, and Codex or Claude Code available, run these commands in PowerShell for Codex:
 
 ```powershell
 npm.cmd run plugin:prepare-local
@@ -30,9 +30,17 @@ codex plugin marketplace add .
 codex plugin add conceptor@conceptor
 ```
 
-Preparation installs runtime dependencies and creates `.plugin-build/conceptor`, the directory selected by the local marketplace. A raw remote checkout does not contain this generated bundle. See [first-use recovery](docs/getting-started.md#if-something-does-not-work).
+For Claude Code, run the same preparation, then register the same checkout:
 
-Start a fresh Codex session in the project you want to change. If `.conceptor/` is present at that repository root, the Conceptor skills can apply there. Ordinary skill discovery remains enabled; a caller that needs a specific workflow should explicitly invoke `$conceptor:plan-change` or `$conceptor:apply-change`.
+```powershell
+npm.cmd run plugin:prepare-local
+claude plugin marketplace add .
+claude plugin install conceptor@conceptor
+```
+
+Preparation installs runtime dependencies and creates `.plugin-build/conceptor`, the directory selected by both local marketplaces (`.agents/plugins/marketplace.json` for Codex, `.claude-plugin/marketplace.json` for Claude Code). A raw remote checkout does not contain this generated bundle. See [first-use recovery](docs/getting-started.md#if-something-does-not-work).
+
+Start a fresh Codex or Claude Code session in the project you want to change. If `.conceptor/` is present at that repository root, the Conceptor skills can apply there. Ordinary skill discovery remains enabled; a caller that needs a specific workflow should explicitly invoke `$conceptor:plan-change` or `$conceptor:apply-change`. In Claude Code, skills are invoked as `/conceptor:plan-change` (the `$conceptor:` form used throughout these docs is the Codex spelling).
 
 A source change, a prepared bundle, an installed plugin, and guidance loaded in a session are separate states. Updating this checkout does not refresh an installed bundle or an existing session.
 
@@ -68,7 +76,7 @@ Use `focus` to retrieve selected meaning, `revisit` to refresh discovery, and `r
 
 An external runner or issue-tracking skill owns issue access, branch and worktree assignment, commit policy, pushes, pull requests, reviews, and publication. It can pass the selected root, request, acceptance criteria, and an opaque source identity and revision to Conceptor. Conceptor does not interpret tracker IDs. These external workflow skills are separate from this plugin's implementation.
 
-Create a portable package with `npm.cmd run pack:plugin` after `setup:plugin`. The plugin's own lockfile and dependency directory supply the bundled runtime. The root package supplies test tooling. Unpack the archive and use its `package` directory as the plugin root. The local marketplace uses the prepared bundle under `.plugin-build/conceptor`. `$onepersonlabs:refresh-local-plugins` prepares and installs `conceptor@conceptor` in reachable Windows and WSL user homes. Preparation requires Node.js 24+, npm, and `tar`.
+Create a portable package with `npm.cmd run pack:plugin` after `setup:plugin`. The plugin's own lockfile and dependency directory supply the bundled runtime. The root package supplies test tooling. Unpack the archive and use its `package` directory as the plugin root. The local marketplace uses the prepared bundle under `.plugin-build/conceptor`. `$onepersonlabs:refresh-local-plugins` prepares and installs `conceptor@conceptor` in reachable Windows and WSL user homes; `--host claude` or `--host all` also refreshes Claude Code. Preparation requires Node.js 24+, npm, and `tar`.
 
 ## Language evidence
 

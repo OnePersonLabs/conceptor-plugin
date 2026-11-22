@@ -4,9 +4,9 @@ Conceptor helps your agent preserve why a change matters and compare its result 
 
 ## Prepare and install
 
-You need Git, Node.js 24 or newer, npm, `tar`, and the Codex CLI. Clone the [repository](https://github.com/OnePersonLabs/conceptor-plugin) into a permanent directory, then follow the [installation commands](../README.md#install-the-plugin). Preparation creates the local bundle used by the marketplace. These instructions describe the source workflow; they are not a prebuilt remote installation.
+You need Git, Node.js 24 or newer, npm, `tar`, and the Codex CLI or Claude Code CLI. Clone the [repository](https://github.com/OnePersonLabs/conceptor-plugin) into a permanent directory, then follow the [installation commands](../README.md#install-the-plugin). Preparation creates the local bundle used by the marketplace. These instructions describe the source workflow; they are not a prebuilt remote installation.
 
-After installation, start a fresh Codex session in the repository you want to change. Conceptor is active when `.conceptor/` exists at that repository root. A nested repository or worktree has a separate root. No separate activation command is needed.
+After installation, start a fresh Codex or Claude Code session in the repository you want to change. Conceptor is active when `.conceptor/` exists at that repository root. A nested repository or worktree has a separate root. No separate activation command is needed.
 
 For a project that has no Conceptor meaning yet, explicitly ask the agent to create its first meaning record under `.conceptor/meaning/`, capturing an agreed requirement and its reasons without changing the implementation. A tracked meaning file preserves the directory when the project is cloned; Git does not preserve empty directories.
 
@@ -41,7 +41,7 @@ Optional discovery and checks have explicit coverage limits. A recorded claim is
 ## If something does not work
 
 - **Preparation failed:** read the first reported dependency, npm, or archive error. The build uses one fixed preparation directory. If it remains after an interruption, confirm that no preparation process owns it and remove that incomplete build before retrying. A failure during bundle replacement can leave no prepared bundle; rerun preparation after resolving the reported error.
-- **A skill is missing:** confirm installation and start a fresh Codex session. Ordinary skill selection is supported, but a caller that requires a specific step should name `$conceptor:plan-change` or `$conceptor:apply-change` explicitly.
+- **A skill is missing:** confirm installation and start a fresh Codex or Claude Code session (in Claude Code, `/reload-plugins` also works). Ordinary skill selection is supported, but a caller that requires a specific step should name `$conceptor:plan-change` or `$conceptor:apply-change` explicitly.
 - **The project seems inactive:** confirm that `.conceptor/` exists at the selected repository root. Check the root when a nested repository or worktree is involved.
 - **A check is unresolved:** inspect its stated scope, coverage, and missing evidence. Missing runtime or language-provider support is not a passing result. Continue only work whose premises remain supported.
 - **A proposal lost part of the intent:** use `$conceptor:recover-meaning` with the existing source or correction pointer. The agent should distinguish missing meaning from a failure to use meaning already present, repair authorized omissions at their owner, and compare the proposal with the broader capability. A successful scoped check cannot resolve that design question.

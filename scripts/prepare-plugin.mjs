@@ -17,9 +17,9 @@ for (const key of Object.keys(npmEnvironment)) {
   if (key.toLowerCase().replaceAll('_', '-').startsWith('npm-config-allow-scripts')) delete npmEnvironment[key];
 }
 
-function run(command, args, capture = false) {
+function run(command, args, capture = false, cwd = root) {
   const result = spawnSync(command, args, {
-    cwd: root, windowsHide: true, encoding: 'utf8',
+    cwd, windowsHide: true, encoding: 'utf8',
     env: npmEnvironment,
     stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit',
   });
@@ -46,9 +46,12 @@ try {
   const packed = Array.isArray(result) ? result[0] : result['conceptor'];
   if (packed?.name !== 'conceptor' || typeof packed.filename !== 'string' || path.basename(packed.filename) !== packed.filename) throw new Error('npm pack did not return the expected plugin archive.');
   const unpacked = path.join(stage, 'package');
-  run('tar', ['-xzf', path.join(stage, packed.filename), '-C', stage]);
+  // Relative paths: GNU tar (Git Bash) treats an absolute `C:\...` archive path as a remote host.
+  run('tar', ['-xzf', packed.filename], false, stage);
+  // Codex and Claude Code read separate manifests from the same bundle; both must agree.
   const manifest = JSON.parse(await fs.readFile(path.join(unpacked, '.codex-plugin', 'plugin.json'), 'utf8'));
-  if (manifest.name !== 'conceptor') throw new Error('Prepared bundle has the wrong plugin identity.');
+  const claudeManifest = JSON.parse(await fs.readFile(path.join(unpacked, '.claude-plugin', 'plugin.json'), 'utf8'));
+  if (manifest.name !== 'conceptor' || claudeManifest.name !== manifest.name || claudeManifest.version !== manifest.version) throw new Error('Prepared bundle has the wrong or inconsistent plugin identity.');
   // Both removal targets are fixed descendants of this checkout's build directory.
   if (await fs.realpath(build) !== build || path.dirname(destination) !== build || path.dirname(stage) !== build) throw new Error('Build cleanup escaped its workspace.');
   await fs.rm(destination, { recursive: true, force: true });

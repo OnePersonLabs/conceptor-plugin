@@ -1,0 +1,9 @@
+{
+  "name": "conceptor",
+  "version": "0.1.1",
+  "description": "Recover shared meaning, carry out native work, and reconcile scoped evidence.",
+  "author": { "name": "OnePersonLabs" },
+  "license": "MIT",
+  "repository": "https://github.com/OnePersonLabs/conceptor-plugin",
+  "keywords": ["meaning", "design-review", "planning", "reconciliation"]
+}
