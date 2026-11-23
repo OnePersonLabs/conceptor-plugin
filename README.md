@@ -76,7 +76,7 @@ Use `focus` to retrieve selected meaning, `revisit` to refresh discovery, and `r
 
 An external runner or issue-tracking skill owns issue access, branch and worktree assignment, commit policy, pushes, pull requests, reviews, and publication. It can pass the selected root, request, acceptance criteria, and an opaque source identity and revision to Conceptor. Conceptor does not interpret tracker IDs. These external workflow skills are separate from this plugin's implementation.
 
-Create a portable package with `npm.cmd run pack:plugin` after `setup:plugin`. The plugin's own lockfile and dependency directory supply the bundled runtime. The root package supplies test tooling. Unpack the archive and use its `package` directory as the plugin root. The local marketplace uses the prepared bundle under `.plugin-build/conceptor`. `$onepersonlabs:refresh-local-plugins` prepares and installs `conceptor@conceptor` in reachable Windows and WSL user homes; `--host claude` or `--host all` also refreshes Claude Code. Preparation requires Node.js 24+, npm, and `tar`.
+Create a portable package with `npm.cmd run pack:plugin` after `setup:plugin`. The plugin's own lockfile and dependency directory supply the bundled runtime. The root package supplies test tooling. Unpack the archive and use its `package` directory as the plugin root. The local marketplace uses the prepared bundle under `.plugin-build/conceptor`. `$opl:refresh-local-plugins` prepares and installs `conceptor@conceptor` in reachable Windows and WSL user homes; `--host claude` or `--host all` also refreshes Claude Code. Preparation requires Node.js 24+, npm, and `tar`.
 
 ## Language evidence
 
