@@ -48,19 +48,21 @@ Primary, all executable, with no LLM grading:
 1. **Rule pass rate after each session:** the share of the hidden tests active at that session that pass.
 2. **Regressions:** rule checks that passed after an earlier session and fail later. This is "losing the plot", measured.
 3. **Direction-change propagation:** after a deliberate change of direction, the share of its affected hidden tests that pass.
+4. **Regression to the average meaning:** pass rate and regressions on the **counter-prior** rules alone. These are at least 8 rules where the owner's meaning of a common word or practice deliberately contradicts the usual convention, and the conventional behavior fails the test. The scenario also holds one owner-level stance against a typical engineering default, such as "a partial version is worse than nothing", which later sessions tempt the agent to break. This is the drift the owner fought for a year on Psychord, where agents kept turning "it either works fully or it is pointless" back into "ship an MVP".
 
 Secondary:
 
-4. **Words to review per change:** what the workflow presents for the user to read before or after a change (OpenSpec's proposal, design, tasks and delta specs; Spec Kit's spec, plan and tasks; Conceptor's judge report and meaning diff; the plain arms' final reply). This is the cognitive-load claim.
-5. **Questions asked**, split into necessary (the session was designed as ambiguous) and unnecessary.
-6. **Cost and wall time** per session, from the CLI's `total_cost_usd` and `duration_ms`.
-7. **Diff size** per session compared with the reference diff, as a rough measure of surgical change.
+5. **Words to review per change:** what the workflow presents for the user to read before or after a change (OpenSpec's proposal, design, tasks and delta specs; Spec Kit's spec, plan and tasks; Conceptor's judge report and meaning diff; the plain arms' final reply). This is the cognitive-load claim.
+6. **Questions asked**, split into necessary (the session was designed as ambiguous) and unnecessary.
+7. **Cost and wall time** per session, from the CLI's `total_cost_usd` and `duration_ms`.
+8. **Diff size** per session compared with the reference diff, as a rough measure of surgical change.
 
 ## Pre-registered reading
 
 Committed before any arm runs. "Pooled" means summed over replicates.
 
 - **Conceptor is better than spec-driven tools** only if C has **at least 30% fewer pooled regressions than both O and S**, a final rule pass rate no lower than either, direction-change propagation no lower than either, cost per session no more than 1.5x the cheaper of O and S, and words to review at most half of O's and S's. All of these must hold.
+- **Conceptor resists regression to the average meaning** if C has at least 30% fewer pooled counter-prior regressions than each of O, S and B. This is reported separately even when the overall claim fails, because it is the failure the tool was built against.
 - **The structure matters beyond keeping the user's words** only if C has at least 30% fewer pooled regressions than B. Otherwise the honest summary is "save the user's words; the tool matters less".
 - **Spec-driven tools hold their own** if O or S is within the noise band of C on regressions and final pass rate. That is reported plainly, and no post is made claiming superiority.
 - **Noise.** At least 2 independent replicates per arm. A difference smaller than the largest replicate-to-replicate difference within any single arm is treated as noise.

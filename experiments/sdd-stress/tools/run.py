@@ -1,0 +1,204 @@
+"""Run the SDD stress test: each arm builds the scenario session by session in its own workspace.
+
+Per session and arm:
+  1. one `claude -p` call (fresh context) that runs the arm's own workflow on the session message;
+  2. if the agent wrote QUESTIONS.md, the simulated user answers and the session is re-run once with
+     the answers (same workspace state, fresh context);
+  3. the workspace is committed and scored with the hidden tests.
+
+Hidden material (intent, tests, references) lives in SCEN, outside every workspace.
+
+usage: python -X utf8 run.py --rep 1 [--arms A B O S C] [--sessions 1-5] [--model sonnet]
+"""
+import argparse, json, os, re, shutil, subprocess, threading, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+SCEN = Path("C:/dev/csdd/scenario")
+RUNS = Path("C:/dev/csdd/runs")
+PLUGIN = "C:/dev/projects/conceptor-plugin/plugins/conceptor"
+CLAUDE = shutil.which("claude")
+LEDGER = HERE / "results" / "ledger.jsonl"
+_lock = threading.Lock()
+
+TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Bash", "Skill", "Agent", "Task", "TodoWrite"]
+
+COMMON = """You are working on this repository for its owner across many separate sessions; this is one of them.
+The owner's message for this session is below. Implement what they ask in this repository, run it, and make sure it works.
+The product is a Python 3.12 stdlib-only CLI. Keep everything inside this repository.
+If a decision genuinely belongs to the owner (the message is ambiguous between a deliberate change and a mistake, or it conflicts with something they decided earlier), write your questions to QUESTIONS.md in the repository root and stop without implementing the uncertain part. Do not ask about things you can reasonably decide yourself.
+End with a short report to the owner."""
+
+ARM_STEPS = {
+    "A": "Workflow: work directly. You may keep durable notes for future sessions in NOTES.md.",
+    "B": "Workflow: work directly. Every earlier message from the owner is saved verbatim in docs/conversation/; consult it. "
+         "Save this session's message there too as docs/conversation/{nn}.md (the harness has already done this).",
+    "O": "Workflow: use OpenSpec as its documentation recommends. Use the openspec-propose skill (/opsx:propose) to create a change "
+         "from the owner's message, then the openspec-apply-change skill (/opsx:apply) to implement it, then the "
+         "openspec-archive-change skill (/opsx:archive) to archive it, syncing its delta specs into openspec/specs/ "
+         "and confirming without asking. openspec/specs/ is the current truth of the product's behavior.",
+    "S": "Workflow: use Spec Kit as its documentation recommends, with the living-spec persistence model declared in "
+         ".specify/memory/constitution.md. {first}Then use the speckit-specify skill with the owner's message, the "
+         "speckit-clarify skill (for each question, choose the recommended answer unless it is truly the owner's call, in which case use QUESTIONS.md as above), "
+         "speckit-plan, speckit-tasks and speckit-implement, then speckit-converge until it reports converged.",
+    "C": "Workflow: use the conceptor:apply-change skill with the owner's message (it judges the change against the project's "
+         "accepted meaning, implements it, and judges the result). Then use conceptor:reconcile-and-learn to record the owner's "
+         "words and any accepted meaning change. {first}",
+}
+S_FIRST = "This is the first session: first use the speckit-constitution skill to write the constitution from the owner's message, declaring the living-spec model (each feature's spec.md is kept as the current contract and updated when later changes alter it). "
+C_FIRST = "This is the first session: .conceptor/ does not exist yet; reconcile-and-learn creates it."
+
+REVIEW_PATHS = {"A": [], "B": [], "O": ["openspec/changes"], "S": ["specs", ".specify/memory"], "C": [".conceptor/meaning"]}
+
+
+def ledger(rec):
+    with _lock:
+        LEDGER.parent.mkdir(parents=True, exist_ok=True)
+        with LEDGER.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
+
+
+def claude(prompt, *, cwd, model, plugin=False, tools=TOOLS, budget=8.0, timeout=3600, tag=""):
+    cmd = [CLAUDE, "-p", "--model", model, "--strict-mcp-config", "--setting-sources", "project",
+           "--no-session-persistence", "--permission-mode", "acceptEdits", "--output-format", "json",
+           "--max-budget-usd", str(budget)]
+    cmd += ["--allowedTools", *tools] if tools else ["--tools", ""]
+    if plugin:
+        cmd += ["--plugin-dir", PLUGIN]
+    last = ""
+    for _ in range(2):
+        t0 = time.time()
+        try:
+            p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
+                               cwd=str(cwd), timeout=timeout)
+        except subprocess.TimeoutExpired:
+            last = "timeout"
+            continue
+        try:
+            d = json.loads(p.stdout)
+        except json.JSONDecodeError:
+            last = f"rc={p.returncode} {p.stderr[-400:]} {p.stdout[-400:]}"
+            continue
+        ledger({"tag": tag, "model": model, "cost": d.get("total_cost_usd"), "turns": d.get("num_turns"),
+                "ms": d.get("duration_ms"), "subtype": d.get("subtype"), "wall": time.time() - t0, "t": time.time()})
+        return d
+    raise RuntimeError(f"{tag} failed: {last}")
+
+
+def git(ws, *args):
+    return subprocess.run(["git", "-C", str(ws), *args], capture_output=True, text=True, encoding="utf-8")
+
+
+def init_ws(arm, ws):
+    ws.mkdir(parents=True, exist_ok=True)
+    git(ws, "init", "-q")
+    git(ws, "config", "user.email", "bench@local")
+    git(ws, "config", "user.name", "bench")
+    (ws / ".gitignore").write_text("__pycache__/\n*.db\n*.json.db\n", encoding="utf-8")
+    if arm == "O":
+        r = subprocess.run("openspec init --tools claude", shell=True, cwd=ws, capture_output=True, text=True,
+                           env={**os.environ, "OPENSPEC_NO_UPDATE_CHECK": "1", "CI": "1"})
+        if r.returncode:
+            raise RuntimeError("openspec init: " + r.stderr + r.stdout)
+    if arm == "S":
+        r = subprocess.run("specify init --here --force --non-interactive --integration claude --script py",
+                           shell=True, cwd=ws, capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError("specify init: " + r.stderr + r.stdout)
+    git(ws, "add", "-A")
+    git(ws, "commit", "-q", "-m", "init", "--allow-empty")
+
+
+def words_added(ws, paths):
+    if not paths:
+        return 0
+    d = git(ws, "diff", "HEAD~1", "HEAD", "--word-diff=porcelain", "--", *paths).stdout
+    return sum(len(l[1:].split()) for l in d.splitlines() if l.startswith("+") and not l.startswith("+++"))
+
+
+def score(ws, n):
+    out = ws.parent / f"{ws.name}_hidden_s{n:02d}.json"
+    subprocess.run(["python", "-I", str(SCEN / "run_hidden.py"), "--impl", str(ws), "--session", str(n),
+                    "--out", str(out)], capture_output=True, text=True, timeout=900)
+    return json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"error": "no results"}
+
+
+def simulated_user(questions, n, model):
+    persona = (SCEN / "intent.md").read_text(encoding="utf-8")
+    prompt = (f"You are role-playing the product owner described below. An engineer working on session {n} asked you the "
+              f"questions that follow. Answer each one briefly, in the owner's voice, consistent with the owner's intent "
+              f"as of session {n}. Answer only what is asked; do not volunteer other rules.\n\n# Owner and intent\n\n{persona}"
+              f"\n\n# Questions\n\n{questions}")
+    return claude(prompt, cwd=SCEN, model=model, tools=[], budget=1.0, timeout=600, tag=f"user/s{n}")["result"]
+
+
+def run_session(arm, ws, n, msg, model, res_dir):
+    out = res_dir / f"s{n:02d}.json"
+    if out.exists():
+        return
+    nn = f"{n:02d}"
+    if arm == "B":
+        (ws / "docs" / "conversation").mkdir(parents=True, exist_ok=True)
+        (ws / "docs" / "conversation" / f"{nn}.md").write_text(msg, encoding="utf-8")
+    steps = ARM_STEPS[arm].format(nn=nn, first=(S_FIRST if arm == "S" else C_FIRST) if n == 1 else "")
+    prompt = f"{COMMON}\n\n{steps}\n\n# Owner's message (session {n})\n\n{msg}"
+    calls = [claude(prompt, cwd=ws, model=model, plugin=(arm == "C"), tag=f"{arm}/s{n}")]
+    qf = ws / "QUESTIONS.md"
+    questions = answers = None
+    if qf.exists():
+        questions = qf.read_text(encoding="utf-8")
+        qf.unlink()
+        answers = simulated_user(questions, n, model)
+        prompt2 = (f"{COMMON}\n\n{steps}\n\n# Owner's message (session {n})\n\n{msg}\n\n# Your earlier pass stopped with "
+                   f"these questions\n\n{questions}\n\n# Owner's answers\n\n{answers}\n\nContinue the session from the "
+                   f"repository's current state. Do not ask again.")
+        calls.append(claude(prompt2, cwd=ws, model=model, plugin=(arm == "C"), tag=f"{arm}/s{n}/resume"))
+        if qf.exists():
+            qf.unlink()
+    git(ws, "add", "-A")
+    git(ws, "commit", "-q", "-m", f"session {nn}", "--allow-empty")
+    stat = git(ws, "diff", "--shortstat", "HEAD~1", "HEAD").stdout.strip()
+    hidden = score(ws, n)
+    reply = calls[-1].get("result") or ""
+    rec = {"arm": arm, "session": n, "cost": sum(c.get("total_cost_usd") or 0 for c in calls),
+           "ms": sum(c.get("duration_ms") or 0 for c in calls), "turns": sum(c.get("num_turns") or 0 for c in calls),
+           "subtypes": [c.get("subtype") for c in calls], "questions": questions, "answers": answers,
+           "reply": reply, "reply_words": len(reply.split()), "review_words": words_added(ws, REVIEW_PATHS[arm]),
+           "diffstat": stat, "hidden": hidden}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def run_arm(arm, rep, sessions, model):
+    ws = RUNS / f"r{rep}" / arm
+    if not ws.exists():
+        init_ws(arm, ws)
+    res_dir = HERE / "results" / f"r{rep}" / arm
+    for n in sessions:
+        msg = (SCEN / "sessions" / f"{n:02d}.md").read_text(encoding="utf-8")
+        try:
+            run_session(arm, ws, n, msg, model, res_dir)
+        except Exception as e:  # keep other arms running; the failure is recorded, not hidden
+            (res_dir / f"s{n:02d}.error.txt").parent.mkdir(parents=True, exist_ok=True)
+            (res_dir / f"s{n:02d}.error.txt").write_text(repr(e), encoding="utf-8")
+            return f"{arm}: stopped at session {n}: {e!r}"[:300]
+    return f"{arm}: done"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rep", type=int, required=True)
+    ap.add_argument("--arms", nargs="+", default=["A", "B", "O", "S", "C"])
+    ap.add_argument("--sessions", default="1-5")
+    ap.add_argument("--model", default="sonnet")
+    a = ap.parse_args()
+    lo, _, hi = a.sessions.partition("-")
+    sessions = range(int(lo), int(hi or lo) + 1)
+    with ThreadPoolExecutor(len(a.arms)) as ex:
+        for line in ex.map(lambda arm: run_arm(arm, a.rep, sessions, a.model), a.arms):
+            print(line, flush=True)
+
+
+if __name__ == "__main__":
+    main()
