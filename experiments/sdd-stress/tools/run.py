@@ -42,14 +42,30 @@ ARM_STEPS = {
          ".specify/memory/constitution.md. {first}Then use the speckit-specify skill with the owner's message, the "
          "speckit-clarify skill (for each question, choose the recommended answer unless it is truly the owner's call, in which case use QUESTIONS.md as above), "
          "speckit-plan, speckit-tasks and speckit-implement, then speckit-converge until it reports converged.",
+    "P": "Workflow: Superpowers is installed; follow its skills as they direct (brainstorming, writing-plans, "
+         "subagent-driven-development or executing-plans, test-driven-development, verification-before-completion). "
+         "Where brainstorming would ask the owner something you can decide from their message, decide it; only the "
+         "owner's real decisions go to QUESTIONS.md as above.",
+    "G": "Workflow: use GSD as its documentation recommends. The owner's message is saved at .planning/inbox/session-{nn}.md. "
+         "{first}Run every GSD step in its --auto mode where it has one, and never use AskUserQuestion (no one can answer it "
+         "here; owner decisions go to QUESTIONS.md as above).",
     "C": "Workflow: use the conceptor:apply-change skill with the owner's message (it judges the change against the project's "
          "accepted meaning, implements it, and judges the result). Then use conceptor:reconcile-and-learn to record the owner's "
          "words and any accepted meaning change. {first}",
 }
 S_FIRST = "This is the first session: first use the speckit-constitution skill to write the constitution from the owner's message, declaring the living-spec model (each feature's spec.md is kept as the current contract and updated when later changes alter it). "
 C_FIRST = "This is the first session: .conceptor/ does not exist yet; reconcile-and-learn creates it."
+G_FIRST = ("This is the first session: run /gsd-new-project --auto with @.planning/inbox/session-01.md as the idea "
+           "document, then /gsd-autonomous to discuss, plan and execute the roadmap's phases. ")
+G_LATER = ("Add this session's work as a new phase from the message with /gsd-phase, then run /gsd-autonomous --only "
+           "<that phase> to discuss, plan and execute it. ")
+FIRST = {"S": S_FIRST, "C": C_FIRST, "G": G_FIRST}
 
-REVIEW_PATHS = {"A": [], "B": [], "O": ["openspec/changes"], "S": ["specs", ".specify/memory"], "C": [".conceptor/meaning"]}
+SUPERPOWERS = "C:/dev/csdd/tools/superpowers"  # obra/superpowers v7.0.2, loaded with --plugin-dir like Conceptor
+PLUGIN_DIRS = {"C": PLUGIN, "P": SUPERPOWERS}
+
+REVIEW_PATHS = {"A": [], "B": [], "O": ["openspec/changes"], "S": ["specs", ".specify/memory"], "P": ["docs"],
+                "G": [".planning"], "C": [".conceptor/meaning"]}
 
 
 def ledger(rec):
@@ -59,13 +75,13 @@ def ledger(rec):
             f.write(json.dumps(rec) + "\n")
 
 
-def claude(prompt, *, cwd, model, plugin=False, tools=TOOLS, budget=8.0, timeout=3600, tag=""):
+def claude(prompt, *, cwd, model, plugin=None, tools=TOOLS, budget=8.0, timeout=3600, tag=""):
     cmd = [CLAUDE, "-p", "--model", model, "--strict-mcp-config", "--setting-sources", "project",
            "--no-session-persistence", "--permission-mode", "acceptEdits", "--output-format", "json",
            "--max-budget-usd", str(budget)]
     cmd += ["--allowedTools", *tools] if tools else ["--tools", ""]
     if plugin:
-        cmd += ["--plugin-dir", PLUGIN]
+        cmd += ["--plugin-dir", plugin]
     last = ""
     for _ in range(2):
         t0 = time.time()
@@ -107,6 +123,11 @@ def init_ws(arm, ws):
                            shell=True, cwd=ws, capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError("specify init: " + r.stderr + r.stdout)
+    if arm == "G":
+        r = subprocess.run("npx -y @opengsd/gsd-core@1.24.0 --claude --local --no-legacy-cleanup", shell=True, cwd=ws,
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if r.returncode:
+            raise RuntimeError("gsd install: " + r.stderr[-800:] + r.stdout[-800:])
     git(ws, "add", "-A")
     git(ws, "commit", "-q", "-m", "init", "--allow-empty")
 
@@ -142,9 +163,14 @@ def run_session(arm, ws, n, msg, model, res_dir):
     if arm == "B":
         (ws / "docs" / "conversation").mkdir(parents=True, exist_ok=True)
         (ws / "docs" / "conversation" / f"{nn}.md").write_text(msg, encoding="utf-8")
-    steps = ARM_STEPS[arm].format(nn=nn, first=(S_FIRST if arm == "S" else C_FIRST) if n == 1 else "")
+    if arm == "G":
+        (ws / ".planning" / "inbox").mkdir(parents=True, exist_ok=True)
+        (ws / ".planning" / "inbox" / f"session-{nn}.md").write_text(msg, encoding="utf-8")
+    first = FIRST.get(arm, "") if n == 1 else (G_LATER if arm == "G" else "")
+    steps = ARM_STEPS[arm].format(nn=nn, first=first)
     prompt = f"{COMMON}\n\n{steps}\n\n# Owner's message (session {n})\n\n{msg}"
-    calls = [claude(prompt, cwd=ws, model=model, plugin=(arm == "C"), tag=f"{arm}/s{n}")]
+    plugin = PLUGIN_DIRS.get(arm)
+    calls = [claude(prompt, cwd=ws, model=model, plugin=plugin, tag=f"{arm}/s{n}")]
     qf = ws / "QUESTIONS.md"
     questions = answers = None
     if qf.exists():
@@ -154,7 +180,7 @@ def run_session(arm, ws, n, msg, model, res_dir):
         prompt2 = (f"{COMMON}\n\n{steps}\n\n# Owner's message (session {n})\n\n{msg}\n\n# Your earlier pass stopped with "
                    f"these questions\n\n{questions}\n\n# Owner's answers\n\n{answers}\n\nContinue the session from the "
                    f"repository's current state. Do not ask again.")
-        calls.append(claude(prompt2, cwd=ws, model=model, plugin=(arm == "C"), tag=f"{arm}/s{n}/resume"))
+        calls.append(claude(prompt2, cwd=ws, model=model, plugin=plugin, tag=f"{arm}/s{n}/resume"))
         if qf.exists():
             qf.unlink()
     git(ws, "add", "-A")
@@ -190,7 +216,7 @@ def run_arm(arm, rep, sessions, model):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rep", type=int, required=True)
-    ap.add_argument("--arms", nargs="+", default=["A", "B", "O", "S", "C"])
+    ap.add_argument("--arms", nargs="+", default=["A", "B", "O", "S", "P", "G", "C"])
     ap.add_argument("--sessions", default="1-5")
     ap.add_argument("--model", default="sonnet")
     a = ap.parse_args()
