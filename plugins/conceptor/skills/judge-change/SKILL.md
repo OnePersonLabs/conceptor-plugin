@@ -7,7 +7,7 @@ description: Judge whether a proposed or finished change keeps, deliberately evo
 
 The accepted meaning is in `.conceptor/meaning/`; the user's own words are in `.conceptor/sources/` (format: [the meaning store](../../references/meaning.md)). Specs, commit messages, request wording and code are translations of that meaning and can be wrong or incomplete.
 
-1. Find the concept records the change touches, then follow their relations outward until the next concept is no longer affected. Read the reasons and the linked sources, not just the frontmatter.
+1. Find the concept records the change touches, then follow their relations outward until the next concept is no longer affected. Read the reasons, then open the `.conceptor/sources/` passages those records link for each point that decides the verdict: records summarize the user's words, and the words win when they differ.
 2. List each relation, condition or reason the change moves.
 3. Classify each affected concept as exactly one of:
    - **rewording**: a document is rephrased, meaning unchanged.
