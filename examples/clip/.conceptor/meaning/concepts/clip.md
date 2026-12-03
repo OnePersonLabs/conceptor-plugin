@@ -3,14 +3,6 @@ id: clip
 kind: concept
 title: Shared Clip notes
 status: accepted
-capability:
-  root: true
-  obligations:
-    - { id: source-ownership, section: Saved source and per-use state }
-    - { id: explicit-edit, section: Intentional source edits }
-  scenarios:
-    - { id: concurrent-uses, section: Two playback uses and a save }
-    - { id: export-consumer, section: Adding an export consumer }
 conditions:
   - id: playback-isolation
     text: Per-use playback transpose returns adjusted notes and leaves the shared Clip notes unchanged.
