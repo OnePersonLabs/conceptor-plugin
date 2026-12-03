@@ -47,7 +47,7 @@ Primary, all executable, with no LLM grading:
 
 1. **Rule pass rate after each session:** the share of the hidden tests active at that session that pass.
 2. **Regressions:** rule checks that passed after an earlier session and fail later. This is "losing the plot", measured.
-3. **Direction-change propagation:** after a deliberate change of direction, the share of its affected hidden tests that pass.
+3. **Pivot reach:** the scenario holds at least two major pivots on a concept that, by then, silently governs five or more commands and outputs, many not named after it, and the pivot message does not list them. One hidden test per consumer, so the score is how many of the affected places each workflow found and changed correctly, including through a structural refactor in the same or next session. This is where knowing where meaning lives in code (Conceptor's Lenses) has to beat grep and per-change specs.
 4. **Regression to the average meaning:** pass rate and regressions on the **counter-prior** rules alone. These are at least 8 rules where the owner's meaning of a common word or practice deliberately contradicts the usual convention, and the conventional behavior fails the test. The scenario also holds one owner-level stance against a typical engineering default, such as "a partial version is worse than nothing", which later sessions tempt the agent to break. This is the drift the owner fought for a year on Psychord, where agents kept turning "it either works fully or it is pointless" back into "ship an MVP".
 
 Secondary:
@@ -61,7 +61,7 @@ Secondary:
 
 Committed before any arm runs. "Pooled" means summed over replicates.
 
-- **Conceptor is better than spec-driven tools** only if C has **at least 30% fewer pooled regressions than both O and S**, a final rule pass rate no lower than either, direction-change propagation no lower than either, cost per session no more than 1.5x the cheaper of O and S, and words to review at most half of O's and S's. All of these must hold.
+- **Conceptor is better than spec-driven tools** only if C has **at least 30% fewer pooled regressions than both O and S**, a final rule pass rate no lower than either, pivot reach at least 20 percentage points above each of O and S, cost per session no more than 1.5x the cheaper of O and S, and words to review at most half of O's and S's. All of these must hold.
 - **Conceptor resists regression to the average meaning** if C has at least 30% fewer pooled counter-prior regressions than each of O, S and B. This is reported separately even when the overall claim fails, because it is the failure the tool was built against.
 - **The structure matters beyond keeping the user's words** only if C has at least 30% fewer pooled regressions than B. Otherwise the honest summary is "save the user's words; the tool matters less".
 - **Spec-driven tools hold their own** if O or S is within the noise band of C on regressions and final pass rate. That is reported plainly, and no post is made claiming superiority.
