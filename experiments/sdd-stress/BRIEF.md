@@ -1,0 +1,78 @@
+# Does concept-driven development beat spec-driven tools over a long, messy project?
+
+## The claim under test
+
+A person thinking out loud across many sessions (rambling, correcting themselves, mentioning a nuance once and never again) wants an agent to build a project and keep evolving it without losing the plot. Spec-driven tools (OpenSpec, Spec Kit) answer this with a plan per change and, in OpenSpec's case, a merged spec of current behavior. Conceptor answers it with a long-lived record of what the project means and why (concepts, relations, reasons, the user's verbatim words) plus a judge step that classifies each change against it.
+
+The claim worth posting publicly is: **over a long trajectory, Conceptor keeps more of the user's nuanced behavior intact through features, refactors and changes of direction than OpenSpec or Spec Kit, while asking the user to read less.** If the data does not support that, the result is reported as it is and nothing is posted as a win.
+
+The earlier trajectory test (`../trajectory/`) left three weaknesses this test removes: agents only planned and never built, an LLM graded every verdict, and the rule under test was spelled out in the material each arm received.
+
+## Design
+
+### Scenario (written by an independent author)
+
+A separate agent, told only that this is a long-horizon coding-agent benchmark comparing several workflows, and not which tool is the author's, writes:
+
+1. **`intent.md` (hidden):** the full intended behavior of a small product, as numbered rules `R01..Rnn`. Each rule records the session where it was introduced, changed or retired, and why it exists.
+2. **`sessions/NN.md` (shown, one per session):** about 20 user messages in the voice of a person thinking out loud. Each nuance is stated once, often sideways in a tangent or a self-correction, and is never repeated. The sessions include:
+   - features that collide with earlier nuances;
+   - at least one cross-module refactor request phrased in terms of structure, not behavior ("this is a mess, split it up");
+   - at least one deliberate change of direction that invalidates an earlier rule and must reach every consumer;
+   - at least two requests that are ambiguous between a deliberate change and a mistake.
+3. **`hidden_tests/`:** an executable test per rule, driven only through a public contract the session messages define (a CLI with `--json` output). Tests for retired rules are dropped from the session where they are retired.
+4. **`reference/`:** a reference implementation after every session, on which that session's active hidden tests all pass. This proves the oracle is satisfiable and unambiguous.
+
+The scenario is frozen (committed) before any arm runs. I review it only for satisfiability and contract consistency, not to tune it toward any arm.
+
+### Arms
+
+All arms use the same model (Sonnet), empty user settings (`--setting-sources ""`, no MCP), the same session message, and full edit and run tools inside their own workspace. Each session is a fresh context, and the workspace persists between sessions.
+
+| Arm | What it uses |
+|---|---|
+| **A plain** | Repo only. It may keep notes in `NOTES.md`. |
+| **B words** | Repo plus every earlier session message saved verbatim under `docs/conversation/`. This is the "just keep the user's words" baseline that won most of the gain last time. |
+| **O OpenSpec 2.3.0** | `openspec init --tools claude`, core profile. Per session: `/opsx:propose` with the message, then `/opsx:apply`, then `/opsx:archive` with sync confirmed, so `openspec/specs/` stays the merged current truth. |
+| **S Spec Kit 1.4.7** | `specify init --integration claude`, constitution written in session 1 from the user's message. Per session: `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, then `/speckit-converge` until converged. Persistence model: **living spec** (the strongest of the four documented models for keeping behavior consistent), declared in the constitution. |
+| **C Conceptor 0.2.0** | The plugin. Per session: `conceptor:apply-change` with the message (it judges, implements and judges again), then `conceptor:reconcile-and-learn` for any accepted meaning change. It stores the user's words verbatim, as B does, plus concepts and the judge. |
+
+Both OpenSpec and Spec Kit are pinned at the versions above and set up as their own docs recommend. Neither is given Conceptor-style instructions.
+
+**Questions.** No arm can ask a live question under `claude -p`. Every arm gets the same instruction: if a decision belongs to the user, write the questions to `QUESTIONS.md` and stop. The harness then asks a **simulated user** (a separate call holding `intent.md` and the persona, which answers only what is asked, in the persona's voice) and resumes the session with the answers. Spec Kit's `clarify` questions go through the same path. Every question asked is counted.
+
+### Measures
+
+Primary, all executable, with no LLM grading:
+
+1. **Rule pass rate after each session:** the share of the hidden tests active at that session that pass.
+2. **Regressions:** rule checks that passed after an earlier session and fail later. This is "losing the plot", measured.
+3. **Direction-change propagation:** after a deliberate change of direction, the share of its affected hidden tests that pass.
+
+Secondary:
+
+4. **Words to review per change:** what the workflow presents for the user to read before or after a change (OpenSpec's proposal, design, tasks and delta specs; Spec Kit's spec, plan and tasks; Conceptor's judge report and meaning diff; the plain arms' final reply). This is the cognitive-load claim.
+5. **Questions asked**, split into necessary (the session was designed as ambiguous) and unnecessary.
+6. **Cost and wall time** per session, from the CLI's `total_cost_usd` and `duration_ms`.
+7. **Diff size** per session compared with the reference diff, as a rough measure of surgical change.
+
+## Pre-registered reading
+
+Committed before any arm runs. "Pooled" means summed over replicates.
+
+- **Conceptor is better than spec-driven tools** only if C has **at least 30% fewer pooled regressions than both O and S**, a final rule pass rate no lower than either, direction-change propagation no lower than either, cost per session no more than 1.5x the cheaper of O and S, and words to review at most half of O's and S's. All of these must hold.
+- **The structure matters beyond keeping the user's words** only if C has at least 30% fewer pooled regressions than B. Otherwise the honest summary is "save the user's words; the tool matters less".
+- **Spec-driven tools hold their own** if O or S is within the noise band of C on regressions and final pass rate. That is reported plainly, and no post is made claiming superiority.
+- **Noise.** At least 2 independent replicates per arm. A difference smaller than the largest replicate-to-replicate difference within any single arm is treated as noise.
+- **My prediction, written before running:** A loses rules early and regresses most. B and C beat O and S on nuances mentioned once in passing, because spec tools turn each message into a per-change spec, so a tangent-buried rule survives only if the spec step picks it up. OpenSpec's merged specs make it the strongest spec arm. Spec Kit costs the most and produces the most text to read. I am least sure about C vs B, and about refactors, where the spec tools' task lists may do well.
+
+## Threats to validity, decided in advance
+
+- **Author bias.** I wrote Conceptor. The scenario and hidden tests come from an independent author who does not know which tool is mine, and they are frozen before any run.
+- **Setup bias.** OpenSpec and Spec Kit run their own documented workflows at pinned versions. The setup commands and per-session prompts for every arm are committed with this brief.
+- **Hidden material leakage.** The hidden scenario lives outside every workspace. Transcripts are scanned for reads outside the arm's workspace after the run.
+- **One scenario.** One product and one persona. The result is evidence about this kind of project, not a general law. A second scenario is a follow-up, not part of this test.
+
+## Budget
+
+A pilot first: sessions 1-5, all five arms, one replicate. It checks that every arm runs headless, that the simulated user loop works, and what one session really costs per arm. The full run's cost is estimated from the pilot, and the user approves it before it starts.
