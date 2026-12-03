@@ -97,7 +97,8 @@ def init_ws(arm, ws):
     git(ws, "config", "user.name", "bench")
     (ws / ".gitignore").write_text("__pycache__/\n*.db\n*.json.db\n", encoding="utf-8")
     if arm == "O":
-        r = subprocess.run("openspec init --tools claude", shell=True, cwd=ws, capture_output=True, text=True,
+        # --scope project: 2.3.0 otherwise installs skills machine-wide, where every arm would see them.
+        r = subprocess.run("openspec init --tools claude --scope project --profile core --no-animation", shell=True, cwd=ws, capture_output=True, text=True,
                            env={**os.environ, "OPENSPEC_NO_UPDATE_CHECK": "1", "CI": "1"})
         if r.returncode:
             raise RuntimeError("openspec init: " + r.stderr + r.stdout)
