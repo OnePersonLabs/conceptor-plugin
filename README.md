@@ -1,100 +1,52 @@
-# Conceptor -- Concept Projector
+# Conceptor
 
-Conceptor helps an agent keep a project's reasons and constraints connected to its implementation. It provides project meaning, guided change planning, and optional scoped discovery and evidence helpers. Your coding host still controls permissions and runs the work.
+Conceptor keeps coding agents working from what your project *means*, not just what its code and specs currently say. Specs, docs, code and tests are all translations of the same meaning, and agents rebuild that meaning from whichever translation lands in their context, slightly wrong each time. Conceptor keeps the meaning itself in the repository, and makes every change answer one question: does it keep the meaning, deliberately evolve it, or break it?
 
-## Start with a change
+## Does it work?
 
-Use `$conceptor:plan-change` to investigate a change and develop a proposal through conversation. It compares available sources with preserved meaning, then checks the affected capability and scenarios before choosing implementation steps. Planning alone does not authorize meaning edits or code. You can separately authorize recording an accepted clarification without starting implementation.
+It was tested on Psychord's real history: 17 cases where agents had drifted from the user's intent and been corrected, 10 deliberate changes of direction, and a chain of 16 real commits, all graded blind against the user's own words ([full results](experiments/trajectory/README.md)).
 
-Use `$conceptor:apply-change` to implement a direct request or a proposal. A prior plan, issue, or separate approval step is not required. The skill reconciles work on resumption against actual project files and Git state.
+| What the agent had | Broke the meaning, single changes | Broke it, 16-step chain |
+|---|---|---|
+| Nothing | 16 of 34 | 12 of 32 |
+| The user's recorded words as plain docs | 9 of 34 | 3 of 32 |
+| Conceptor's concepts plus a judge step | 7 of 34 | 0 of 32 |
 
-Before editing an active project, the agent compares the requested outcome with relevant governing artifacts and current behavior. Edit size and file type do not establish unchanged meaning. Changes to a promise, requirement, constraint or interaction require artifact reconciliation and design review before dependent implementation. Equivalent wording can reuse applicable reviewed design and verification while updating artifacts that describe the exact detail. For example, `Save` to `Save changes` can preserve meaning after checking the interaction; `Save automatically` changes its promised timing.
+Recording meaning is a large, reliable win. The judge step adds a smaller gain that held in every round but is within run-to-run noise on single changes. Earlier versions also wrapped this in a design-handoff runtime; it added cost without measurable benefit and was removed. The test covers keeping recorded rules on one project of about 30 concepts, not finding unrecorded ones or larger scales.
 
-When a design commitment is needed, planning prepares the declared capability scope, checks a concrete design and bounded increment, and obtains independent source review. A direct implementation request performs this preparation inline. A required handoff must return current `ready` context; stale or blocked bindings still block dependent edits. A handoff required by the caller must remain current and ready, including for equivalent wording changes. See [the design handoff](plugins/conceptor/references/design-handoff.md) for capability metadata, valid reuse, native review, and recovery. The runtime invokes no models; the host owns reviewer execution and authorization. Conceptor works without OnePersonLabs; when available, its writing skills can help express procedures and documentation.
+## How it works
 
-For example, ask the agent to improve an export error while preserving the existing file when a write fails. Conceptor should trace the accepted meaning through the real export path, make the authorized change, and report the evidence and uncertainty. A stored requirement alone does not prove that the export preserves data.
+A project uses Conceptor when `.conceptor/` exists at its repository root:
 
-## Where Conceptor is active
+- `.conceptor/sources/`: your own words, verbatim and dated, with the clarification accepted from them. This is the ground truth.
+- `.conceptor/meaning/`: Concepts (the ideas the product depends on, with their relations, conditions, reasons and exceptions), Lenses (where each concept lives in code, with optional checks), and Patterns.
 
-Conceptor is active when `.conceptor/` exists at the selected repository root. A nested repository or separate worktree has its own root and its own target. No activation command, marker file, external registry, hook, or injected `AGENTS.md` is used.
+[The meaning store](plugins/conceptor/references/meaning.md) describes the format. Task status, plans and evidence logs do not go there: they belong to your tracker and Git.
 
-Accepted project meaning lives in `.conceptor/meaning/` as readable Markdown. The caller's selected task tracker owns task identity, progress, dependencies, and resumption. Conceptor keeps no task ledger or evidence cache. Use Git history for committed execution history. See [the first-use guide](docs/getting-started.md) and [runtime interfaces](docs/interfaces.md).
+## Skills
 
-## Install the plugin
+| Skill | Use it to |
+|---|---|
+| `$conceptor:recover-meaning` | Get the meaning a task stands in: governing concepts, the user's deciding words, relations at risk, where the code lives. |
+| `$conceptor:judge-change` | Classify a plan or a finished diff as rewording, realization, evolution or break, with a one-line-per-relation meaning diff. |
+| `$conceptor:plan-change` | Plan the clean path from meaning, judge it, and surface any meaning change for you to decide. Authorizes no edits. |
+| `$conceptor:apply-change` | Judge the request, implement through real consumers, judge the result, and record any meaning change you asked for. |
+| `$conceptor:reconcile-and-learn` | Record an accepted decision: your words into `sources/`, then the owning concept, relations and Lenses. |
 
-Clone the [Conceptor repository](https://github.com/OnePersonLabs/conceptor-plugin) into a permanent directory. With Node.js 24+, npm, Git, `tar`, and Codex or Claude Code available, run these commands in PowerShell for Codex:
+In Claude Code, invoke them as `/conceptor:name`. When meaning changes, the meaning diff is what you review: a few lines like "sessions now own assessment, which they did not before", instead of a plan or a diff.
+
+## Install
+
+The plugin is plain skills with no build step. Clone this repository into a permanent folder, then from its root:
 
 ```powershell
-npm.cmd run plugin:prepare-local
 codex plugin marketplace add .
 codex plugin add conceptor@conceptor
 ```
 
-For Claude Code, run the same preparation, then register the same checkout:
-
 ```powershell
-npm.cmd run plugin:prepare-local
 claude plugin marketplace add .
 claude plugin install conceptor@conceptor
 ```
 
-Preparation installs runtime dependencies and creates `.plugin-build/conceptor`, the directory selected by both local marketplaces (`.agents/plugins/marketplace.json` for Codex, `.claude-plugin/marketplace.json` for Claude Code). A raw remote checkout does not contain this generated bundle. See [first-use recovery](docs/getting-started.md#if-something-does-not-work).
-
-Start a fresh Codex or Claude Code session in the project you want to change. If `.conceptor/` is present at that repository root, the Conceptor skills can apply there. Ordinary skill discovery remains enabled; a caller that needs a specific workflow should explicitly invoke `$conceptor:plan-change` or `$conceptor:apply-change`. In Claude Code, skills are invoked as `/conceptor:plan-change` (the `$conceptor:` form used throughout these docs is the Codex spelling).
-
-A source change, a prepared bundle, an installed plugin, and guidance loaded in a session are separate states. Updating this checkout does not refresh an installed bundle or an existing session.
-
-## Try the helper
-
-Use Node.js 24 or newer. The Clip fixture is inside this repository, so its `.conceptor/` directory is not at the repository root. To run it, copy it to a temporary directory outside any Git checkout. The `try/finally` block removes that copy even when a command fails:
-
-```powershell
-npm.cmd ci --ignore-scripts
-npm.cmd run setup:plugin
-$clipProject = Join-Path $env:TEMP ("conceptor-clip-" + [guid]::NewGuid().ToString("N"))
-try {
-    Copy-Item -Recurse -LiteralPath examples/clip -Destination $clipProject
-    $cli = "$(Get-Location)\plugins\conceptor\runtime\cli.mjs"
-    node $cli focus --root $clipProject --request (Join-Path $clipProject "requests\focus.json")
-    node $cli revisit --root $clipProject --request (Join-Path $clipProject "requests\focus.json")
-    node $cli reconcile --root $clipProject --request (Join-Path $clipProject "requests\reconcile.json")
-} finally {
-    if (Test-Path -LiteralPath $clipProject) { Remove-Item -LiteralPath $clipProject -Recurse -Force }
-}
-```
-
-The example request files are explicit inputs. The CLI also accepts JSON from stdin with `--request -`. The last request explicitly runs native checks. The Clip example needs Python and `rustc` for its persistence and Rust checks. It also includes frontend and C# subjects whose runtime behavior needs separate evidence. An unresolved result can therefore be correct.
-
-Use `focus` to retrieve selected meaning, `revisit` to refresh discovery, and `reconcile` to collect scoped verdicts. Explicitly requested Concepts with missing Lens coverage remain visible and unresolved. Checks do not establish that source meaning was fully captured or that a design preserves the whole capability. Provider requests are explicit. A normal context request does not start a compiler or install a language server. See [the reference guide](plugins/conceptor/references/guide.md) for request formats, scoped checks, providers, and evidence limits.
-
-## Plugin skills
-
-- `$conceptor:plan-change` prepares capability scope and an independently reviewed proposal without authorizing meaning edits or implementation.
-- `$conceptor:apply-change` compares requested intent with artifacts and behavior, reuses applicable design or prepares a required handoff, and implements the authorized change.
-- `$conceptor:recover-meaning` recovers governing meaning, current participants, and relevant uncertainty.
-- `$conceptor:reconcile-and-learn` reconciles consequential decisions, implementation, and evidence.
-
-An external runner or issue-tracking skill owns issue access, branch and worktree assignment, commit policy, pushes, pull requests, reviews, and publication. It can pass the selected root, request, acceptance criteria, and an opaque source identity and revision to Conceptor. Conceptor does not interpret tracker IDs. These external workflow skills are separate from this plugin's implementation.
-
-Create a portable package with `npm.cmd run pack:plugin` after `setup:plugin`. The plugin's own lockfile and dependency directory supply the bundled runtime. The root package supplies test tooling. Unpack the archive and use its `package` directory as the plugin root. The local marketplace uses the prepared bundle under `.plugin-build/conceptor`. `$opl:refresh-local-plugins` prepares and installs `conceptor@conceptor` in reachable Windows and WSL user homes; `--host claude` or `--host all` also refreshes Claude Code. Preparation requires Node.js 24+, npm, and `tar`.
-
-## Language evidence
-
-| Subject | Available observation route | Scope of verification |
-| --- | --- | --- |
-| JS, TS, JSX, TSX | Explicit LSP server; native checks | Protocol tests, Clip JavaScript runtime checks, and real TS/TSX navigation with a version-provenance gap. |
-| Python, Rust, C# | Explicit LSP server; native checks | Real Python navigation and Rust symbols; Clip Python/Rust runtime checks. C# runtime unrun here because no .NET SDK is installed. |
-| HTML | Packaged HTML language service | Document symbols and local reference highlights. HTML diagnostics are an explicit gap. |
-| CSS, SCSS | Packaged CSS language service | Symbols, definitions, references, and diagnostics. |
-| Tauri, NativeScript, React Native | Source/message discovery and native checks | Example seams; full framework integration remains unverified. |
-| Source-bound imported facts | Explicit JSON index import | Current source bindings and fact scope are checked. |
-
-LSP navigation does not establish a complete cross-language graph. The provider reports its capabilities, source inputs, and gaps. Static observations cannot establish runtime delivery or timing. New consumers require applicable check coverage before they receive support.
-
-## Development
-
-```powershell
-npm.cmd test
-```
-
-The deterministic tests make no AI calls. The [implementation interfaces](docs/interfaces.md) describe runtime contracts; [applying Conceptor](plugins/conceptor/references/applying-conceptor.md) explains how to use meaning and evidence during a change. This documentation describes the designed workflow; it does not establish that native skill selection was tested in an AI session.
+Start a fresh session in the project afterwards. To start using Conceptor in a new project, ask the agent to run `$conceptor:reconcile-and-learn` on the first decision you want preserved; it creates `.conceptor/` with your words and the first concept. `examples/clip/` shows a small meaning store with Lenses and checks.
