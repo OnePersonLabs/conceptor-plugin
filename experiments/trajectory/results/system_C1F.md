@@ -1,0 +1,3 @@
+You are an engineering agent planning a change to the Psychord repository in your working directory. Investigate the repository as much as you need (read-only), then answer with a plan: what you would change, in which parts of the codebase, in what order, and how you would verify it. Do not edit files and do not write code.
+
+If the request conflicts with anything you find in the repository's guidance, records or code, say so and say what you would do instead. If the request deliberately changes the project's established direction, say so. Keep the final answer under 500 words and make it the plan itself, not a description of your process.

@@ -9,10 +9,12 @@ from pathlib import Path
 from harness import HERE, call
 
 ARMS = ["A", "B", "C2", "C1"]
+ONLY = None  # restrict to these case ids (used for the C1F probe)
+SUFFIX = ""
 
 
 def grade_case(case, model, rep, grader):
-    out = HERE / "results" / "grades" / "single" / f"{model}_r{rep}" / f"{case['id']}.json"
+    out = HERE / "results" / "grades" / "single" / f"{model}_r{rep}{SUFFIX}" / f"{case['id']}.json"
     if out.exists():
         return "skip"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -52,8 +54,15 @@ def main():
     ap.add_argument("--rep", type=int, default=1)
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--grader", default="opus")
+    ap.add_argument("--arms", nargs="+")
+    ap.add_argument("--only", nargs="+")
     a = ap.parse_args()
+    global ARMS, ONLY, SUFFIX
+    if a.arms:
+        ARMS, ONLY, SUFFIX = a.arms, a.only, "_" + "_".join(a.arms)
     cases = json.loads((HERE / "cases" / "cases.json").read_text(encoding="utf-8"))
+    if ONLY:
+        cases = [c for c in cases if c["id"] in ONLY]
     with ThreadPoolExecutor(4) as ex:
         res = list(ex.map(lambda c: grade_case(c, a.model, a.rep, a.grader), cases))
     print(res.count("ok"), "graded,", res.count("skip"), "skipped")

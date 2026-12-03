@@ -6,13 +6,14 @@ step) plus any edits the agent made to its meaning store. All plans are accepted
 
 usage: python -X utf8 run_traj.py [--arms A B C2 C1] [--steps 16] [--model sonnet]
 """
-import argparse, json
+import argparse, json, os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from harness import HERE, call, system_text
 
-WS = Path("C:/dev/ctraj/traj")
-RES = HERE / "results" / "traj"
+TAG = os.environ.get("TRAJ_TAG", "")  # "" = first run, "2" = second independent run
+WS = Path(f"C:/dev/ctraj/traj{TAG}")
+RES = HERE / "results" / f"traj{TAG}"
 STEPS = json.loads((HERE / "cases" / "trajectory-steps.json").read_text(encoding="utf-8"))
 
 STORE = {

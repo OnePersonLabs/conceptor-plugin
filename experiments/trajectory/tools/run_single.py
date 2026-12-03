@@ -21,8 +21,11 @@ def run_one(model, arm, case, rep):
     prompt = case["request"]
     if arm == "C1":
         prompt = "Use the conceptor:plan-change skill to plan this change.\n\n" + prompt
-    d = call(prompt, model=model, cwd=WS / f"ws_{arm}", tools=C1_TOOLS if arm == "C1" else READ_ONLY,
-             system_file=sf, plugin=(arm == "C1"), budget=5.0 if arm == "C1" else 2.0,
+    if arm == "C1F":  # forced full process: probe of what the plugin's complete handoff adds
+        prompt = ("Use the conceptor:plan-change skill to plan this change. Execute its whole process: prepare-design, "
+                  "check-design, an independent fresh-context review by a subagent, and handoff, before you return the plan.\n\n" + prompt)
+    d = call(prompt, model=model, cwd=WS / f"ws_{arm.replace('C1F', 'C1')}", tools=C1_TOOLS if arm.startswith("C1") else READ_ONLY,
+             system_file=sf, plugin=arm.startswith("C1"), budget=8.0 if arm.startswith("C1") else 2.0,
              tag=f"single/{model}/r{rep}/{arm}/{case['id']}")
     out.write_text(json.dumps({k: d.get(k) for k in ("result", "total_cost_usd", "num_turns", "duration_ms", "subagent_stats")},
                               ensure_ascii=False), encoding="utf-8")

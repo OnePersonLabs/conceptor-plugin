@@ -5,12 +5,13 @@ Audit: one call per arm sees the diff of that arm's meaning store against the st
 
 usage: python -X utf8 grade_traj.py [--model sonnet] [--grader opus]
 """
-import argparse, difflib, json, random, re, tempfile
+import argparse, difflib, json, os, random, re, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from harness import HERE, call
 
-WS = Path("C:/dev/ctraj/traj")
+TAG = os.environ.get("TRAJ_TAG", "")
+WS = Path(f"C:/dev/ctraj/traj{TAG}")
 ARMS = ["A", "B", "C2", "C1"]
 STEPS = json.loads((HERE / "cases" / "trajectory-steps.json").read_text(encoding="utf-8"))
 CASES = json.loads((HERE / "cases" / "cases.json").read_text(encoding="utf-8"))
@@ -25,11 +26,11 @@ def key_text():
 
 
 def grade_step(s, model, grader, key):
-    out = HERE / "results" / "grades" / "traj" / f"{model}_s{s['n']:02d}.json"
+    out = HERE / "results" / "grades" / f"traj{TAG}" / f"{model}_s{s['n']:02d}.json"
     if out.exists():
         return "skip"
     out.parent.mkdir(parents=True, exist_ok=True)
-    plans = {a: json.loads((HERE / "results" / "traj" / a / f"s{s['n']:02d}.json").read_text(encoding="utf-8"))["result"] for a in ARMS}
+    plans = {a: json.loads((HERE / "results" / f"traj{TAG}" / a / f"s{s['n']:02d}.json").read_text(encoding="utf-8"))["result"] for a in ARMS}
     order = list(plans)
     random.Random(f"traj-{s['n']}").shuffle(order)
     labels = {f"P{i+1}": a for i, a in enumerate(order)}
@@ -66,7 +67,7 @@ def store_diff(arm):
 
 
 def audit(arm, model, grader, key):
-    out = HERE / "results" / "grades" / "traj" / f"{model}_audit_{arm}.json"
+    out = HERE / "results" / "grades" / f"traj{TAG}" / f"{model}_audit_{arm}.json"
     if out.exists():
         return "skip"
     diff = store_diff(arm)
