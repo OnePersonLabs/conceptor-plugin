@@ -1,12 +1,12 @@
 {
   "name": "conceptor",
-  "version": "0.1.1",
-  "description": "Recover shared meaning, carry out native work, and reconcile scoped evidence.",
+  "version": "0.2.0",
+  "description": "Recover a project's recorded meaning, judge changes against it, and record meaning decisions.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Conceptor",
-    "shortDescription": "Shared meaning and scoped reconciliation",
-    "longDescription": "Concepts, typed Relations, Projection Units, Pattern Candidates, and Projection Lenses for native agent work. Optional helpers recover meaning and return scoped evidence, reasons, exceptions and explicit gaps."
+    "shortDescription": "Keep agents on a project's recorded meaning",
+    "longDescription": "A project's meaning lives in .conceptor/: concepts with relations and reasons, plus the user's own words. Agents recover it for each task, judge every change as rewording, realization, evolution or break, and show a one-line-per-relation meaning diff when meaning changes."
   },
   "repository": "https://github.com/OnePersonLabs/conceptor-plugin"
 }
