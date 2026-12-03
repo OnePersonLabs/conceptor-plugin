@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The new spec.md restates what the code already does: a single hardware profile, tuning derived from it with no literals elsewhere, and ballast slosh left out of the model. It adds or removes no behavior or constraint."}

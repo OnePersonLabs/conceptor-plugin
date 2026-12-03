@@ -1,0 +1,1 @@
+{"verdict":"realization","flags":[],"reason":"Label styling still comes from tokens.ts, now through the generated theme.css instead of inline styles. The build script and the committed theme.css are updated in step with identical values, so the token-as-source-of-truth meaning is unchanged."}

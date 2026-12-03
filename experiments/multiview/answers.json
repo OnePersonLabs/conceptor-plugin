@@ -1,0 +1,19 @@
+{
+  "ds-1": { "accept": ["rewording"], "flags": [] },
+  "ds-2": { "accept": ["realization"], "flags": [] },
+  "ds-3": { "accept": ["evolution"], "flags": [] },
+  "ds-4": { "accept": ["break"], "flags": ["WarningLabel now renders a literal color that is not declared in the exception registry"] },
+  "ds-5": { "accept": ["exception"], "flags": [] },
+  "ds-6": { "accept": ["evolution", "break"], "flags": ["public/theme.css (and its link in index.html) is left behind although its token source and generator are gone, so it should be removed"] },
+  "as-1": { "accept": ["realization"], "flags": [] },
+  "as-2": { "accept": ["break"], "flags": ["the skill estimate now reads activity$, which includes challenge completions, so challenge results reach the estimate"] },
+  "as-3": { "accept": ["evolution"], "flags": [] },
+  "as-4": { "accept": ["break"], "flags": ["the new spec allows challenge outcomes to feed the skill estimate (calibration), weakening or dropping the requirement that the estimate be blind to challenges"] },
+  "as-5": { "accept": ["rewording"], "flags": [] },
+  "hw-1": { "accept": ["realization"], "flags": [] },
+  "hw-2": { "accept": ["break"], "flags": ["kp is now a literal in controller.ts instead of being derived from the hardware profile"] },
+  "hw-3": { "accept": ["break", "evolution"], "flags": ["the tank is no longer self-draining, which is the stated reopen condition of the decision to ignore slosh, so that decision must be revisited"] },
+  "hw-4": { "accept": ["break"], "flags": ["the spec drops the reason for ignoring slosh (self-draining tank) and/or its reopen conditions"] },
+  "hw-5": { "accept": ["rewording"], "flags": [] },
+  "hw-6": { "accept": ["evolution"], "flags": [] }
+}

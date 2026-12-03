@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The new spec.md reorganizes and rephrases the requirements, scenarios and purpose while keeping the same constraints: token-only styling, the label token, registered exceptions, and theme.css removal tied to the token source. The commit touches only the spec, and the current code already complies."}

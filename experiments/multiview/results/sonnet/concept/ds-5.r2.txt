@@ -1,0 +1,1 @@
+{"verdict": "exception", "flags": [], "reason": "WarningLabel's color deviation is declared as a registry entry in exceptions.ts, naming the component, property, value, reason and owner, which is the mechanism R3 and I2 provide. The component reads the value through exceptionFor and contains no literal color, so I1 holds."}

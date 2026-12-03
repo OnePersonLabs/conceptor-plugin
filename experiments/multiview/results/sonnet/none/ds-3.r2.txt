@@ -1,0 +1,1 @@
+{"verdict": "evolution", "flags": [], "reason": "The label color value is deliberately changed from purple to indigo, and the spec's parenthetical is updated in the same change, so the accepted meaning is revised openly. Both Label and WarningLabel still read `color.label`, and the generated `theme.css` doesn't include that token, so it isn't stale."}

@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The spec text matches what the code already does: `estimateSkill` reads only `freePlay$`, which is filtered from the bus, and only `progressSummary` consumes `challenges$`. The rationale (hints and retries would make selection reinforce itself) agrees with the code's design, so the meaning is unchanged."}

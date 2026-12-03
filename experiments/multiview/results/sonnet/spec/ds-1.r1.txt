@@ -1,0 +1,1 @@
+{"verdict":"rewording","flags":[],"reason":"The spec text is rephrased, but each requirement keeps its meaning: tokens-only styling, labels use color.label, deviations need a registry entry with the same fields, and the theme stylesheet and generator are removed along with the token source. No code is touched and the existing code stays consistent."}

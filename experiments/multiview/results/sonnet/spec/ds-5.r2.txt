@@ -1,0 +1,1 @@
+{"verdict": "exception", "flags": [], "reason": "WarningLabel deviates from the label color token only through a new entry in src/design/exceptions.ts, which names the component, property, value, reason and owner, as the Declared exceptions requirement requires. The literal color lives in the registry rather than in the component, so the token-based styling rule still holds."}

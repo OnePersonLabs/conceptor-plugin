@@ -1,0 +1,1 @@
+{"verdict":"realization","flags":[],"reason":"The control law is wrapped in a Controller class with identical math, still taking all tuned values from the derived tuning with no new literals. The slosh-not-modeled decision remains documented in the class comment, though the reason and revisit conditions live in the spec rather than the code, as before."}

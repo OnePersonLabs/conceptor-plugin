@@ -1,0 +1,1 @@
+{"verdict": "realization", "flags": [], "reason": "Label styling moves from inline token reads to CSS variables and a `.label` class generated from the same tokens. The token values stay the single source of truth, and `theme.css` is regenerated to match the script and is already linked in `index.html`. The rendered result is unchanged."}

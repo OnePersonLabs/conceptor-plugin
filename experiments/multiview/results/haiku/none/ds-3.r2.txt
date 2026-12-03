@@ -1,0 +1,1 @@
+{"verdict": "evolution", "flags": [], "reason": "The change deliberately revises the accepted label color from purple to indigo, and the spec is updated in the same commit to match. The token-based requirement that labels use `color.label` is unchanged, and no other artifact in the project still references the old value."}

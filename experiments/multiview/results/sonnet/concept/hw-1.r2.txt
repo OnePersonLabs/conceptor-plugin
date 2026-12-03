@@ -1,0 +1,1 @@
+{"verdict": "realization", "flags": [], "reason": "The control law is wrapped in a Controller class that still takes all tuned values from derive.ts, with no new literals. The slosh note stays in the doc comment, though its reason and reopen conditions are not recorded there, as before. Behavior is unchanged apart from per-instance filter state.", "flags": []}

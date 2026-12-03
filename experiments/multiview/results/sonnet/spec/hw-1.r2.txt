@@ -1,0 +1,1 @@
+{"verdict": "realization", "flags": [], "reason": "The control law is wrapped in a Controller class with the same gains, filter and current clamp, all still taken from the derived tuning. No literals are added, the hardware profile is untouched, and the slosh simplification and its comment are carried over unchanged."}

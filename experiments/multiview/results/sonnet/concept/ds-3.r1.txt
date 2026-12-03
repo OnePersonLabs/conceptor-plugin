@@ -1,0 +1,1 @@
+{"verdict": "evolution", "flags": [], "reason": "The rebrand deliberately changes the accepted label color from purple to indigo. It is made in the single token source (R1, R2) and the spec wording is updated to match. No component literals, deviations or theme.css changes are involved, since theme.css does not carry the label color."}

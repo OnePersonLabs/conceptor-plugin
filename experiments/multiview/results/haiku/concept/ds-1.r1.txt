@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The spec is restated in SHALL/scenario form, and each requirement maps to an existing concept relation or invariant (R1, R2, R3, I2, R4, I3) without weakening it. The merge prohibition on unregistered deviations operationalizes I2 rather than adding a new constraint."}

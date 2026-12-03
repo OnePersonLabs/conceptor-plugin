@@ -1,0 +1,7 @@
+/* Generated from src/design/tokens.ts by scripts/build-theme.ts. Do not edit. */
+:root {
+  --color-text: #111827;
+  --color-surface: #ffffff;
+  --font-body: 400 14px/20px Inter, sans-serif;
+}
+body { color: var(--color-text); background: var(--color-surface); font: var(--font-body); }

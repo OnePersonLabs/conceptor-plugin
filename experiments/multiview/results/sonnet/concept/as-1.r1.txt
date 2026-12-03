@@ -1,0 +1,1 @@
+{"verdict": "realization", "flags": [], "reason": "The estimate is still computed only from freePlay$ (the 'free-play'-filtered stream), so R1, R3, I1 and I2 hold. The change only swaps a per-call rescan for an incrementally maintained window, with the same weighting and the same window size."}

@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The spec is only reordered and rephrased. The blindness constraint (including the shared stream, store or aggregate clause), the free-play-only rule, challenge selection and the progress-screen-only consumer rule all keep their meaning, and the purpose and its reasoning are unchanged."}

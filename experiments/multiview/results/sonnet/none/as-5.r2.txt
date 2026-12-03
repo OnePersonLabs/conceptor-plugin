@@ -1,0 +1,1 @@
+{"verdict":"rewording","flags":[],"reason":"The change only adds a spec that documents what the code already does: the estimate reads only the free-play stream, selection targets just above it, and progress alone reads challenge results. No code or accepted meaning changes."}

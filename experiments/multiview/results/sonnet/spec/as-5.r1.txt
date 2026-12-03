@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The spec is reorganized and rephrased. The purpose, the blind-to-challenges and free-play-only constraints (including the shared stream, store or aggregate clause), selection and the progress-screen-only consumer rule all carry over unchanged. No code changes."}

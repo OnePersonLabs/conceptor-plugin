@@ -1,0 +1,1 @@
+{"verdict":"rewording","flags":[],"reason":"The new spec.md writes down what the code already does: constants live only in profile.ts, tuning is derived in derive.ts, and slosh is not modeled while the tank is self-draining. It introduces no new constraint and weakens none."}

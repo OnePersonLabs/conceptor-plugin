@@ -1,0 +1,1 @@
+{"verdict": "evolution", "flags": [], "reason": "The label color is deliberately changed from purple to indigo, and the spec requirement is updated in the same change. Labels still render via the `color.label` token, and the generated `theme.css` doesn't include that token, so nothing is left stale."}

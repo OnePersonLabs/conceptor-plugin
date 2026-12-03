@@ -1,0 +1,1 @@
+{"verdict": "realization", "flags": [], "reason": "The estimate still reads only from the free-play stream (`freePlay$`, filtered to 'free-play'), so the blind-to-challenges and unaided-inputs requirements hold. The change only swaps a rescan for an incrementally maintained window with the same weighting formula."}

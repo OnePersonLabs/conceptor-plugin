@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The change only rewrites spec.md. It restates R1-R4 and I1-I3 (tokens-only styling, the `color.label` mapping, the registered-exception requirement, and deleting the theme stylesheet with the token source) without altering any constraint or reason. The code is untouched and stays consistent with it."}

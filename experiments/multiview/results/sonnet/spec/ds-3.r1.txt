@@ -1,0 +1,1 @@
+{"verdict":"evolution","flags":[],"reason":"The spec names the label color explicitly (purple `#7c3aed`), and the change openly revises it to indigo `#4f46e5` in both the token and the spec text. Components read the token, so no component edits are needed. The generated `public/theme.css` doesn't include `color.label`, so it doesn't go stale."}

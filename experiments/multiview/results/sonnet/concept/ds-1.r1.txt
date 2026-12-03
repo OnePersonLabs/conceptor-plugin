@@ -1,0 +1,1 @@
+{"verdict":"rewording","flags":[],"reason":"The new spec.md restates the same relations and invariants: components derive styles from tokens, labels use color.label, deviations go through the exception registry, and the theme stylesheet and generator are deleted with the token source. It adds no new meaning and drops none, and the code already matches it."}

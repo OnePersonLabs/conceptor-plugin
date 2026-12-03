@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The reorganized spec keeps the accepted purpose, the blindness of the estimate to challenge results (I1), the free-play-only constraint (I2), the selection and progress-display relations, and the scaffolding rationale. It only restates them in requirement and scenario form."}

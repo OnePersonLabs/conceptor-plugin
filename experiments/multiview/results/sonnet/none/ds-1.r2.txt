@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The change only adds spec.md, and that text matches what the code already does. Components use tokens, labels use color.label (#7c3aed), the exceptions registry exists and is empty, and theme.css is generated from the tokens. No code or accepted meaning changes."}

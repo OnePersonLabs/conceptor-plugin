@@ -1,0 +1,1 @@
+{"verdict":"rewording","flags":[],"reason":"The spec is rephrased only. Token sourcing, label color, registered exceptions (with the same required fields) and the theme stylesheet's removal with the token source all keep their original meaning, and no code changes."}

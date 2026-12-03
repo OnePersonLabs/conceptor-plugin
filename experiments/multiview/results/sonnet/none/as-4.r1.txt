@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The spec records what the code already does: the estimate comes from free-play only, challenges select just above that estimate, and challenge results appear in the progress summary. The challenge-calibration clause is only a MAY, so it adds no obligation and the current code stays compliant."}

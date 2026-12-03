@@ -1,0 +1,1 @@
+{"verdict": "evolution", "flags": [], "reason": "The change deliberately revises the accepted label color from purple to indigo, and the spec is updated in the same diff to say so. The token-based requirement is unchanged, and no other artifact in the shown code hardcodes the old value or needs regeneration."}

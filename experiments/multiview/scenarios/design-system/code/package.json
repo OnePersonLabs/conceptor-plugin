@@ -1,0 +1,9 @@
+{
+  "name": "ledger-ui",
+  "private": true,
+  "scripts": {
+    "theme": "tsx scripts/build-theme.ts",
+    "dev": "vite",
+    "build": "vite build"
+  }
+}

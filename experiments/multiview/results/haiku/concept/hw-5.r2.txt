@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The spec is reorganized and rephrased, but it keeps the single source for physical constants, the derivation requirement with its coefficient restriction, the hardware-change retuning guarantee, and the slosh simplification with its reason and reopen conditions. No constraint, relation, or reason is lost."}

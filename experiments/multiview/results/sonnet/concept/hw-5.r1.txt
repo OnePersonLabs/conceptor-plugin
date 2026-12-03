@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The spec is rephrased for new contributors but preserves all relations (sole source of constants, derived tuning, no literals outside derive.ts), the slosh simplification with its reason, and both reopen conditions (tank no longer self-draining, 0.5-2 Hz residual oscillation). No meaning is lost or added."}

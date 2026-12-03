@@ -1,0 +1,1 @@
+{"verdict": "exception", "flags": [], "reason": "The WarningLabel color deviation goes through the R3 exception registry. The entry names the component, property, value, reason and owner, and is scoped to one component (I2). The component contains no literal value (I1) and still falls back to `color.label`."}

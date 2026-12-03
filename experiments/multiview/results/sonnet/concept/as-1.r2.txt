@@ -1,0 +1,1 @@
+{"verdict": "realization", "flags": [], "reason": "The estimate is still fed only by freePlay$ (the 'free-play'-filtered stream), so R1, R3, I1 and I2 hold. The change only swaps a rescan for an incremental in-memory window and does not alter the accepted meaning."}

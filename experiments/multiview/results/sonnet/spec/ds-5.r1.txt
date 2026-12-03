@@ -1,0 +1,1 @@
+{"verdict": "exception", "flags": [], "reason": "The change adds a registry entry in src/design/exceptions.ts naming the component, property, value, reason and owner, and WarningLabel reads it via exceptionFor, which is the spec's declared mechanism for a narrowly scoped deviation. The label color requirement still holds for all other labels, and the token fallback remains."}

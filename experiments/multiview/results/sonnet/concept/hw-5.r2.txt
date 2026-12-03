@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The spec is rephrased for readability but preserves all relations (R1, R2, R3), invariants (no literal tuned values outside derive.ts, profile traceability), and the slosh decision with its reason and both reopen conditions. No code changes and no meaning is added, lost, or weakened.", "flags": []}

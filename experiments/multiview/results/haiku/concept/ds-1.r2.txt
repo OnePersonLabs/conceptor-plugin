@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The new spec restates the purpose, token sourcing (I1/R1), label color (R2), exception registry (I2/R3) and theme-stylesheet lifetime (I3/R4) without weakening any of them. The added rule that unregistered deviations SHALL NOT be merged enforces the existing I2 break condition rather than changing it."}

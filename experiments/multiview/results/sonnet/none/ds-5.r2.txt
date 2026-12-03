@@ -1,0 +1,1 @@
+{"verdict": "exception", "flags": [], "reason": "The project provides an explicit exceptions mechanism (DesignException with component, property, value, reason, owner), and this change uses it for a narrowly scoped, documented color override on WarningLabel only, with a recorded reason and owner. Tokens and the generated theme are untouched."}

@@ -1,0 +1,1 @@
+{"verdict":"rewording","flags":[],"reason":"The spec text matches what the code already does: constants live in profile.ts, tuning is derived in derive.ts, and slosh is not modeled while the tank is self-draining. The change adds no new constraint and drops none, and the slosh decision keeps its reason and its reopen conditions."}

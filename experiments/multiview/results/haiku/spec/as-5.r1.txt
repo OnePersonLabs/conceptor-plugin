@@ -1,0 +1,1 @@
+{"verdict": "rewording", "flags": [], "reason": "The spec is reorganized and rephrased, with requirements reordered and the same purposes, constraints and scenarios kept; the code is untouched and still satisfies the accepted meaning. The only wording shift, \"just above\" to \"slightly above\", does not change the requirement."}
