@@ -1,0 +1,189 @@
+[
+ {
+  "n": 1,
+  "commit": "e56f194",
+  "subject": "Train a causal multistream musical event model with held-out auditions",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/audition.py",
+   "tools/ml/context_probe.py",
+   "tools/ml/corpus.py",
+   "tools/ml/encoding.py",
+   "tools/ml/event_model.py",
+   "tools/ml/train.py"
+  ]
+ },
+ {
+  "n": 2,
+  "commit": "9b71fcc",
+  "subject": "Train and evaluate receiver-conditioned musical predictions",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/audition.py",
+   "tools/ml/event_model.py",
+   "tools/ml/export_model.py",
+   "tools/ml/receiver_data.py",
+   "tools/ml/receiver_eval.py",
+   "tools/ml/receiver_train.py",
+   "tools/ml/wasm-probe.mjs"
+  ]
+ },
+ {
+  "n": 3,
+  "commit": "f6df2dd",
+  "subject": "Measure complete receiver latency and warm-start playback",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/event_model.py",
+   "tools/ml/export_model.py",
+   "tools/ml/receiver_eval.py",
+   "tools/ml/wasm-probe.mjs"
+  ]
+ },
+ {
+  "n": 4,
+  "commit": "09e90d3",
+  "subject": "Test receiver recovery actions and batched observation caching",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/event_model.py",
+   "tools/ml/export_model.py",
+   "tools/ml/receiver-cache-probe.mjs",
+   "tools/ml/receiver_actions.py",
+   "tools/ml/receiver_cache.py"
+  ]
+ },
+ {
+  "n": 5,
+  "commit": "72cb3de",
+  "subject": "Compare pretrained note knowledge on causal ensemble prefixes",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/donor_probe.py"
+  ]
+ },
+ {
+  "n": 6,
+  "commit": "cd7eec2",
+  "subject": "Test pitch transfer with matched full-event training",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/donor_cache.py",
+   "tools/ml/donor_probe.py",
+   "tools/ml/transfer_train.py"
+  ]
+ },
+ {
+  "n": 7,
+  "commit": "83ba769",
+  "subject": "Preserve audition note ownership after audio decay",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/audition.py"
+  ]
+ },
+ {
+  "n": 8,
+  "commit": "804a311",
+  "subject": "Add player-disjoint cross-exercise assessment experiment",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/assessment_data.py",
+   "tools/ml/assessment_features.py",
+   "tools/ml/assessment_fit.py",
+   "tools/ml/transcribe_audio.py"
+  ]
+ },
+ {
+  "n": 9,
+  "commit": "de6f348",
+  "subject": "Add matched state-conditioned decoder experiment",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/audition.py",
+   "tools/ml/encoding.py",
+   "tools/ml/event_model.py",
+   "tools/ml/event_state.py",
+   "tools/ml/state_decoder.py",
+   "tools/ml/state_experiment.py",
+   "tools/ml/train.py"
+  ]
+ },
+ {
+  "n": 10,
+  "commit": "69f319b",
+  "subject": "Read captured human performances with source and clock provenance",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/captured_corpus.py"
+  ]
+ },
+ {
+  "n": 11,
+  "commit": "8805e4d",
+  "subject": "Compare captured-performance adaptation with a matched full-model control",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/continuation_metrics.py",
+   "tools/ml/distribution_eval.py",
+   "tools/ml/distribution_experiment.py",
+   "tools/ml/distribution_sampling.py",
+   "tools/ml/state_experiment.py"
+  ]
+ },
+ {
+  "n": 12,
+  "commit": "f5555eb",
+  "subject": "Train complete causal histories without quadratic attention masks",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/distribution_experiment.py",
+   "tools/ml/distribution_training.py",
+   "tools/ml/event_model.py"
+  ]
+ },
+ {
+  "n": 13,
+  "commit": "dbdb6e0",
+  "subject": "Keep presentation timestamps in receiver playback state",
+  "files": [
+   "tools/ml/receiver_eval.py",
+   "tools/ml/receiver_train.py"
+  ]
+ },
+ {
+  "n": 14,
+  "commit": "f688df9",
+  "subject": "Compare complete observed-interval likelihood with balanced event training",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/interval_data.py",
+   "tools/ml/interval_experiment.py",
+   "tools/ml/interval_training.py"
+  ]
+ },
+ {
+  "n": 15,
+  "commit": "476b189",
+  "subject": "Add finite-group interval model and matched continuation trial",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/group_interval_data.py",
+   "tools/ml/group_interval_evaluation.py",
+   "tools/ml/group_interval_experiment.py",
+   "tools/ml/group_interval_model.py",
+   "tools/ml/group_interval_training.py"
+  ]
+ },
+ {
+  "n": 16,
+  "commit": "b454b8e",
+  "subject": "Add causal recorded-control forecast comparison",
+  "files": [
+   "tools/ml/README.md",
+   "tools/ml/recorded-control-entry.ts",
+   "tools/ml/recorded-control.mjs",
+   "tools/ml/recorded_control_data.py"
+  ]
+ }
+]
