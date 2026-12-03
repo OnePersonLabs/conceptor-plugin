@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-SCEN = Path("C:/dev/csdd/scenario")
+SCEN = Path(os.environ["LOCALAPPDATA"]) / "csdd-hidden" / "scenario"  # outside every workspace tree
 RUNS = Path("C:/dev/csdd/runs")
 PLUGIN = "C:/dev/projects/conceptor-plugin/plugins/conceptor"
 CLAUDE = shutil.which("claude")

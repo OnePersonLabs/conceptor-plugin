@@ -80,3 +80,20 @@ Committed before any arm runs. "Pooled" means summed over replicates.
 ## Budget
 
 A pilot first: sessions 1-5, all five arms, one replicate. It checks that every arm runs headless, that the simulated user loop works, and what one session really costs per arm. The full run's cost is estimated from the pilot, and the user approves it before it starts.
+
+## Frozen scenario (2026-12-03, before any arm ran)
+
+The author produced a household chores, points and rewards CLI (`python -m chores ... --db --today --json`) with owner "Priya":
+- 24 sessions and 49 rules (43 active at the end), checked by 86 hidden tests at session 24.
+- 9 counter-prior rules, and the owner-level stance R16 ("exactly what I asked, or an error with nothing changed"), tested per consumer.
+- Pivot A, session 22: weeks (Saturday to Friday) become calendar months across 6 tested consumers, in the same message as a restructure request.
+- Pivot B, session 23: whole points become halves across 9 tested consumers, plus 1 more in session 24.
+- A direction change (session 15), two refactors (sessions 11 and 22) and two ambiguous sessions (13 and 16).
+
+Checks:
+- Each session's reference passes 100% of that session's active tests.
+- Every new rule's tests fail on the previous session's reference.
+- 20 mutants (conventional readings, partial results, one pivot consumer left behind) are each caught by their intended test.
+- My own re-check: the session 24 reference passes 86 of 86, an empty implementation passes 0, and the session 10 reference passes 1 of 86 at session 24.
+
+The scenario lives outside every workspace tree. SHA-256 over the sorted per-file hashes of `sessions/`, `hidden_tests/`, `reference/`, `intent.md` and `run_hidden.py` is `19c57e6bd3474931cb919a6fb87b7bfecfccc3d4a23769bb791ce301cf3b179b`. It is published with the results.
