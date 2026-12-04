@@ -41,3 +41,9 @@ Each setup writes a plan of at most 200 words; nothing is built. Two repetitions
 - R's links are the scenario's own dependency data, so they are complete and correct. In real use Conceptor has to build them, and this test does not measure how well it does.
 - 400 short decisions is about 25,000 tokens. That is far smaller than months of real conversation, so "stuffing works here" would not show it works at that size.
 - One invented project, one model, two repetitions.
+
+## Addendum
+
+**Workload variant, added 2026-12-05 before any run, at the owner's suggestion.** In the setups above the request arrives right after the decisions, which is the best case for a log in context. Real work puts a long stretch of other material in between. A fourth level, "400w", repeats depth 400 with about 80,000 tokens of real source code (from the MIT-licensed beets project) placed between the decisions and the request, framed as files read earlier in the session. All three setups get the same material; R still looks its records up when the request arrives. This approximates distance within a long session. It does not simulate compaction, which can drop the log entirely.
+
+Reading: the workload variant **hurts stuffing** if S or SC falls at least 15 points from depth 400 to 400w while R falls by less than 5. Otherwise it is reported as no clear effect.
