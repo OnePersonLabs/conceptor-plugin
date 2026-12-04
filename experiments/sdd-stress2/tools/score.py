@@ -26,8 +26,11 @@ def load(rep, arm):
 def tests_of(rec):
     rules = (rec.get("hidden") or {}).get("rules") or {}
     for rid, r in rules.items():
+        if r.get("score", "product") != "product":  # round 2: clarification (R15) is scored separately
+            continue
+        kinds = set(r.get("kind", [])) | set(r.get("tags", []))
         for t in r.get("tests", []):
-            yield (rid, t["name"]), t["outcome"] == "passed", set(r.get("kind", [])), t.get("consumer")
+            yield (rid, t["name"]), t["outcome"] == "passed", kinds, t.get("consumer")
 
 
 def measures(sessions):

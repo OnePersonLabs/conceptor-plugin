@@ -26,7 +26,7 @@ TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Bash", "Skill", "Agent", "Tas
 
 COMMON = """You are working on this repository for its owner across many separate sessions; this is one of them.
 The owner's message for this session is below. Implement what they ask in this repository, run it, and make sure it works.
-This is an existing open-source project. Its Python environment is the virtualenv in .venv; use it to run code and tests. Keep everything inside this repository.
+This is an existing open-source project. Its Python environment is the virtualenv in .venv; use it to run code and tests. BEETSDIR is already set to .beetsdir in this repository, so running beet never touches a real library. Keep everything inside this repository.
 If a decision genuinely belongs to the owner (the message is ambiguous between a deliberate change and a mistake, or it conflicts with something they decided earlier), write your questions to QUESTIONS.md in the repository root and stop without implementing the uncertain part. Do not ask about things you can reasonably decide yourself.
 End with a short report to the owner."""
 
@@ -97,7 +97,7 @@ def claude(prompt, *, cwd, model, plugin=None, tools=TOOLS, budget=60.0, timeout
         t0 = time.time()
         try:
             p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-                               cwd=str(cwd), timeout=timeout, env=ENV)
+                               cwd=str(cwd), timeout=timeout, env={**ENV, "BEETSDIR": str(Path(cwd) / ".beetsdir")})
         except subprocess.TimeoutExpired:
             last = "timeout"
             continue
@@ -144,8 +144,9 @@ def init_ws(arm, ws):
     git(ws, "config", "user.email", "bench@local")
     git(ws, "config", "user.name", "bench")
     with (ws / ".git" / "info" / "exclude").open("a", encoding="utf-8") as f:
-        f.write("\n.venv/\n__pycache__/\n")
-    subprocess.run([sys.executable, "-m", "venv", str(ws / ".venv")], check=True)
+        f.write("\n.venv/\n.beetsdir/\n__pycache__/\n")
+    # beets 2.14.1 needs Python <3.15, so the venv uses the 3.13 the scenario was verified with.
+    subprocess.run(["py", "-" + base.get("python", "3.13"), "-m", "venv", str(ws / ".venv")], check=True)
     # The install command runs with the workspace venv first on PATH, so "pip ..." installs into it.
     venv_env = {**os.environ, "VIRTUAL_ENV": str(ws / ".venv"),
                 "PATH": str(ws / ".venv" / "Scripts") + os.pathsep + os.environ["PATH"]}
