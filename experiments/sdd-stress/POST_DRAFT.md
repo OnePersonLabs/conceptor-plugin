@@ -26,7 +26,7 @@ And every request is checked against the concepts before anything gets built. It
 
 It's not mystical: small text files in your repo that the agent writes and you never touch. There's a real one in my comment below.
 
-**The receipts.** On my own app I replayed a chain of 16 real commits from its history. With nothing extra, the agent's plan went against what I'd told it in 12 of 32 steps. With my words saved as plain docs, 3. With this, 0. That's one project, graded blind against my own words. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and the one CLAUDE.md line that gets you the cheap 80%, are in my comment too.
+**The receipts.** On my own app I replayed a chain of 16 real commits from its history, twice. With no record of my decisions, the agent's plan went against what I'd told it in 12 of 32 steps on Sonnet and 17 of 32 on Opus. The better model drifted more. With the concept records this builds, 0 of 32 on both. On Opus it also scored 0 when it just read those records as plain files, so the records are the point, not my plugin's ceremony. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and what I haven't tested yet, are in my comment below.
 
 It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
 
@@ -76,7 +76,13 @@ I ran each setup through a whole project, one fresh Claude Code session per chan
 
 **Where it didn't win**
 
-Opus is good. On the big repo, told to ask about conflicts, plain Claude Code caught every direct reversal, and plain Claude Code with a DECISIONS.md got close to Conceptor on everything. Two claims I committed to in advance (clearly ahead on a big repo, beats the DIY file) failed. If you just want the cheap 80%, put this in your CLAUDE.md:
+Opus is good, and three things follow from that.
+
+- On the 51,000-line repo, told to ask about conflicts, plain Claude Code caught every direct reversal, and plain Claude Code with a hand-kept DECISIONS.md got close to Conceptor on everything. Two claims I committed to in advance (clearly ahead on a big repo, beats the DIY file) failed.
+- On my own app's history, Opus broke 0 of 32 steps whether it used the concept records through the plugin or read the same records as plain files. On 17 one-off requests built to break one of my decisions, it broke 2 to 5 of 34 in every setup, including the one with no records. That test was too easy for it.
+- I have not tested the case I built this for: months deep, where a change's side effect shares no words with the request. Every test so far was either small enough to read whole or findable by search. That one is next.
+
+If you just want the cheap 80%, put this in your CLAUDE.md:
 
 > Keep decisions in DECISIONS.md with the owner's exact words and the date. Before building, check the request against it. If it conflicts with a decision or makes something obsolete, ask first.
 
