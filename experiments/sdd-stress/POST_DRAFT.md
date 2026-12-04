@@ -1,16 +1,16 @@
 # Draft: Reddit post (not posted)
 
-Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. Fallback title if the joke lands badly: "Conceptor keeps what your project means (concepts, how they relate, where they live in the code) and your coding agent works from that. No spec docs to write."
+Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. Plainer fallback title: "Conceptor keeps what your project means (concepts, how they relate, where they live in the code) and your coding agent works from that"
 
-**Title:** Fellow cynical devs, this plugin definitely solves all your problems, for sure this time
+**Title:** Coding agents lose the plot once your project gets big. I think I solved it.
 
 ---
 
-It won't, obviously. What it does: Conceptor keeps what your project means (concepts, how they relate, where they live in the code) and the agent works from that. No spec docs to write.
+Fellow cynical devs: yes, this is definitely the plugin that solves all your problems, for sure this time. I know how that title sounds. I still mean it.
 
-I think spec-driven development stores the wrong thing, and this is me trying my best to make something actually new. Don't take my word for it: I tested it against Spec Kit, OpenSpec and Superpowers, and I'll show you where it lost. It's my own plugin, free and MIT, for Claude Code and Codex. And if you'd rather not burn tokens on some nobody's plugin, the cheap 80% is one CLAUDE.md line, further down.
+Conceptor keeps what your project means (concepts, how they relate, where they live in the code) and makes the agent work from that. No spec docs to write. It's my own plugin, free and MIT, for Claude Code and Codex. I tested it against Spec Kit, OpenSpec and Superpowers, and I'll show you where it lost too. And if you'd rather not burn tokens on some nobody's plugin, the cheap 80% is one CLAUDE.md line, further down.
 
-**What I think is wrong**
+**All the shit you end up doing yourself**
 
 Past a certain project size, I'm the only one who knows how the whole thing fits together. The agent builds today's request over what I told it three weeks ago, and I'm the one saying "by the way, that means the thing over here is no longer needed." Left alone, it wanders an endless maze of its own tests, half-refactoring things and adding slop forever. My music app got rewritten four times this way.
 
