@@ -54,12 +54,14 @@ Keep each answer to a line, with no defensiveness.
 
 Lead-in for the try-it prompt (TRY_IT.md), in your words: "Does this solve all your problems and feed your cat? Find out in one prompt:"
 
+**The angle that landed (Dec 4, 2026: "I think you might have nailed it").** Pitch the one idea every symptom comes from, then let the symptoms and test numbers be what falls out of it. The idea: code, specs, docs and tests are all translations of what you meant; the agent rebuilds the meaning from whichever one lands in context, slightly wrong each time; a spec tool adds one more translation that you have to keep in sync. Conceptor keeps the meaning itself (concepts, how they relate, where they live in the code), built from chat, with no spec docs to write. The title is the self-aware joke alone, and the first line says what it does. Say "plugin", not "Claude Code plugin", so Codex users don't scroll past.
+
 What did not land with you, so don't repeat it:
 - **Narrowing to one demo.** Framing the whole thing as "the agent forgot a rule" is too narrow, even though the benchmark's trap is about one rule. The trap is proof, not the pitch.
 - **Abstract phrasing.** Lines like "a rule", "hand-maintaining a map" or "each change makes sense on its own" are abstract or dramatic and don't connect to a real scenario.
 - **Catchphrase titles.** A title has to name tangible things: spec-driven development, the tools, Claude Code.
 - **The shrug.** Without context, the failure reads as "that's AI for you". The pitch has to show that the information was there and a real check fixes it.
-- **Micro problems in the headline.** A title or image headline that zooms in on one thing ("stops it undoing a decision", "caught what Spec Kit caught") reads as "some nobody tool for some edge annoyance" and loses the reader at once. Lead with the mountain: the project gets too big for the agent to keep straight and you end up as the guardian of the specs. Single features and test results are proof underneath.
+- **Symptoms in the headline.** A title or image headline that zooms in on one symptom or one result ("stops it undoing a decision", "caught what Spec Kit caught", even "guardian of the specs" on its own) reads as "some nobody tool for some edge annoyance". The reader is also weighing an unknown repo against tools with a bajillion stars, and their own time and tokens, so a small pain never wins.
 
 ## Why meaning has to be relational (H for the idea, M for the consequence)
 

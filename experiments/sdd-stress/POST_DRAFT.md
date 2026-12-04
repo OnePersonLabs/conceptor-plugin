@@ -1,33 +1,41 @@
 # Draft: Reddit post (not posted)
 
-Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. Fallback title if the joke lands badly: "A Claude Code plugin for when your project gets too big for the agent to keep straight and you end up as the guardian of the specs".
+Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. Fallback title if the joke lands badly: "Conceptor keeps what your project means (concepts, how they relate, where they live in the code) and your coding agent works from that. No spec docs to write."
 
-**Title:** Fellow cynical devs, this Claude Code plugin definitely solves all your problems, for sure this time. Specifically the one where your project gets too big for the agent to keep straight and you end up as the guardian of the specs.
+**Title:** Fellow cynical devs, this plugin definitely solves all your problems, for sure this time
 
 ---
 
-It won't, obviously. But it's the first thing that got me out of that job, so here it is: Conceptor, my own plugin, free and MIT, for Claude Code and Codex. And if you'd rather not burn tokens on some nobody's plugin, the cheap 80% is one CLAUDE.md line, and it's further down.
+It won't, obviously. What it does: Conceptor keeps what your project means (concepts, how they relate, where they live in the code) and the agent works from that. No spec docs to write.
 
-**The problem**
+I think spec-driven development stores the wrong thing, and this is me trying my best to make something actually new. Don't take my word for it: I tested it against Spec Kit, OpenSpec and Superpowers, and I'll show you where it lost. It's my own plugin, free and MIT, for Claude Code and Codex. And if you'd rather not burn tokens on some nobody's plugin, the cheap 80% is one CLAUDE.md line, further down.
 
-Past a certain project size, I'm the only one who remembers what was decided. The agent builds today's request over what I told it three weeks ago, and I'm the one who has to say "by the way, that means the thing over here is no longer needed." Left alone, it's stuck in an endless maze of its own tests, half-refactoring things and adding slop forever. My music app got rewritten four times this way.
+**What I think is wrong**
 
-I tried Spec Kit, OpenSpec and GSD. I don't have the fucking time or attention span to maintain spec docs built for an enterprise team, and it didn't even work. I still ended up being the guardian of the specs.
+Past a certain project size, I'm the only one who knows how the whole thing fits together. The agent builds today's request over what I told it three weeks ago, and I'm the one saying "by the way, that means the thing over here is no longer needed." Left alone, it wanders an endless maze of its own tests, half-refactoring things and adding slop forever. My music app got rewritten four times this way.
 
-**What it does**
+I tried Spec Kit, OpenSpec and GSD. I don't have the fucking time or attention span to maintain spec docs built for an enterprise team, and it didn't even work. I still ended up as the guardian of the specs.
 
-While you work, the agent writes down what you decided, in your words, in small files in the repo you never touch. It keeps the concepts your project is about, how they relate (what depends on what, what replaced what), and lenses: where each concept lives in the code. Before building a request, it checks whether the request undoes a decision or makes something elsewhere obsolete, and asks if so. In my head it's the ion cannon from Command & Conquer: map what the change touches, zap what it made obsolete, paint in the rest.
+Here's why I think that happens. Code, specs, docs and tests are all translations of what you meant. The agent rebuilds your meaning from whichever translation lands in its context, slightly wrong each time. A spec tool adds one more translation, and somebody has to keep it in sync with the rest. That somebody is you.
 
-And you can ask the project "how is this supposed to work, and why?" and get the spec back, with your own words as the reason.
+**What Conceptor keeps**
 
-**How it did against the spec tools**
+The meaning itself, built from your chat as you work. Three things, in small files in the repo that you never write or maintain:
 
-I'm trying my best to make a real, new contribution here, but don't take my word for it. I ran each setup through a whole project, one fresh Claude Code session per change, with hidden tests written by a separate agent: a small app on Sonnet, then 15 rounds of changes to beets (a real 51,000-line repo) on Opus. The image has the short version:
+- concepts: the things your project is about, and what you decided about them, in your own words;
+- relationships: what depends on what, what replaced what;
+- lenses: where each concept lives in the code.
 
-- **It catches what the spec tools miss.** Early on the owner said point changes only count from now on. Twelve sessions later they asked to "fix everyone's balances". Conceptor and Spec Kit stopped and asked, 7 times out of 7. OpenSpec built right over it every time, with the rule sitting in its own spec.
-- **A quarter of the reading.** Spec Kit is the only one that matched that catch, and on the big repo it made you read about 3,200 words of specs and plans per session. Conceptor: about 750, and you write none of it.
-- **Half the cost.** $24 for the big repo against Spec Kit's $45. GSD burned more on its first session than Conceptor did on a whole 24-session project.
-- **The project actually answers.** Asked 13 "how does this work, and why?" questions, the finished repo got 25 of 26 right. Plain Claude Code got 15, and mostly couldn't say why.
+Every request gets checked against that before anything is built, and the result gets checked after.
+
+**What falls out of that**
+
+I ran each setup through a whole project, one fresh Claude Code session per change, with hidden tests written by a separate agent: a small app on Sonnet, then 15 rounds of changes to beets (a real 51,000-line repo) on Opus. The image has the numbers.
+
+- **It knows when a request undoes something you decided.** Early on the owner said point changes only count from now on. Twelve sessions later they asked to "fix everyone's balances". Conceptor and Spec Kit stopped and asked, 7 times out of 7. OpenSpec built right over it every time, with the rule sitting in its own spec.
+- **It knows what a change makes obsolete.** In my head it's the ion cannon from Command & Conquer: map what the change touches, zap what it made obsolete, paint in the rest. Told to rip a feature out for good, it removed the flags, the config options and the docs, then asked whether a neighboring feature should go too. Plain Claude Code left the old flags lying around as stubs.
+- **The project can explain itself.** Asked 13 "how does this work, and why?" questions, the finished repo got 25 of 26 right, with the owner's own words as the reason. Plain Claude Code got 15, and mostly couldn't say why.
+- **You read a quarter of the docs and write none.** About 750 words per session against Spec Kit's 3,200, at $24 against its $45. GSD burned more on its first session than Conceptor did on a whole 24-session project.
 
 **Where it didn't win**
 
@@ -54,4 +62,4 @@ claude plugin marketplace add .
 claude plugin install conceptor@conceptor
 ```
 
-I wrote this with Claude's help; the numbers come from the transcripts. How do you keep an agent from building over something you decided a month ago?
+I wrote this with Claude's help; the numbers come from the transcripts. Does storing the meaning itself match what's gone wrong on your bigger projects, or am I telling on myself?

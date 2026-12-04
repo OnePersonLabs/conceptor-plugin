@@ -5,7 +5,7 @@
   :root{--bg:#141413;--card:#1d1d1b;--ink:#f4f3ee;--ink2:#c2c1b9;--muted:#96958d;--line:#2c2c2a;--me:#2f9e44;--meink:#4cc764;--them:#6b6a65;--bad:#d9534f}
   *{box-sizing:border-box;margin:0;padding:0}
   body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:48px 48px 40px}
-  h1{font-size:42px;line-height:1.15;font-weight:700;margin-bottom:12px}
+  h1{font-size:44px;line-height:1.15;font-weight:700;margin-bottom:12px}
   .sub{font-size:24px;color:var(--ink2);margin-bottom:34px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
   .p{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 28px 24px}
@@ -23,12 +23,12 @@
   .foot{margin-top:28px;font-size:22px;color:var(--muted);line-height:1.45}
   .foot b{color:var(--ink2)}
 </style></head><body>
-  <h1>When a project gets too big for Claude Code to keep straight, spec tools make you the guardian of the specs. Conceptor keeps what you meant and how the pieces fit, so you don't have to.</h1>
-  <div class="sub">My plugin against Spec Kit, OpenSpec and Superpowers. Fresh session for every change, hidden tests by a separate agent.</div>
+  <h1>Specs, docs and code are all translations of what you meant. Conceptor keeps the meaning itself and your coding agent works from that.</h1>
+  <div class="sub">Concepts, how they relate, and where they live in the code, built from your chat. No spec docs to write. A plugin for Claude Code and Codex. Below: what falls out of that, against Spec Kit, OpenSpec and Superpowers.</div>
   <div class="grid">
     <div class="p">
-      <h2>Stopped before undoing something you'd decided</h2>
-      <div class="ctx">small app, Sonnet, 7 tries each</div>
+      <h2>It knows when a request undoes a decision</h2>
+      <div class="ctx">stopped and asked first · small app, Sonnet, 7 tries each</div>
       <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">7/7</span></div>
       <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">7/7</span></div>
       <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:0"></div></div><span class="v bad">0/7</span></div>
@@ -36,15 +36,15 @@
       <div class="r"><span class="n">Plain</span><div class="bw"><div class="b" style="width:0"></div></div><span class="v bad">0/7</span></div>
     </div>
     <div class="p">
-      <h2>Spec and plan words you read per session</h2>
-      <div class="ctx">51k-line real repo, Opus</div>
+      <h2>You read a quarter of the docs, and write none</h2>
+      <div class="ctx">spec and plan words per session · 51k-line repo, Opus</div>
       <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:24%"></div></div><span class="v">757</span></div>
       <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:60%"></div></div><span class="v">1,895</span></div>
       <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">3,178</span></div>
     </div>
     <div class="p">
-      <h2>"How does this feature work, and why?" answered right</h2>
-      <div class="ctx">13 questions on the finished repo, blind judge</div>
+      <h2>The project can explain itself</h2>
+      <div class="ctx">"how does this work, and why?" · 13 questions, blind judge</div>
       <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:96%"></div></div><span class="v">25/26</span></div>
       <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:92%"></div></div><span class="v">24/26</span></div>
       <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:81%"></div></div><span class="v">21/26</span></div>
@@ -52,7 +52,7 @@
       <div class="r"><span class="n">Plain</span><div class="bw"><div class="b" style="width:58%"></div></div><span class="v">15/26</span></div>
     </div>
     <div class="p">
-      <h2>Cost for the whole project</h2>
+      <h2>It costs about half of Spec Kit</h2>
       <div class="ctx">51k-line repo, 15 sessions, notional API prices</div>
       <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:53%"></div></div><span class="v">$24</span></div>
       <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:71%"></div></div><span class="v">$32</span></div>
@@ -61,5 +61,5 @@
       <div class="ctx" style="margin:16px 0 0">GSD spent 4.5x Conceptor's whole small-app run on its first session alone.</div>
     </div>
   </div>
-  <div class="foot"><b>Where it didn't win:</b> on Opus, plain Claude Code with a DECISIONS.md and one CLAUDE.md line got close to all of this. Every number, transcript and the failed claims are in the repo.</div>
+  <div class="foot"><b>Where it didn't win:</b> on Opus, plain Claude Code with a DECISIONS.md and one CLAUDE.md line got close to all of this. Fresh session for every change, hidden tests by a separate agent. Every number and the failed claims are in the repo.</div>
 </body></html>
