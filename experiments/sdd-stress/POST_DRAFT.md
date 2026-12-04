@@ -26,9 +26,13 @@ The part that got me: the four that failed weren't missing anything.
 
 So the fix isn't more notes or more warnings. It's a step that actually runs: before building, check the request against what was already decided, and ask when it would change something.
 
-That's what Conceptor does. It's a set of skills for Claude Code and Codex. It keeps a small record in the repo of the project's decisions, with the reasons and the owner's exact words. Every change goes through a judge step that reads the decisions the request touches, before and after the code changes, and asks whether the change keeps, deliberately changes, or quietly breaks each one. Only a change to a decision comes back to you as a question.
+That's what Conceptor does. It's a set of skills for Claude Code and Codex. It keeps a small record in the repo of the project's decisions, with the reasons and the owner's exact words. Every change goes through a judge step that reads the decisions the request touches, before and after the code changes, and asks whether the change keeps, deliberately changes, or quietly breaks each one. Only a change to a decision comes back to you as a question. You don't write specs or approve plans: you talk to the agent as usual, and it records your decisions in your own words.
 
-Here's the start of what it actually wrote in session 16, trimmed:
+Here's the difference in session 16. Plain Claude Code reported back:
+
+> `chore edit Vacuum --points 8` now fixes everyone's balances. It re-pays every past vacuuming completion at the new price.
+
+No mention of the rule it had just broken. Conceptor wrote this instead, trimmed:
 
 > Nothing was implemented. "Editing a chore's points fixes everyone's balances" reverses things you decided earlier:
 > - Session 4: `chore edit --points` is forward-only; "things already done keep what they earned."
