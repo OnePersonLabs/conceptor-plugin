@@ -2,13 +2,13 @@
 
 Post first in r/ClaudeCode, as a text post with the image at the top.
 
-**Title:** A Claude Code plugin that stops your agent from quietly building over decisions you already made
+**Title:** A Claude Code plugin that keeps track of your project's decisions without spec docs, tested against Spec Kit, OpenSpec and Superpowers
 
-Image: `post/trap.png`, headline "OpenSpec had the decision in its spec. It built over it anyway."
+Image: `post/trap.png`, headline "A later request breaks an earlier decision. Which setups noticed?"
 
 ---
 
-I got tired of being the guardian of my own specs. I tried spec tools because my agent kept losing the plot once a project got big. A month later I had a folder of markdown to write, read and keep current, and I was still the one catching it when the agent wandered off.
+I got tired of being the guardian of my own specs. I tried spec tools (Spec Kit, OpenSpec, GSD) because my agent kept losing the plot once a project got big. A month later I had a folder of markdown to write, read and keep current, and I was still the one catching it when the agent wandered off.
 
 I assumed the agent was just forgetting things. So I tested it, and that's not what's happening.
 
