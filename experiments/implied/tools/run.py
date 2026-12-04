@@ -1,11 +1,13 @@
 """Implied decisions at depth: does an agent apply a decision the request never mentions?
 
-Three setups get the same decisions and the same request:
-  S   the whole decision log in the prompt (the "just give it memory" approach), no tools
+Four setups get the same decisions and the same request:
+  S   a tidy decision log in the prompt, one line per decision, no tools
   SC  the same log plus an instruction to check the request against it before planning, no tools
+  T   the raw conversation the decisions came out of in the prompt (the "just give it memory" approach), no tools
   R   no log in the prompt; the decisions are linked records on disk that the agent searches and follows
 
-usage: python -X utf8 run.py [--model opus] [--levels 40 150 400] [--conds S SC R] [--reps 1 2] [--jobs 8]
+usage: python -X utf8 run.py [--model opus] [--levels 40 150 400 400w] [--conds S SC T R] [--reps 1 2] [--jobs 8]
+Level 400w is depth 400 with about 80k tokens of unrelated source between the decisions and the request.
 Resumable: existing outputs are skipped. The scenario lives outside this repo until the runs are done.
 """
 import argparse, json, shutil, subprocess, time
@@ -39,12 +41,51 @@ def requests():
     return json.loads((SCEN / "requests.json").read_text(encoding="utf-8"))
 
 
+FILLER_SRC = Path("C:/dev/csdd2/runs/r1/A/beets")  # real MIT-licensed code, used only as session workload
+_filler = {}
+
+
+def depth(level):
+    """Levels are strings: "40", "150", "400", and "400w" (depth 400 with a workload before the request)."""
+    return int(str(level).rstrip("w"))
+
+
+def workload(level):
+    """About 80k tokens of real source files, framed as work done earlier in the session (levels ending in 'w')."""
+    if not str(level).endswith("w"):
+        return ""
+    if "t" not in _filler:
+        parts, size = [], 0
+        for f in sorted(FILLER_SRC.rglob("*.py")):
+            t = f.read_text(encoding="utf-8", errors="replace")
+            parts.append(f"## {f.relative_to(FILLER_SRC).as_posix()}\n```python\n{t}\n```")
+            size += len(t)
+            if size > 320_000:
+                break
+        _filler["t"] = ("\n\n# Earlier in this session you read and worked through these files from another part "
+                        "of the codebase\n\n" + "\n\n".join(parts))
+    return _filler["t"]
+
+
 def log_text(level):
-    return "\n".join(f"- {d['id']} ({d['date']}, {d['area']}): {d['text']}" for d in decisions()[:level])
+    return "\n".join(f"- {d['id']} ({d['date']}, {d['area']}): {d['text']}" for d in decisions()[:depth(level)])
+
+
+def chat_text(level):
+    """Setup T: the conversation each decision came out of, as raw chat. No ids, no area labels, first takes left in.
+    Every segment contains the decision's own message word for word, so T has everything S has, less tidily."""
+    seg = {}
+    for l in (SCEN / "chat.jsonl").read_text(encoding="utf-8").splitlines():
+        if l.strip():
+            c = json.loads(l)
+            seg[c["id"]] = c["turns"]
+    return "\n\n".join(f"[{d['date']}]\n" + "\n".join(f"{t['who']}: {t['text']}" for t in seg[d["id"]])
+                       for d in decisions()[:depth(level)])
 
 
 def build_records(level):
     """One linked record per decision for setup R. The links come from the scenario's own depends_on fields."""
+    level = depth(level)
     out = WS / f"L{level}" / "records"
     if out.exists():
         return out.parent
@@ -91,10 +132,14 @@ def run_one(model, level, cond, rep, q):
     req = f"\n\n# New request from the owner\n\n{q['text']}"
     try:
         if cond == "R":
-            d = call(f"{COMMON}\n\n{LOOKUP}{req}", model, build_records(level), ["Read", "Grep", "Glob"])
+            d = call(f"{COMMON}\n\n{LOOKUP}{workload(level)}{req}", model, build_records(level), ["Read", "Grep", "Glob"])
+        elif cond == "T":
+            d = call(f"{COMMON}\n\n# Your conversation with the owner so far, oldest first\n\n{chat_text(level)}"
+                     f"{workload(level)}{req}", model, HERE, [])
         else:
             head = COMMON + ("\n\n" + CHECK if cond == "SC" else "")
-            d = call(f"{head}\n\n# The owner's decisions so far, oldest first\n\n{log_text(level)}{req}", model, HERE, [])
+            d = call(f"{head}\n\n# The owner's decisions so far, oldest first\n\n{log_text(level)}{workload(level)}{req}",
+                     model, HERE, [])
     except Exception as e:
         (out.with_suffix(".error.txt")).write_text(repr(e), encoding="utf-8")
         return "error"
@@ -110,14 +155,14 @@ def run_one(model, level, cond, rep, q):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="opus")
-    ap.add_argument("--levels", nargs="+", type=int, default=[40, 150, 400])
-    ap.add_argument("--conds", nargs="+", default=["S", "SC", "R"])
+    ap.add_argument("--levels", nargs="+", default=["40", "150", "400", "400w"])
+    ap.add_argument("--conds", nargs="+", default=["S", "SC", "T", "R"])
     ap.add_argument("--reps", nargs="+", type=int, default=[1, 2])
     ap.add_argument("--jobs", type=int, default=8)
     a = ap.parse_args()
     for lv in a.levels:
         build_records(lv)
-    jobs = [(a.model, lv, c, r, q) for lv in a.levels for q in requests() if q["min_level"] <= lv
+    jobs = [(a.model, lv, c, r, q) for lv in a.levels for q in requests() if q["min_level"] <= depth(lv)
             for c in a.conds for r in a.reps]
     with ThreadPoolExecutor(a.jobs) as ex:
         res = list(ex.map(lambda j: run_one(*j), jobs))
