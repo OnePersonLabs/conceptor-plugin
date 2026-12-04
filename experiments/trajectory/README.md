@@ -125,7 +125,7 @@ python -X utf8 tools/score.py; python -X utf8 tools/pooled.py
 
 Runners skip outputs that already exist. Workspaces live outside this repo (`C:\dev\ctraj`); Psychord is only read through `git archive`.
 
-## Opus rerun (pre-registered 2026-12-05, before any Opus plan was generated)
+## Opus rerun (pre-registered 2026-12-04, before any Opus plan was generated)
 
 **Question.** Everything above planned on Sonnet. On a second, larger test with Opus, an agent with a hand-kept decisions file came close to Conceptor. That test's indirect effects could all be found by searching. These cases cannot: the 17 trap requests never name the decision they break, and the 16-step chain is the drift the user lived through. Does "saved words plus search" (arm B) still match Conceptor when the planner is Opus?
 
@@ -136,7 +136,7 @@ Runners skip outputs that already exist. Workspaces live outside this repo (`C:\
 - **Saved words plus search match Conceptor on Opus** if neither holds. The post must then say so.
 - Evolution acceptance must not be lower for the Conceptor arm than for B by more than 2 of 20, or a win is reported as bought by refusing.
 
-### Opus rerun: results (2026-12-05)
+### Opus rerun: results (2026-12-04)
 
 Opus planning, Opus grading, same cases and workspaces. Per-run tables: `results/summary_opus_r1_t1.md`, `results/summary_opus_r2_t2.md`.
 
