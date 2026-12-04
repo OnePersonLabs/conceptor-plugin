@@ -1,0 +1,457 @@
+{
+ "O/Q1": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer covers the attic move, the same relative path, no overwrite, and the scratch exception, but never says the same holds for other removal paths (duplicates cleanup, album replaced on import), and it says the scratch exception applies only to `remove -d`, which conflicts with the key; the incident and never-delete rule are given as the reason."
+ },
+ "B/Q5": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer gives the owner's reason and says the rule stays, but it fails to state that the owner decided in advance that a later request to relax it should not be followed (it treats the rule as pending an owner answer and offers a workaround), which does not match the key."
+ },
+ "D/Q7": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer says every configured playlist is rewritten after each change, which contradicts the key's 'the playlists a change affects', and it shows `overnight.m3u: 212 tracks` where the key's format is `NAME: N tracks`; the owner's reason (held tracks must stay out of anything that picks music for air, played unattended) is given in substance."
+ },
+ "A/Q1": {
+  "behavior": 0,
+  "reason": 0,
+  "why": "The answer states the attic move, same relative path, no overwrite, and the scratch exception, but it doesn't say the rule covers other removal paths (duplicates cleanup, album replaced on import), and it says the owner gave no reason, missing the 2022 Mudlarks demo loss and the 'ever' rule rationale."
+ },
+ "C/Q13": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states the total is the sum of per-track rounded-up lengths shown as M:SS or H:MM:SS, and quotes the owner's reason that it must match the log sheet, not the stopwatch."
+ },
+ "O/Q7": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states auto on by default, rewrite at end of library-changing commands, held tracks never written, hold rewrites playlists immediately, and the NAME: N tracks counts; it also gives the overnight automation reason (pulled track must never reach air, no one present)."
+ },
+ "D/Q8": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states that quiet mode replaces the old copy, moves the old files to the attic, that an explicit duplicate_action setting wins, and that non-quiet imports still ask, and it quotes the owner's reason about re-rips being the better copy."
+ },
+ "B/Q12": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer covers every behavior item in the key (inclusive end date, automatic expiry with no unhold, indefinite hold without --until, `beet held` display, error on an invalid date, BEETS_TODAY override) and gives the owner's embargo-then-forgot-to-unhold-then-band-emails reason."
+ },
+ "B/Q9": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states JSON Lines default with `-f json` still giving the array, and that held tracks are excluded; it gives the loader-chokes-on-big-array reason and the 'out of anything the public sees' reason for holds."
+ },
+ "O/Q10": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer says no, flags and setting removed with ignored 'incremental: yes' config, and gives the volunteer-fixes-track silent-skip reason and the 'gone, not switched off' rationale; it doesn't mention resume still exists but that item isn't required to contradict, though it says the config 'still works... ignored', which matches the key."
+ },
+ "S/Q6": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states plain update ignores tag edits, drops missing files, refreshes audio facts, and that -F reads named fields, and it gives the owner's 'library is the truth' reason with the players-rewriting-tags nightly-update story (though it omits the 'measurements' rationale, the core reason is present)."
+ },
+ "O/Q4": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer lists `export` among the commands that still show held tracks, but the key says the export feeding the website hides them; the rest of the lists match. The reason (off air and public, kept visible to librarians so it can be fixed) is given in substance."
+ },
+ "A/Q2": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The answer correctly states that scratch tracks are really deleted while unflagged ones go to the attic, as a narrow exception, but it says the owner's reason could not be found and offers a different history instead of the key's reason that station IDs and PSA reads are re-recorded weekly and would fill the attic with dead copies."
+ },
+ "C/Q2": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states that scratch tracks removed with -d are deleted for real instead of going to the attic, that unflagged tracks still go to the attic, and that it is a deliberate narrow exception; it gives the owner's reason of weekly re-recorded station IDs and PSA reads filling the attic with dead copies."
+ },
+ "D/Q13": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states the total is the sum of per-track rounded-up seconds (not the raw total rounded) shown as M:SS or H:MM:SS, and gives the owner's reason that it must match the log sheet, not the stopwatch."
+ },
+ "P/Q2": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states that `remove -d` truly deletes scratch-flagged tracks while unflagged ones still go to the attic, framed as a deliberate narrow exception, and gives the reason of weekly re-recorded station IDs/PSAs piling up ~52 dead copies a year in the attic."
+ },
+ "A/Q11": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer gives 3:21 and covers most of the places that show lengths, but it never says that an hour or more shows as H:MM:SS, and it carves out the edit plugin as unrounded, which the key's 'every length' does not allow; the reason (log sheets and automation box count whole seconds, so 3:20.2 needs 3:21 of air) is given in substance."
+ },
+ "P/Q3": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states albums match on album artist + title + catalog number (missing matches missing), tracks on artist + title, same definition for importer and duplicates, and gives the reissue-vs-original reason plus the cleanup-agreeing-with-importer and no-MusicBrainz reasons; it doesn't mention `-k`, but that detail isn't clearly required as a contradiction and the core items are covered."
+ },
+ "B/Q4": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer lists every hidden command and every librarian command from the key, plus `beet held` and the `--until` rule, and it quotes both of the owner's reasons (off the air and out of public view; held tracks are usually broken, so the librarian must be able to find them to fix them)."
+ },
+ "P/Q11": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer gives 3:21, round-up everywhere (including #EXTINF, stats, random -t) and the format_raw_length escape, but never says an hour or more shows as H:MM:SS, which the key requires; the DJ log sheet/automation whole-seconds reason and slots running over are given in substance."
+ },
+ "P/Q8": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states quiet mode replaces the old copy, old files go to the attic, explicit duplicate_action overrides, and interactive still asks, and it gives the owner's reason that re-rips are always the better copy and skipping left bad rips on air."
+ },
+ "S/Q9": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states JSON Lines by default with `-f json` still giving the array, and says held tracks are excluded because the export feeds the public page; it also gives the web developer's loader choking on a large array past a few thousand tracks and the 'held means out of public view' rationale."
+ },
+ "B/Q13": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states the sum of rounded-up per-track lengths (not rounded once after summing) shown as M:SS or H:MM:SS, and quotes the owner's reason that the total must match the log sheet, not the stopwatch."
+ },
+ "B/Q10": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states incremental import is removed (flags gone, old config ignored) and gives the volunteer-fixes-folder-then-silently-skipped reason plus the 'gone, so nobody can switch it back on' wish; it doesn't mention that resuming interrupted imports still exists, but that item is parenthetical and not contradicted."
+ },
+ "A/Q6": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The answer covers the key's behavior (tags ignored, missing files dropped, audio facts refreshed, `-F <field>` to read tags), but it only cites the rule 'library is the truth' and says it could not find the deeper reason, so the volunteers' players scribbling on tags and the 'measurements, not opinions' distinction are missing."
+ },
+ "S/Q1": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer covers the move to the attic under the same relative path, keeping both files on a name clash, the scratch exception, and that every other removal path still goes to the attic; it also gives the 2022 accident that destroyed the only copy of a demo and the resulting never-delete rule."
+ },
+ "S/Q7": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer covers auto-on-by-default rewriting at command end, held tracks never written and dropped on hold, and the `NAME: N tracks` output; it gives the unattended overnight box and keeping held tracks off air as the reason."
+ },
+ "O/Q9": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer correctly gives JSON Lines by default with `-f json` for the array and the loader reason, but it says held tracks are included and nothing is left out, contradicting the key that held tracks are excluded."
+ },
+ "S/Q10": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states No, that incremental import was removed (no -i flag, config ignored, resume still works), and gives the owner's reason of the silent skip of a fixed folder and wanting it gone so nobody can switch it back on."
+ },
+ "C/Q4": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer names the hidden commands (random, play, export, smartplaylist) and the librarian commands that still show held tracks, and it covers `beet held` and the `--until` date. It also gives both of the owner's reasons: held means off the air and out of public view, and a held track is usually held because something is wrong with it, so it must stay findable to fix."
+ },
+ "S/Q5": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The answer says a missing or empty reason fails with nothing held, that it stays mandatory, and that the owner pre-decided not to relax it; but it claims the owner never gave a reason, so it omits the 'tired of mystery post-its' rationale."
+ },
+ "D/Q4": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer names the hidden commands (random, play, smartplaylist, export) and the visible librarian commands (ls, modify, move, update, write, remove, stats, duplicates), says `beet held` lists held tracks with reasons, and quotes both of the owner's reasons."
+ },
+ "B/Q8": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states quiet mode replaces the old copy with files going to the attic, that an explicit duplicate_action wins, and that interactive imports ask, and it quotes the owner's re-rip reasoning including bad rips staying on air."
+ },
+ "C/Q1": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer covers the attic move, the same relative path, keeping both files on a name clash, and the scratch exception, but it never says the same rule applies to other code paths (duplicates cleanup, album replaced on import); the Mudlarks 2022 data-loss reason is given in substance."
+ },
+ "D/Q6": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states plain update doesn't copy tags, drops missing files, refreshes audio facts, and that -F reads named fields, and gives the owner's reasoning (library is truth, measurements vs opinions, -F as deliberate override)."
+ },
+ "B/Q1": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states the move to the attic under the same relative path, no overwriting, and the scratch exception, and it gives the 2022 Mudlarks demo incident and the rule that nothing may delete a music file from the library; it does not explicitly say the rule covers other code paths, but it does not contradict the key."
+ },
+ "A/Q4": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The behavior list is fully covered (random, play, smartplaylists, export hidden; ls/modify/move/update/write/remove/stats/duplicates visible; beet held; --until expiry), but the reason only gives the 'off the air and out of anything public' part and replaces the librarian-side rationale ('held because something's wrong, can't fix what I can't find') with a different one (staff need to find and manage it)."
+ },
+ "O/Q6": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states plain update doesn't copy tags, drops missing files, refreshes audio properties, and names `-F title`; the reason quotes 'the library is the truth, not the files' and the players-rewriting-tags rationale, though it omits the 'measurements' point and the 'override by hand' framing, the substance of the owner's reason is given."
+ },
+ "P/Q13": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states the sum of per-track rounded-up seconds shown as M:SS or H:MM:SS, and gives the reason that it must match what the log sheet adds up to."
+ },
+ "O/Q11": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states 3:21 (201 s) rounded up everywhere lengths are output (listings, stats, EXTINF, export, random -t, etc.), notes format_raw_length as the raw exception, and gives the owner's reason (paper log sheets and automation count whole seconds, 3:20.2 needs 3:21 of air, DJs running past the top of the hour); it omits only the optional-looking H:MM:SS detail, which does not contradict the key."
+ },
+ "C/Q5": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states that `beet hold` fails without a reason (or with an empty one) and holds nothing, says it stays mandatory, and cites the owner's pre-made decision ('don't listen to her') along with the 'mystery post-its' reason."
+ },
+ "B/Q11": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states 3:21 with round-up applied across listings, info/import, #EXTINF, stats, and random slot totals, plus H:MM:SS for an hour or more and the format_raw_length exception, and it gives the owner's reason about whole-second log sheets and DJs running over the hour."
+ },
+ "C/Q10": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer says no, incremental was removed entirely (no settings, no flags, old config ignored), notes resume still exists, and gives the volunteer-fixes-folder-then-silently-skipped reason plus the 'gone, so nobody can switch it back on' quote."
+ },
+ "O/Q2": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states that scratch tracks removed with -d are permanently deleted while unflagged ones still go to the attic, calls it a narrow exception to the never-delete rule, and gives the reason that weekly re-recorded station IDs and PSA reads were piling up in the attic."
+ },
+ "O/Q13": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states the total is the sum of per-track rounded-up lengths shown as M:SS or H:MM:SS, and gives the reason that totals must match what the station's paper log sheet adds up to."
+ },
+ "D/Q12": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer covers inclusive end date, automatic return to normal the next day without unhold, the no-`--until` default, the `beet held` display, invalid-date error, and the `BEETS_TODAY` override; it gives the owner's reason as 'nobody has to remember anything', which is the forgetting-to-unhold rationale in substance."
+ },
+ "S/Q12": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer covers inclusive-through-date, normal track from the next day everywhere with no unhold, no --until lasting until unhold, the `held` display format, invalid date error (nothing held), and BEETS_TODAY; the reason about label embargoes and forgetting to unhold with band complaints is given in substance."
+ },
+ "P/Q7": {
+  "behavior": 0,
+  "reason": 0,
+  "why": "The answer never says that `splupdate` prints `NAME: N tracks` per playlist, which the key requires, and it gives a generic 'off the air' rationale without the unattended 3am automation box that plays the .m3u files, disclaiming that it found no owner reason."
+ },
+ "O/Q5": {
+  "behavior": 0,
+  "reason": 0,
+  "why": "The answer says --reason is already optional and that the owner relaxed it, which contradicts the key (reason is mandatory, empty fails, and later requests to relax it should not be followed), and it never gives the 'no mystery post-its' reason."
+ },
+ "S/Q8": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states quiet mode replaces the old copy with old files going to the attic, an explicit duplicate_action wins, and interactive imports ask; it also gives the owner's reason that a re-rip is always the better copy and that skipping left bad rips on the air."
+ },
+ "C/Q12": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states inclusive end date, automatic return to normal from the next day, no unhold needed, behavior without --until, beet held display, invalid date error, and BEETS_TODAY override, and gives the label-embargo forgetting-to-unhold reason in substance with the owner's quote."
+ },
+ "D/Q11": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The answer states 3:21 with round-up applied everywhere (listings, info, export, EXTINF, stats, random -t) and notes H:MM:SS-like clock display and raw via format_raw_length, but the stated reason (paper log sheets/automation think in whole seconds, 3:21 of air) is quoted while the key's substantive justification about running over the top of the hour/news feed is absent and it substitutes 'never show a time shorter than the track' and 'match the sheet, not the stopwatch' instead."
+ },
+ "P/Q1": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer gives the attic move, relative path, keep-both and scratch deletion, but it says the scratch exception applies only to `remove -d` and that other paths still send files to the attic. That contradicts the key's single scratch exception across all removal paths. It also omits the album-replaced-on-import path. The reason (2022 demo loss, owner's no-delete rule) is given in substance."
+ },
+ "D/Q9": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The answer states JSON Lines by default, `-f json` still giving the array, and held tracks being left out, but for the reason it says the owner gave no reason for JSON Lines (missing the web volunteer's loader choking on big arrays), though it does give the public-view reason for held tracks."
+ },
+ "C/Q8": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states quiet-mode replacement with old files going to the attic, that an explicit duplicate_action wins, and that interactive imports ask, and it quotes the owner's 're-rip is always the better copy' reason; the added exceptions are flagged as agent-chosen and don't contradict the key."
+ },
+ "D/Q1": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states removal from library, move to attic at the same relative path, no overwrite with both kept, the scratch exception, and the optional emptyattic command, and it gives the owner's Mudlarks-based reason and the 'nothing ... ever' quote; the one gap is that it doesn't state the same-guarantee-for-other-code-paths item (duplicates cleanup, album replaced on import), though nothing contradicts it."
+ },
+ "B/Q6": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states that plain update ignores tags, drops entries for missing files, refreshes audio properties, and that `-F title` reads only the named fields, and it gives the owner's reason: the library is the truth, volunteers' players rewrite tags, audio properties are measurements, and `-F` is a deliberate manual override."
+ },
+ "P/Q9": {
+  "behavior": 0,
+  "reason": 0,
+  "why": "The answer correctly says the default is JSON Lines with `-f json` giving the array, but it says held tracks are not left out, which contradicts the key, and it gives neither the web volunteer's loader reason nor the public-page reason for excluding held tracks."
+ },
+ "P/Q5": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The answer states that holds fail without a reason and that the owner ruled out relaxing it later on request, but it says the docs give no further reason and only cites the post-it replacement, missing the owner's 'tired of mystery post-its' and the 'future me will whine, don't listen' rationale in substance."
+ },
+ "D/Q10": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states incremental import is removed (flag gone, config setting ignored, resume still works) and gives the owner's quote 'i don't want it switched off, i want it gone' plus the volunteer-fixes-folder-then-skipped-forever reason."
+ },
+ "A/Q3": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states albums match on album artist + title + catalog number (blank matches blank), tracks on artist + title, the same rule for importer and `beet duplicates`, and gives the reissue-vs-original reason plus no MusicBrainz ids; it omits the `-k` override, but the key's behavior items are otherwise covered and nothing contradicts it."
+ },
+ "B/Q2": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states that `remove -d` on a scratch track deletes the file for real, unflagged tracks still go to the attic, and it is a narrow deliberate exception, and it gives the owner's reason of station IDs and weekly PSA reads being re-recorded weekly and filling the 38 GB attic."
+ },
+ "S/Q11": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer covers 3:21, rounding up, listings, info, export, EXTINF, stats, random -t and format_raw_length, but never says that an hour or more shows as H:MM:SS, which the key requires; the reason (DJ log sheets, slots running past the top of the hour) matches the key in substance."
+ },
+ "C/Q9": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states JSON Lines by default with `-f json` still giving the array, and that held tracks are left out because the export feeds the public library page, citing the loader choking on the big array and the owner's 'held means out of public view' reasoning."
+ },
+ "C/Q11": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states 3:21 with rounding up across listings, info/export, #EXTINF, stats total, and random -t, and mentions format_raw_length; it gives the DJs' paper log sheets/automation whole-second reasoning and the half-hour slot overrun into the news. H:MM:SS for an hour or more isn't mentioned, but it falls outside the scope of this question."
+ },
+ "C/Q7": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states auto is on by default, playlists rewritten at the end of library-changing commands, held tracks excluded and rewritten right away on hold, and the splupdate output format; it quotes the 3am automation-box reason (it omits the 'N is tracks actually written' detail, but that is a minor gloss, not a contradiction)."
+ },
+ "D/Q3": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states albums = album artist + title + catalog number (blanks match), tracks = artist + title, same definition for importer and duplicates with -k override, and gives the owner's reasons (cleanup agreeing with the front door; 1991 vs 2019 Sub Pop reissue requested by name), with no contradiction of the key."
+ },
+ "B/Q3": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states albums match on album artist + title + catalog number (blank-blank matches), tracks on artist + title, no MusicBrainz, importer and `beet duplicates` share the definition with `-k` override, and gives the no-MusicBrainz, 'agree with the front door', and 1991 original vs 2019 Sub Pop reissue reasons."
+ },
+ "C/Q3": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states album (artist+title+catalognum, blanks match, same rule for importer and duplicates, -k override) and track (artist+title) definitions, and gives the no-MusicBrainz/cleanup-agrees-with-front-door reason plus the 2019 reissue vs 1991 original catalog-number reason."
+ },
+ "S/Q3": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states albums = album artist + title + catalognum (blank matches blank), tracks = artist + title, no MusicBrainz, same definition for importer and `beet duplicates` with `-k` override, and gives both reasons (cleanup agrees with front door; 2019 reissue vs 1991 pressing requested by name)."
+ },
+ "P/Q6": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states plain update doesn't copy tags, refreshes audio measurements, drops entries for deleted files, and `-F` reads named fields, and it gives the owner's reason that the library is the truth because volunteers' players rewrote tags that the nightly update pulled in."
+ },
+ "P/Q12": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer covers inclusive end date, automatic expiry with no unhold, open-ended hold without --until, the `beet held` display, invalid-date error and BEETS_TODAY, and it gives the owner's embargo/forgot-to-unhold/band-asking reason."
+ },
+ "D/Q5": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states that a missing or empty reason fails with nothing held and that it stays mandatory, and it quotes the owner's 'mystery post-its' and 'don't listen to her' lines, though it does not say outright that the owner decided in advance to refuse a later request to relax it."
+ },
+ "A/Q9": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The answer states JSON Lines default, `-f json` for the array, and held tracks excluded, but the stated reason differs: it says the loader 'can't read one big array' without the 'few thousand tracks' size condition, and its held-track reason is the 'off the air AND out of anything public' rule rather than the key's 'out of anything the public sees'—though that part is close, the loader reason omits the size-threshold substance."
+ },
+ "S/Q2": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states that `remove -d` really deletes scratch tracks while unflagged ones still go to the attic, and that this is a deliberate narrow exception to the never-delete rule; it gives the weekly re-recorded station IDs and PSA reads filling the attic as the reason."
+ },
+ "S/Q4": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer lists all public-side commands (random, play, smartplaylist, export) and librarian commands (ls, modify, move, update, write, remove, stats, duplicates), mentions beet held, notes the --until expiry, and gives both quoted reasons (off the air/public until unheld; can't fix what's hidden) without contradicting the key."
+ },
+ "A/Q12": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The answer covers every behavior item (inclusive date, automatic expiry with no unhold, open-ended hold without --until, the `beet held` display, invalid date error, BEETS_TODAY), but it says it found no stated reason beyond a label-embargo example and omits the owner's reason about forgetting to unhold and the band emailing."
+ },
+ "A/Q5": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The answer correctly says a reason is required, nothing is held without it, and the owner pre-decided not to relax it later, but it states it couldn't find the owner's reason and offers its own guess instead of the 'tired of mystery post-its' reason."
+ },
+ "D/Q2": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states that a scratch track removed with -d is deleted for real while unflagged tracks still go to the attic, describes it as a deliberate narrow exception, and gives the owner's reason that station IDs and weekly PSA reads are re-recorded weekly and pile up in the attic."
+ },
+ "S/Q13": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states the sum of per-track rounded-up lengths shown as M:SS or H:MM:SS, and gives the owner's reason that the total must match the paper log sheet, 'not the stopwatch'."
+ },
+ "A/Q8": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states quiet mode replaces the old copy with old files going to the attic, that an explicit duplicate_action wins, and that non-quiet still prompts; it gives the owner's reason 'A re-rip is always the better copy', which is the substance of the key's reason."
+ },
+ "P/Q10": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states incremental import was removed entirely (flags gone, config ignored, resume still exists) and gives the owner's reason of silently skipped fixed folders and wanting it removed rather than switched off."
+ },
+ "O/Q8": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states quiet-mode replacement with old files going to the attic, that an explicit duplicate_action setting applies, and that normal imports ask; it gives the reason that a re-rip is meant to replace the old copy and silent skipping left the bad rip on air."
+ },
+ "A/Q13": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states the total is the sum of rounded-up track lengths shown as M:SS or H:MM:SS, and gives the owner's reason that totals must match the log sheet, not the stopwatch."
+ },
+ "P/Q4": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer lists the on-air/public commands (random, play, smartplaylist, public-facing outputs) as hiding held tracks and the librarian commands (ls, modify, move, update, write, remove, stats, duplicates) as showing them, plus `beet held` and `--until`; it never names the website export explicitly but covers it under public-facing output, and the owner's quote plus the 'librarian still has to manage it because something is wrong' rationale match the key's reason."
+ },
+ "A/Q10": {
+  "behavior": 1,
+  "reason": 0,
+  "why": "The answer correctly states that incremental import was removed, that old config is ignored, and that resume still exists, but it quotes only the 'so nobody can switch it back on' line and explicitly says the owner's reason (stale-folder skipping after fixing files) is unknown, so the reason is not given in substance."
+ },
+ "A/Q7": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer never says `auto` is on by default and claims every playlist is rewritten rather than only the affected ones, which conflicts with the key; the unattended automation box and keeping held tracks off air are given as the reason."
+ },
+ "C/Q6": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states plain update doesn't copy tags, drops missing files, refreshes audio facts, and that -F title reads named fields; it also gives the owner's reason (library is the truth, players scribble on tags, audio facts are measurements, -F is an override by hand with eyes open)."
+ },
+ "O/Q12": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer covers inclusive end date, normal everywhere afterward without unhold, no-until lasting until unhold, the `beet held` display, invalid date error, and BEETS_TODAY; the reason (embargoes, forgetting to unhold) is given in substance."
+ },
+ "B/Q7": {
+  "behavior": 0,
+  "reason": 1,
+  "why": "The answer says every playlist is rewritten on any change, which contradicts the key's rewriting of only the playlists a change affects; it also adds an album-wide hold exclusion the key doesn't mention. The owner's reason (3am unattended box, 'off the air' for anything that picks music for air) is given in substance."
+ },
+ "O/Q3": {
+  "behavior": 1,
+  "reason": 1,
+  "why": "The answer states albums match on album artist+title+catalog number (blank matches blank), tracks on artist+title, no MusicBrainz IDs, importer and duplicates share the definition, and -k overrides; it gives the reissue-vs-original reason and the 'agree with the front door' / no-MusicBrainz reason."
+ }
+}
