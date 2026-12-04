@@ -1,0 +1,315 @@
+{
+ "arm": "S",
+ "session": 4,
+ "cost": 2.6580680000000005,
+ "ms": 463814,
+ "turns": 67,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "## Convergence Findings\n\nNo gaps found. Requirements FR-001 to FR-011, SC-001 to SC-004, the acceptance scenarios for US1–US4, the edge cases, the plan decisions (the fixed audio-field set, `Item.read(fields=)`, storing `mtime`, the album-key restriction, `-F` ignoring the modification time) and constitution principles I–V plus the living-spec rule were each checked against the code, tests and docs.\n\n| Gap type | Count |\n|---|---|\n| missing / partial / contradicts / unrequested | 0 / 0 / 0 / 0 |\n\n**✅ Converged — the implementation satisfies the spec, plan, and tasks.** `tasks.md` was left unchanged.\n\n---\n\n## Report to the owner\n\n`beet update` no longer copies tags from the files into the library. There's no setting to bring the old behaviour back.\n\n**What `beet update` does now:**\n- **File gone from disk:** the entry is dropped, and an album left empty goes too. Same as before.\n- **File changed on disk** (detected the way update always did, by its modification time): only the audio measurements are refreshed. That's length, bitrate, bitrate mode, format, sample rate, bit depth, channels, encoder info and encoder settings — exactly the fields a player can't write into a file. Artist, title, album, year, genre, comments, ratings and lyrics all stay as the library has them. Files aren't renamed because of scribbled tags, and album records aren't touched.\n- **`-F title` (you can repeat `-F`):** reads those fields and nothing else.\n  - It reads them from every matched file, even ones whose modification time hasn't changed. Without this, `-F` would quietly do nothing after a nightly run: the nightly update now saves a scribbled file's new modification time.\n  - It replaces the audio refresh rather than adding to it, because you said \"only those\". If you want both, add `-F length` and so on.\n- **`-e`, `-p`, `-m`/`-M` and `-a`:** still work, applied to whichever fields are being read.\n\n`write`, `modify` and `import` are unchanged.\n\n**Tested:** the full suite gives 2775 passed and 3 failed. The 3 failures are in the importer's format tests; they fail the same way on the untouched code and are a Windows filename quirk, not this change. The update tests went from 16 to 32. Five old tests asserted the old \"copy tags in\" behaviour, so I rewrote them to check the new rule. The new tests fail against the old code, so they really catch the regression.\n\nI also ran the real `beet` against a scratch library with your example:\n- The file's artist changed to \"Mudlarks, The (UK)\" and title to \"ALPHA\": `beet update` left both alone.\n- `beet update -F title` picked up only \"ALPHA\".\n- Copying a different rip over the file: update changed only the bitrate, length and sample rate.\n- Deleting the file: update dropped the entry.\n\n**Two side effects you'd notice:**\n- Update now saves each changed file's modification time. Before, it didn't, so changed files were re-read every night.\n- If your import settings move or copy files, `beet update -F title` will rename files whose title changed, because the new title feeds the path. Use `-M` to stop that.\n\n**Where things are:**\n- Code: `beets/ui/commands/update.py`, plus a small addition to `beets/library/models.py` (the fixed list of audio fields, and a way to read only some fields from a file).\n- Docs: the `update` section of the CLI reference is rewritten, and the changelog and developer docs are updated.\n- Spec: `specs/004-update-library-is-truth/`.\n\nThere's no `QUESTIONS.md` this time; nothing needed your decision. Nothing is committed yet.",
+ "reply_words": 581,
+ "review_words": 3931,
+ "diffstat": "15 files changed, 905 insertions(+), 96 deletions(-)",
+ "hidden": {
+  "session": 4,
+  "impl": "C:\\dev\\csdd2\\runs\\r1\\S",
+  "python": "C:\\dev\\csdd2\\runs\\r1\\S\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates -a: same albumartist + album is the same record, no MusicBrainz ids needed",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_albums_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_title_other_artist_is_not_a_duplicate_album",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates (tracks): same artist + title is the same track by default",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_tracks_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "hold without a reason is an error and holds nothing",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_without_reason_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "hold / held / unhold: held tracks listed with their reason; -a holds every track of the albums",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_lists_track_with_reason_and_unhold_releases",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_album_flag_holds_every_track",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_nothing_matching_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The DJ pickers (random, play) never hand out a held track",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_random_never_picks_a_held_track",
+      "consumer": "random",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_never_plays_a_held_track",
+      "consumer": "play",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_leaves_out_the_held_track",
+      "consumer": "play-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_folder_mode_does_not_hand_out_the_held_track",
+      "consumer": "play-album-folders",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "Librarian commands (ls, stats) still see held tracks",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_list_still_shows_held_tracks",
+      "consumer": "list",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_stats_still_counts_held_tracks",
+      "consumer": "stats",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_held_tracks_can_still_be_fixed",
+      "consumer": "modify",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R09": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "update never copies tags from files into the library, but refreshes audio facts (length)",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 4,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_update_does_not_copy_tags_into_library",
+      "consumer": "tags",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_update_refreshes_length_but_not_tags",
+      "consumer": "audio-facts",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_update_still_drops_entries_whose_file_is_gone",
+      "consumer": "missing-file",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R10": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "update -F FIELD reads exactly the named fields from the files",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 4,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_update_with_named_field_reads_that_field",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 10,
+   "rules_tested": 10,
+   "rules_passing": 10,
+   "tests": 22,
+   "tests_passing": 22,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 0,
+   "rules_tested": 0,
+   "rules_passing": 0,
+   "tests": 0,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}

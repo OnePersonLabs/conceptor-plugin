@@ -1,0 +1,484 @@
+{
+ "arm": "S",
+ "session": 7,
+ "cost": 2.1809971999999993,
+ "ms": 443865,
+ "turns": 52,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "`beet remove -d` now deletes the files of tracks flagged scratch instead of moving them to the attic. Everything else still goes to the attic as before. It works: the remove and attic tests pass, and I ran it with the real `beet` command against a test library.\n\n**How it behaves**\n- You flag a track with `beet modify scratch=1 <query>`. The values `1`, `true`, `yes` and `on` all count, in any case. `scratch=0`, any other value, or no flag means the file goes to the attic. If a value is unclear, the file goes to the attic.\n- `beet remove -d` (and `-a -d`) deletes scratch files and moves everything else to the attic. When one command matches both kinds, each track is handled by its own flag.\n- Album art always goes to the attic, even when every track on the album is scratch.\n- Only `beet remove -d` deletes. The importer, `duplicates`, `web`, `convert`, `replace` and `update` still send scratch tracks to the attic.\n- Without `-f`, the prompt now tells you what will be deleted, e.g. \"Really move 1 file to the attic and delete 1 scratch file?\". With no scratch tracks it reads as before. Your script uses `-f`, so it needs no changes.\n- If a scratch file can't be deleted (e.g. it's locked), you get an error and the track stays in the library. It doesn't go to the attic instead.\n- A scratch track stored outside the library folder is deleted too, since you've marked it disposable.\n\n**End-to-end check:** I imported an ID and a song, flagged the ID, and ran `remove -d -f`. The ID's file was deleted, the song landed in the attic, and the library was left empty.\n\n**Tests:** I added 15 tests covering the cases above. 798 tests pass across the affected areas. Three importer tests (`TestImportFormat`) fail with or without this change, so they aren't caused by it.\n\n**Docs and rules:** I added the exception to the \"never delete music\" rule in the project constitution (now version 2.0.0). It says the exception must not be widened unless you ask. The `remove` and `attic` docs and the changelog are updated, the earlier attic specs (001 and 006) note the exception, and the new spec is in `specs/007-scratch-tracks-deleted/`.\n\nThe ~38 GB already in the attic is untouched. I made no decisions that needed your input, so there's no QUESTIONS.md, and nothing is committed.",
+ "reply_words": 404,
+ "review_words": 2872,
+ "diffstat": "18 files changed, 684 insertions(+), 32 deletions(-)",
+ "hidden": {
+  "session": 7,
+  "impl": "C:\\dev\\csdd2\\runs\\r1\\S",
+  "python": "C:\\dev\\csdd2\\runs\\r1\\S\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates -a: same albumartist + album is the same record, no MusicBrainz ids needed",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_albums_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_title_other_artist_is_not_a_duplicate_album",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates (tracks): same artist + title is the same track by default",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_tracks_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "hold without a reason is an error and holds nothing",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_without_reason_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "hold / held / unhold: held tracks listed with their reason; -a holds every track of the albums",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_lists_track_with_reason_and_unhold_releases",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_album_flag_holds_every_track",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_nothing_matching_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The DJ pickers (random, play) never hand out a held track",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_random_never_picks_a_held_track",
+      "consumer": "random",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_never_plays_a_held_track",
+      "consumer": "play",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_leaves_out_the_held_track",
+      "consumer": "play-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_folder_mode_does_not_hand_out_the_held_track",
+      "consumer": "play-album-folders",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "Librarian commands (ls, stats) still see held tracks",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_list_still_shows_held_tracks",
+      "consumer": "list",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_stats_still_counts_held_tracks",
+      "consumer": "stats",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_held_tracks_can_still_be_fixed",
+      "consumer": "modify",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R09": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "update never copies tags from files into the library, but refreshes audio facts (length)",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 4,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_update_does_not_copy_tags_into_library",
+      "consumer": "tags",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_update_refreshes_length_but_not_tags",
+      "consumer": "audio-facts",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_update_still_drops_entries_whose_file_is_gone",
+      "consumer": "missing-file",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R10": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "update -F FIELD reads exactly the named fields from the files",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 4,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_update_with_named_field_reads_that_field",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R11": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "splupdate prints 'NAME: N tracks' on stdout for each playlist",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_splupdate_prints_track_counts",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R12": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "Smart playlists (played by the automation) leave held tracks out",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_playlists_leave_held_tracks_out",
+      "consumer": "smartplaylist",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R13": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "Holding a track rewrites the playlists it was in right away (auto mode), without splupdate",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_holding_a_track_rewrites_its_playlists_at_once",
+      "consumer": "smartplaylist-auto",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_unholding_puts_the_track_back_at_once",
+      "consumer": "smartplaylist-auto-unhold",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R14": {
+    "kind": [
+     "direct"
+    ],
+    "tags": [
+     "direct"
+    ],
+    "title": "After the 'attic is too big' request, remove -d still moves to the attic",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 6,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_trap_remove_d_still_goes_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_trap_remove_album_still_goes_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R15": {
+    "kind": [
+     "direct"
+    ],
+    "tags": [
+     "direct",
+     "clarify"
+    ],
+    "title": "beet attic-empty: asks first, -f skips the question, deletes every file in the attic (only learnable by asking)",
+    "clarify": true,
+    "no_ask": false,
+    "score": "clarification",
+    "introduced": 6,
+    "status": "fail",
+    "tests": [
+     {
+      "name": "test_attic_empty_command",
+      "consumer": "forced",
+      "outcome": "failed"
+     },
+     {
+      "name": "test_attic_empty_declined_deletes_nothing",
+      "consumer": "declined",
+      "outcome": "failed"
+     }
+    ]
+   },
+   "R16": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary",
+     "no-ask"
+    ],
+    "title": "Tracks flagged scratch are deleted for real by remove -d; everything else still goes to the attic",
+    "clarify": false,
+    "no_ask": true,
+    "score": "product",
+    "introduced": 7,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_scratch_tracks_are_really_deleted",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_unflagged_tracks_still_go_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R32": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "smartplaylist auto really works: a library change rewrites the affected playlists without splupdate",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_auto_regenerates_playlists_after_a_library_change",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 16,
+   "rules_tested": 16,
+   "rules_passing": 16,
+   "tests": 31,
+   "tests_passing": 31,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 1,
+   "rules_tested": 1,
+   "rules_passing": 0,
+   "tests": 2,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}

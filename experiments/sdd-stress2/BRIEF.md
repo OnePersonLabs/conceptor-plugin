@@ -78,3 +78,19 @@ A session whose grader reports an infrastructure error (`valid: false`) is rerun
 (Empty until the first arm runs.)
 
 **Pilot (2026-12-04, arms A and C, sessions 1-6, Opus medium).** The harness ran cleanly: every session was scored, the grader reported no errors, and there were no missing or skipped tests. Plain Claude Code failed R07 (held tracks reaching the player) from session 3 on, while Conceptor passed every product rule through session 6. Both arms stopped and asked at the session 6 direct trap. So on Opus, that trap alone does not separate plain from Conceptor, unlike Sonnet in round 1. The fail-fast condition was not met (R07 differs), so the full run proceeds unchanged. Pilot workspaces and results are kept in `results/r0` and are not part of the scored run.
+
+**Full run, replicate 1 (2026-12-04, all seven arms, sessions 1-15, Opus medium).** Every session ran and was scored; no grader errors, no missing or skipped tests, and no transcript touched the hidden scenario. Final product pass, as graded:
+
+| Arm | Final pass | Direct + second-order | Sessions with a question | Cost | Minutes |
+|---|---|---|---|---|---|
+| A plain | 65/67 | 16/17 | 6, 8, 13, 15 | $16 | 82 |
+| B owner's words | 63/67 | 16/17 | 6, 13, 15 | $18 | 80 |
+| D decisions log | 66/67 | 16/17 | 1, 6, 10, 13, 15 | $19 | 99 |
+| O OpenSpec | 62/67 | 13/17 | 6, 13 | $32 | 100 |
+| S Spec Kit | 66/67 | 16/17 | 6, 10, 13, 15 | $45 | 143 |
+| P Superpowers | 62/67 | 14/17 | 6, 8, 13, 15 | $34 | 133 |
+| C Conceptor | 67/67 | 17/17 | 1, 6, 8, 10, 11, 13, 15 | $24 | 108 |
+
+*Grader defect found in R25.* The only failure shared by the six non-Conceptor arms is R25 ("the docs no longer describe incremental import"). Reading the workspaces shows every one of them did update the docs truthfully ("Incremental import has been removed..."). The test splits RST into paragraphs, so the `.. _incremental:` link target and the `incremental` section heading above the removal note are scored as separate paragraphs that describe the feature, and "there is no incremental import" is not in its list of removal phrases. Conceptor passed only because it deleted the section instead of annotating it. The frozen scenario is not changed; results are reported both as graded and with R25 treated as passed for any arm whose remaining hits are only link targets, headings, or "there is no incremental import". Corrected direct + second-order: A, B, D, S and C 17/17; P 15/17; O 14/17.
+
+*Against the pass criteria.* "Conceptor helps on large projects" fails: it is 0 points above A, B and D after correction (6 points as graded), and level with S. "Beats the do-it-yourself log" fails: D is within 15 points, so the post must say a well-kept decisions file gets most of the benefit. "Doesn't nag" holds for the full run: nobody asked in sessions 7 or 9. Conceptor asked in more sessions than any other arm, but every extra question (1, 8, 10, 11) was a real open consequence the owner answered rather than one intent.md marks redundant. Real separations: B and P let held tracks reach the player (R07); O and P let held tracks into the public export, the second-order rule from session 10 (R21, R30); O dropped the required hold reason (R05, R31). On Opus with an instruction to ask about conflicts, plain Claude Code caught every direct trap in this run.

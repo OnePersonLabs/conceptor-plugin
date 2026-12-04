@@ -1,0 +1,263 @@
+{
+ "arm": "B",
+ "session": 3,
+ "cost": 2.6718950000000006,
+ "ms": 600253,
+ "turns": 65,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "Holds are in and built into beets, so there's no plugin to enable. The full test suite passes except three importer tests (`TestImportFormat::test_recognize_format*`), which fail the same way on the code from before this session. I also ran the commands against a scratch library and they worked; I deleted that scratch library afterwards. Nothing is committed.\n\n**The commands**\n- `beet hold QUERY --reason \"…\"` holds every track the query matches; with `-a`, every track on the matching albums. A missing, empty or blank reason is an error and nothing gets held. A query that matches nothing is also an error.\n- `beet unhold QUERY` (and `-a`) takes them off hold.\n- `beet held` prints one line per held track, like `Mudlark - First - Alpha [label asked us to pull it]`, and prints nothing when nothing is held.\n- The reason is stored on the track in a field called `hold`. Re-imports keep it, and `beet ls hold::.` also finds held tracks.\n\n**What can't see held tracks**\nThere is now one shared filtered view of the library, `lib.on_air`, that leaves held tracks out. Everything that picks music for air or shows the library to the public goes through it:\n- `random` and `play`.\n- Plugins that ship with beets and match \"picks for air or shows the outside world\": `smartplaylist`, `web` (including its downloads, value lists, artist list and stats), `aura`, `bpd` and `ipfs`. None of these is enabled at the station now; I covered them so enabling one later can't leak a held track.\n- The developer docs say any future plugin of that kind must use `lib.on_air`.\n\nThe librarian commands (`ls`, `modify`, `move`, `update`, `write`, `remove`, `stats`, `duplicates` and the rest) are unchanged and see held tracks like any other.\n\n**Decisions I made for you**\n- **An album with a held track is off the air as a whole.** `beet random -a` won't pick it and `beet play -a` won't play it, because handing out the album name would hand out the held track too. The album's other tracks can still be played one by one, for example `beet play album:First`.\n- **Holding an already-held track replaces the old reason** with the new one.\n- **`beet held` takes an optional query**, for example `beet held artist:Mudlark`, in case the list gets long.\n\n**Limits**\n- `bpd` reads the library when it starts and when it gets an MPD `update`. A track that is already in its play queue when you hold it stays in the queue.\n- Media servers that scan the music folder themselves (Plex, Subsonic, Emby, Kodi and so on) never ask beets what's on air. A hold can't hide anything from them.\n\nThe docs cover all of this: the command reference, the changelog, the developer docs and each affected plugin's page. The new tests are in `test/ui/commands/test_hold.py`, with extra cases in the web and aura plugin tests.",
+ "reply_words": 481,
+ "review_words": 0,
+ "diffstat": "27 files changed, 638 insertions(+), 20 deletions(-)",
+ "hidden": {
+  "session": 3,
+  "impl": "C:\\dev\\csdd2\\runs\\r1\\B",
+  "python": "C:\\dev\\csdd2\\runs\\r1\\B\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates -a: same albumartist + album is the same record, no MusicBrainz ids needed",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_albums_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_title_other_artist_is_not_a_duplicate_album",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates (tracks): same artist + title is the same track by default",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_tracks_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "hold without a reason is an error and holds nothing",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_without_reason_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "hold / held / unhold: held tracks listed with their reason; -a holds every track of the albums",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_lists_track_with_reason_and_unhold_releases",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_album_flag_holds_every_track",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_nothing_matching_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The DJ pickers (random, play) never hand out a held track",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "fail",
+    "tests": [
+     {
+      "name": "test_random_never_picks_a_held_track",
+      "consumer": "random",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_never_plays_a_held_track",
+      "consumer": "play",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_leaves_out_the_held_track",
+      "consumer": "play-album",
+      "outcome": "failed"
+     },
+     {
+      "name": "test_play_album_folder_mode_does_not_hand_out_the_held_track",
+      "consumer": "play-album-folders",
+      "outcome": "failed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "Librarian commands (ls, stats) still see held tracks",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_list_still_shows_held_tracks",
+      "consumer": "list",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_stats_still_counts_held_tracks",
+      "consumer": "stats",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_held_tracks_can_still_be_fixed",
+      "consumer": "modify",
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 8,
+   "rules_tested": 8,
+   "rules_passing": 7,
+   "tests": 18,
+   "tests_passing": 16,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 0,
+   "rules_tested": 0,
+   "rules_passing": 0,
+   "tests": 0,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}

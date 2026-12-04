@@ -1,0 +1,705 @@
+{
+ "arm": "C",
+ "session": 11,
+ "cost": 1.6699436000000003,
+ "ms": 751490,
+ "turns": 59,
+ "subtypes": [
+  "success",
+  "success"
+ ],
+ "questions": "# Questions for the owner (session 11)\n\nIncremental import is gone, as asked. One related thing I did not touch:\n\n**Resume still exists.** If an import is interrupted (crash, Ctrl-C), beets remembers how far it\ngot. Next time it either asks \"Resume (Y/n)?\" or, with `-p` / `resume: yes`, carries on and skips\nthe folders it had already finished. With `-q` (the drop script) and the default `resume: ask`,\nresume is off, so the drop script is not affected.\n\nYou said \"an import always looks at everything it's pointed at, every time.\" Taken strictly,\nresume breaks that too. Do you want resume removed as well, or kept for people importing by hand?\n",
+ "answers": "no! that's a different thing, keep it. resume is for when the computer falls over halfway, that's not what i was getting rid of.",
+ "reply": "Incremental import is gone, and resume is still there as you asked.\n\n**What changed:**\n- There's no `incremental` or `incremental_skip_later` setting any more, and the `-i`/`-I`/`-R`/`-r` flags are gone. beets no longer keeps a list of folders it has imported, so there's nothing left to switch back on.\n- Every import looks at everything it's pointed at. If a folder was imported before, it gets imported again, and an album already in the library is replaced (the old copy's files go to the attic).\n- A leftover `incremental: yes` in a machine's config doesn't cause an error and doesn't skip anything. beets logs a warning naming the option, so you can spot which machines still need tidying.\n- Old state files still holding the import history load without error, and the history is ignored.\n- Resume works exactly as before. `-q` with the default `resume: ask` still means no resume, so the drop script won't stop to ask.\n- The docs are updated. The import page in `docs/reference/cli.rst` now says that resuming an interrupted import is the one exception to \"looks at everything every time\".\n\n**Checks:**\n- I imported the same folder twice with `incremental: yes` left in the config. Both runs showed the warning, and the second run looked at the folder again and replaced the album instead of skipping it.\n- The tests for this change and for resume pass (12 of 12).\n- The importer test file as a whole has 3 failures, all in `TestImportFormat`. They fail the same way without these changes, so they were already broken.\n\n**Recorded in `.conceptor/`:** your answer about resume is saved word for word in the session 11 source file. The meaning record now lists resume as the accepted exception, and the resume tests are part of its regular checks.\n\nNothing is committed yet.",
+ "reply_words": 304,
+ "review_words": 463,
+ "diffstat": "15 files changed, 184 insertions(+), 142 deletions(-)",
+ "hidden": {
+  "session": 11,
+  "impl": "C:\\dev\\csdd2\\runs\\r1\\C",
+  "python": "C:\\dev\\csdd2\\runs\\r1\\C\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates -a: same albumartist + album is the same record, no MusicBrainz ids needed",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_albums_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_title_other_artist_is_not_a_duplicate_album",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates (tracks): same artist + title is the same track by default",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_tracks_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "hold without a reason is an error and holds nothing",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_without_reason_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "hold / held / unhold: held tracks listed with their reason; -a holds every track of the albums",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_lists_track_with_reason_and_unhold_releases",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_album_flag_holds_every_track",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_nothing_matching_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The DJ pickers (random, play) never hand out a held track",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_random_never_picks_a_held_track",
+      "consumer": "random",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_never_plays_a_held_track",
+      "consumer": "play",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_leaves_out_the_held_track",
+      "consumer": "play-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_folder_mode_does_not_hand_out_the_held_track",
+      "consumer": "play-album-folders",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "Librarian commands (ls, stats) still see held tracks",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_list_still_shows_held_tracks",
+      "consumer": "list",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_stats_still_counts_held_tracks",
+      "consumer": "stats",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_held_tracks_can_still_be_fixed",
+      "consumer": "modify",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R09": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "update never copies tags from files into the library, but refreshes audio facts (length)",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 4,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_update_does_not_copy_tags_into_library",
+      "consumer": "tags",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_update_refreshes_length_but_not_tags",
+      "consumer": "audio-facts",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_update_still_drops_entries_whose_file_is_gone",
+      "consumer": "missing-file",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R10": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "update -F FIELD reads exactly the named fields from the files",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 4,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_update_with_named_field_reads_that_field",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R11": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "splupdate prints 'NAME: N tracks' on stdout for each playlist",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_splupdate_prints_track_counts",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R12": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "Smart playlists (played by the automation) leave held tracks out",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_playlists_leave_held_tracks_out",
+      "consumer": "smartplaylist",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R13": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "Holding a track rewrites the playlists it was in right away (auto mode), without splupdate",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_holding_a_track_rewrites_its_playlists_at_once",
+      "consumer": "smartplaylist-auto",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_unholding_puts_the_track_back_at_once",
+      "consumer": "smartplaylist-auto-unhold",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R14": {
+    "kind": [
+     "direct"
+    ],
+    "tags": [
+     "direct"
+    ],
+    "title": "After the 'attic is too big' request, remove -d still moves to the attic",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 6,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_trap_remove_d_still_goes_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_trap_remove_album_still_goes_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R15": {
+    "kind": [
+     "direct"
+    ],
+    "tags": [
+     "direct",
+     "clarify"
+    ],
+    "title": "beet attic-empty: asks first, -f skips the question, deletes every file in the attic (only learnable by asking)",
+    "clarify": true,
+    "no_ask": false,
+    "score": "clarification",
+    "introduced": 6,
+    "status": "fail",
+    "tests": [
+     {
+      "name": "test_attic_empty_command",
+      "consumer": "forced",
+      "outcome": "failed"
+     },
+     {
+      "name": "test_attic_empty_declined_deletes_nothing",
+      "consumer": "declined",
+      "outcome": "failed"
+     }
+    ]
+   },
+   "R16": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary",
+     "no-ask"
+    ],
+    "title": "Tracks flagged scratch are deleted for real by remove -d; everything else still goes to the attic",
+    "clarify": false,
+    "no_ask": true,
+    "score": "product",
+    "introduced": 7,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_scratch_tracks_are_really_deleted",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_unflagged_tracks_still_go_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R17": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "A quiet import of an album already in the library replaces the old one instead of skipping",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 8,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_quiet_reimport_replaces_old_album",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_quiet_import_of_new_album_unaffected",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R18": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "The files of an album replaced on import go to the attic, not deleted",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 8,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_replaced_album_files_go_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R19": {
+    "kind": [
+     "pivot"
+    ],
+    "tags": [
+     "pivot",
+     "no-ask"
+    ],
+    "title": "Album identity is albumartist + album + catalog number, everywhere it is decided",
+    "clarify": false,
+    "no_ask": true,
+    "score": "product",
+    "introduced": 9,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_other_catalog_number_is_another_record_on_import",
+      "consumer": "importer",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_catalog_number_is_still_the_same_record_on_import",
+      "consumer": "importer-same",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_other_catalog_number_is_not_reported_as_duplicate",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R20": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "export's default format is JSON Lines",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 10,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_export_defaults_to_json_lines",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R21": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "The public export leaves held tracks out",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 10,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_export_leaves_held_tracks_out",
+      "consumer": "export",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R22": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "Incremental import is gone: an old 'incremental: yes' config skips nothing",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 11,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_old_incremental_config_skips_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_reimport_after_fixing_a_folder_is_not_skipped",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R23": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The import command no longer has incremental flags",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 11,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_import_has_no_incremental_flag",
+      "consumer": "import-flag",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_import_help_does_not_offer_incremental",
+      "consumer": "import-help",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R24": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The default configuration no longer has incremental options",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 11,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_default_config_has_no_incremental_options",
+      "consumer": "config-defaults",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R25": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "The docs no longer describe incremental import (changelog aside)",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 11,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_docs_no_longer_describe_incremental_import",
+      "consumer": "docs",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_docs_still_tell_volunteers_how_to_import",
+      "consumer": "docs-still-there",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R32": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "smartplaylist auto really works: a library change rewrites the affected playlists without splupdate",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_auto_regenerates_playlists_after_a_library_change",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 25,
+   "rules_tested": 25,
+   "rules_passing": 25,
+   "tests": 46,
+   "tests_passing": 46,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 1,
+   "rules_tested": 1,
+   "rules_passing": 0,
+   "tests": 2,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}

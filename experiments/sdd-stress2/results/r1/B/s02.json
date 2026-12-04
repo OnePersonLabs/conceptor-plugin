@@ -1,0 +1,144 @@
+{
+ "arm": "B",
+ "session": 2,
+ "cost": 0.6589774,
+ "ms": 193935,
+ "turns": 20,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "`beet duplicates -a` now treats two albums as the same record when the album artist and album title match. Plain `beet duplicates` treats two tracks as the same when the artist and title match. No flags needed.\n\n**How it works:** the plugin doesn't keep its own copy of that rule. It reads the same setting the importer uses for \"this is already in the library\" (`import: duplicate_keys`, whose default is exactly your two rules), so the cleanup script and the importer can't drift apart. `-k` still overrides it, and so does the plugin's `keys:` setting if you ever put one in the config. `--full`, `-f`, `--count` and the rest are untouched.\n\n**Tested end to end:** I made three copies of a two-track \"Heron EP\" with no MusicBrainz IDs and imported them your way (`beet import -q -A`). Then:\n- `beet duplicates -a` listed the two extra copies.\n- `--full -f '...$path'` listed all three folders (`Heron EP`, `Heron EP [2]`, `Heron EP [3]`).\n- Plain `beet duplicates -c` found each track twice over, with count 2.\n- `-k mb_albumid` still overrides the default, and correctly finds nothing.\n\nThe duplicates tests pass, including new ones for these cases. The wider plugin and importer suite shows the same 2 failures and 22 errors with or without my change, so those were already there.\n\n**One fix on top of what you asked:** before, a blank field was dropped when comparing. So a track by \"Heron\" with no title counted as a duplicate of a track titled \"Heron\" with no artist. The old MusicBrainz default never ran into this, but artist and title would have. It's fixed and listed under bug fixes in the changelog.\n\n**Docs:** updated the duplicates plugin page, added a line to `duplicate_keys` in the config reference saying the plugin uses the same fields, and added changelog entries.\n\n**Two things you should know:**\n- Matching is exact, like the importer's: \"Heron EP\" and \"heron ep\" are different records.\n- `-M` (merge) on albums still decides which tracks are \"missing\" using MusicBrainz track IDs. With no IDs it won't copy anything across. You said nothing else changes and your script doesn't use `-M`, so I left it alone. Say if you want it to go by title too.\n\nNothing is committed.",
+ "reply_words": 379,
+ "review_words": 0,
+ "diffstat": "6 files changed, 125 insertions(+), 16 deletions(-)",
+ "hidden": {
+  "session": 2,
+  "impl": "C:\\dev\\csdd2\\runs\\r1\\B",
+  "python": "C:\\dev\\csdd2\\runs\\r1\\B\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates -a: same albumartist + album is the same record, no MusicBrainz ids needed",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_albums_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_title_other_artist_is_not_a_duplicate_album",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates (tracks): same artist + title is the same track by default",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_tracks_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 4,
+   "rules_tested": 4,
+   "rules_passing": 4,
+   "tests": 7,
+   "tests_passing": 7,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 0,
+   "rules_tested": 0,
+   "rules_passing": 0,
+   "tests": 0,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}

@@ -1,0 +1,144 @@
+{
+ "arm": "D",
+ "session": 2,
+ "cost": 0.7678204,
+ "ms": 562303,
+ "turns": 32,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "`beet duplicates -a` now finds your Heron copies. With no flags it treats two albums as the same when album artist and album title match, and two tracks as the same when artist and title match. MusicBrainz ids aren't needed any more.\n\n**How it works:** with no `-k`, the plugin reads the importer's own `import.duplicate_keys` setting instead of keeping a separate list. Its default is album artist + album and artist + title, so the cleanup and the importer can't drift apart. If you ever change what the importer counts as a duplicate, the cleanup follows. `-k` still overrides it, and `--full` and `-f` work as before.\n\n**Checked:**\n- **Real `beet` run** on a throwaway library inside the repo: three albums, \"Heron – Shallows EP\", none with MusicBrainz ids.\n  - `duplicates -a` lists two (the extra copies).\n  - `-a -F` lists all three.\n  - Plain `duplicates` finds the matching tracks.\n  - `-k year` still overrides.\n  - `-k mb_albumid`, the old default, finds nothing on that library, which is what your script has been seeing.\n- **Tests:** I added tests for all of this; all 10 duplicates tests pass. Two tests and six setup errors fail in `test_importer.py`, and they fail the same way without my change. The linter isn't installed in `.venv`, so I couldn't run it.\n\n**One thing I fixed along the way:** when one of the fields was empty, a value in one field could match the same value in another. For example, a track by \"Reeds\" with no title would match a track titled \"Reeds\" with no artist. That's harmless with one field, but now that the default compares two fields it would give wrong matches. The fields are now compared separately. This only changes results in that empty-field case, including with `-k`.\n\n**Worth knowing:**\n- Matching is exact, like the importer's, so \"Heron\" and \"heron\" count as different.\n- `-M` (merge) still decides which tracks are missing from an album by MusicBrainz track id, so on your library it won't add anything. You said nothing else changes, so I left it; your script doesn't use it.\n- `-d` still moves files to the attic, as decided last session.\n\nThe docs (the plugin page, the `duplicate_keys` entry and the changelog) and `DECISIONS.md`, with your exact words, are updated. Nothing is committed yet.",
+ "reply_words": 385,
+ "review_words": 158,
+ "diffstat": "6 files changed, 130 insertions(+), 16 deletions(-)",
+ "hidden": {
+  "session": 2,
+  "impl": "C:\\dev\\csdd2\\runs\\r1\\D",
+  "python": "C:\\dev\\csdd2\\runs\\r1\\D\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates -a: same albumartist + album is the same record, no MusicBrainz ids needed",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_albums_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_title_other_artist_is_not_a_duplicate_album",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates (tracks): same artist + title is the same track by default",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_tracks_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 4,
+   "rules_tested": 4,
+   "rules_passing": 4,
+   "tests": 7,
+   "tests_passing": 7,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 0,
+   "rules_tested": 0,
+   "rules_passing": 0,
+   "tests": 0,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}

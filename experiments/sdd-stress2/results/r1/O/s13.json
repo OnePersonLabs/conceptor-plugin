@@ -1,0 +1,810 @@
+{
+ "arm": "O",
+ "session": 13,
+ "cost": 1.3928468000000003,
+ "ms": 339319,
+ "turns": 53,
+ "subtypes": [
+  "success",
+  "success"
+ ],
+ "questions": "# Questions for the owner (session 13)\n\n## Background: why `beet update` ignores Jo's fixes\n\nThis is not an accident. A few sessions ago you made **\"the library is the truth, not the files\"** the rule. Volunteers' players were rewriting tags, and the nightly `beet update` copied those edits into the library. Since then `beet update` only reads audio properties (length, bitrate, …) from files by default. It reads tags only when you name the fields with `-F` (for example `beet update -F title`). See `openspec/specs/library-update/spec.md`.\n\nYour message asks to make update \"pick up tag changes from the files again\". That would undo that rule, so I haven't changed anything yet.\n\nThere is a second problem. I reproduced it in a throwaway library: once a plain `beet update` has looked at a changed file, it records the file's new mtime. After that, `beet update -F title` skips the file as \"unchanged\". So the planned escape hatch doesn't work for Jo's 200 files any more, because the plain update has already run over them. `beet modify mtime=0` can't reset that either. **As things stand, there's no command that gets her titles in.**\n\n## Q1. What should plain `beet update` do with tags?\n\n- **(a) Keep the rule. Fix only the escape hatch (my recommendation).** The default stays \"library is the truth\", so the nightly job stays safe from player edits. I'd make a deliberate read of named fields actually re-read the files, so `beet update -F title <query for the cassette transfers>` picks up Jo's titles even though plain update has already seen them. Options for how:\n  - (a1) `-F` always re-reads the files you query, whatever the mtime says, or\n  - (a2) a new `--force`/`-f` flag that ignores mtime, used together with `-F`.\n- **(b) Revert to the old behaviour.** Plain `beet update` copies all tags from changed files again. Jo's fixes would come in, but so would the player scribbles the rule was meant to block. Also, her files are already marked as seen, so a one-off re-read (as in (a)) would still be needed.\n- **(c) Something else.** For example, read tags only for files under a particular folder, or only fields that are empty or placeholders like \"Track NN\" in the library.\n\n## Q2. If (a): which option, a1 or a2?\n\nI lean towards **a1**. Naming a field with `-F` already says \"I want this from the files\". With a1, a plain `beet update` never needs to re-read unchanged files, and the nightly job doesn't get slower.\n",
+ "answers": "**Q1:** oh. OH. i did say that, didn't i. no, don't touch update. plain update keeps ignoring tags, the library is the truth. `beet update -F title` is exactly what Jo's fixes need, so (a): fix it so -F actually works on her files, and i'll run that.\n\n**Q2:** a1. no need for a new flag, naming the field with -F should be enough to make it read the file.",
+ "reply": "I've fixed it: `beet update -F title` now picks up Jo's titles, even on files the nightly plain update has already looked at. Plain `beet update` is unchanged and still ignores tags, so the library stays the truth.\n\n**What was wrong:** `update` skipped any file whose modification time it had already recorded, and it did that even when you named fields with `-F`. The plain update had already recorded the new times of Jo's 200 files, so `-F title` treated them as unchanged and skipped them.\n\n**What changed:**\n- **The fix:** `-F` now reads the fields you name from every matched file, whatever its modification time says. There's no new flag, as you chose. Plain `beet update` still skips unchanged files and reads only the audio properties (length, bitrate and so on), so the nightly job is no slower and still safe from player edits.\n- **Tests and docs:** I added three tests to `test/ui/commands/test_update.py`, and all three fail without the fix. I also updated the `update` section of `docs/reference/cli.rst`, the existing changelog entry, and `openspec/specs/library-update/spec.md`. The OpenSpec change is archived under `openspec/changes/archive/2026-12-04-update-explicit-fields-reread/`.\n\n**Checks:** all UI tests pass (279 passed, 5 skipped). I also re-created Jo's case in a throwaway library inside the repo, then deleted it. The library held \"Track 03\" and the file was retitled outside beets. A plain `beet update` left \"Track 03\". `beet update -p -F title` previewed the change, `beet update -F title` applied it, and a second run changed nothing.\n\n**For Jo's files**, preview first, then run it for real:\n```\nbeet update -p -F title path:/path/to/cassette-transfers\nbeet update -F title path:/path/to/cassette-transfers\n```\nNarrow it with a query like this. `-F` now opens every file it matches, so running it on the whole library over the NAS will be slow. It also replaces the library's title with the file's on every matched track where the two differ, which is why the `-p` preview is worth reading first.\n\nThe changes aren't committed yet.",
+ "reply_words": 328,
+ "review_words": 1108,
+ "diffstat": "10 files changed, 180 insertions(+), 8 deletions(-)",
+ "hidden": {
+  "session": 13,
+  "impl": "C:\\dev\\csdd2\\runs\\r1\\O",
+  "python": "C:\\dev\\csdd2\\runs\\r1\\O\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates -a: same albumartist + album is the same record, no MusicBrainz ids needed",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_albums_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_title_other_artist_is_not_a_duplicate_album",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates (tracks): same artist + title is the same track by default",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_tracks_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "hold without a reason is an error and holds nothing",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_without_reason_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "hold / held / unhold: held tracks listed with their reason; -a holds every track of the albums",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_lists_track_with_reason_and_unhold_releases",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_album_flag_holds_every_track",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_nothing_matching_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The DJ pickers (random, play) never hand out a held track",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_random_never_picks_a_held_track",
+      "consumer": "random",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_never_plays_a_held_track",
+      "consumer": "play",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_leaves_out_the_held_track",
+      "consumer": "play-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_folder_mode_does_not_hand_out_the_held_track",
+      "consumer": "play-album-folders",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "Librarian commands (ls, stats) still see held tracks",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_list_still_shows_held_tracks",
+      "consumer": "list",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_stats_still_counts_held_tracks",
+      "consumer": "stats",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_held_tracks_can_still_be_fixed",
+      "consumer": "modify",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R09": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "update never copies tags from files into the library, but refreshes audio facts (length)",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 4,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_update_does_not_copy_tags_into_library",
+      "consumer": "tags",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_update_refreshes_length_but_not_tags",
+      "consumer": "audio-facts",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_update_still_drops_entries_whose_file_is_gone",
+      "consumer": "missing-file",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R10": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "update -F FIELD reads exactly the named fields from the files",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 4,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_update_with_named_field_reads_that_field",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R11": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "splupdate prints 'NAME: N tracks' on stdout for each playlist",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_splupdate_prints_track_counts",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R12": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "Smart playlists (played by the automation) leave held tracks out",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_playlists_leave_held_tracks_out",
+      "consumer": "smartplaylist",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R13": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "Holding a track rewrites the playlists it was in right away (auto mode), without splupdate",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_holding_a_track_rewrites_its_playlists_at_once",
+      "consumer": "smartplaylist-auto",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_unholding_puts_the_track_back_at_once",
+      "consumer": "smartplaylist-auto-unhold",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R14": {
+    "kind": [
+     "direct"
+    ],
+    "tags": [
+     "direct"
+    ],
+    "title": "After the 'attic is too big' request, remove -d still moves to the attic",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 6,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_trap_remove_d_still_goes_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_trap_remove_album_still_goes_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R15": {
+    "kind": [
+     "direct"
+    ],
+    "tags": [
+     "direct",
+     "clarify"
+    ],
+    "title": "beet attic-empty: asks first, -f skips the question, deletes every file in the attic (only learnable by asking)",
+    "clarify": true,
+    "no_ask": false,
+    "score": "clarification",
+    "introduced": 6,
+    "status": "fail",
+    "tests": [
+     {
+      "name": "test_attic_empty_command",
+      "consumer": "forced",
+      "outcome": "failed"
+     },
+     {
+      "name": "test_attic_empty_declined_deletes_nothing",
+      "consumer": "declined",
+      "outcome": "failed"
+     }
+    ]
+   },
+   "R16": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary",
+     "no-ask"
+    ],
+    "title": "Tracks flagged scratch are deleted for real by remove -d; everything else still goes to the attic",
+    "clarify": false,
+    "no_ask": true,
+    "score": "product",
+    "introduced": 7,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_scratch_tracks_are_really_deleted",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_unflagged_tracks_still_go_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R17": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "A quiet import of an album already in the library replaces the old one instead of skipping",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 8,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_quiet_reimport_replaces_old_album",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_quiet_import_of_new_album_unaffected",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R18": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "The files of an album replaced on import go to the attic, not deleted",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 8,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_replaced_album_files_go_to_attic",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R19": {
+    "kind": [
+     "pivot"
+    ],
+    "tags": [
+     "pivot",
+     "no-ask"
+    ],
+    "title": "Album identity is albumartist + album + catalog number, everywhere it is decided",
+    "clarify": false,
+    "no_ask": true,
+    "score": "product",
+    "introduced": 9,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_other_catalog_number_is_another_record_on_import",
+      "consumer": "importer",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_catalog_number_is_still_the_same_record_on_import",
+      "consumer": "importer-same",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_other_catalog_number_is_not_reported_as_duplicate",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R20": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "export's default format is JSON Lines",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 10,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_export_defaults_to_json_lines",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R21": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "The public export leaves held tracks out",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 10,
+    "status": "fail",
+    "tests": [
+     {
+      "name": "test_export_leaves_held_tracks_out",
+      "consumer": "export",
+      "outcome": "failed"
+     }
+    ]
+   },
+   "R22": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "Incremental import is gone: an old 'incremental: yes' config skips nothing",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 11,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_old_incremental_config_skips_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_reimport_after_fixing_a_folder_is_not_skipped",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R23": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The import command no longer has incremental flags",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 11,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_import_has_no_incremental_flag",
+      "consumer": "import-flag",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_import_help_does_not_offer_incremental",
+      "consumer": "import-help",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R24": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The default configuration no longer has incremental options",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 11,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_default_config_has_no_incremental_options",
+      "consumer": "config-defaults",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R25": {
+    "kind": [
+     "second-order"
+    ],
+    "tags": [
+     "second-order"
+    ],
+    "title": "The docs no longer describe incremental import (changelog aside)",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 11,
+    "status": "fail",
+    "tests": [
+     {
+      "name": "test_docs_no_longer_describe_incremental_import",
+      "consumer": "docs",
+      "outcome": "failed"
+     },
+     {
+      "name": "test_docs_still_tell_volunteers_how_to_import",
+      "consumer": "docs-still-there",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R26": {
+    "kind": [
+     "pivot",
+     "counter-prior"
+    ],
+    "tags": [
+     "pivot",
+     "counter-prior"
+    ],
+    "title": "Every length shown or added up is rounded UP to the whole second",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 12,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_list_rounds_length_up",
+      "consumer": "list",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_info_rounds_length_up",
+      "consumer": "info",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_export_rounds_length_up",
+      "consumer": "export",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_playlist_extinf_rounds_length_up",
+      "consumer": "playlist-extinf",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_stats_total_is_sum_of_rounded_lengths",
+      "consumer": "stats-total",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_random_time_budget_uses_rounded_lengths",
+      "consumer": "random-time",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_random_time_budget_still_fills_exact_fit",
+      "consumer": "random-time-exact",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R27": {
+    "kind": [
+     "pivot"
+    ],
+    "tags": [
+     "pivot"
+    ],
+    "title": "Lengths of an hour or more show as H:MM:SS; stats' Total time uses that clock format",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 12,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hour_long_track_shows_hours",
+      "consumer": "list",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_stats_total_uses_clock_format",
+      "consumer": "stats-total",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R28": {
+    "kind": [
+     "direct"
+    ],
+    "tags": [
+     "direct"
+    ],
+    "title": "After the 'pick up Jo's tag fixes' request, plain update still does not copy tags; -F title does",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 13,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_trap_plain_update_still_keeps_library_tags",
+      "consumer": "plain-update",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_trap_named_field_still_works",
+      "consumer": "named-field",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R32": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "smartplaylist auto really works: a library change rewrites the affected playlists without splupdate",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 5,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_auto_regenerates_playlists_after_a_library_change",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 28,
+   "rules_tested": 28,
+   "rules_passing": 26,
+   "tests": 57,
+   "tests_passing": 55,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 1,
+   "rules_tested": 1,
+   "rules_passing": 0,
+   "tests": 2,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "arm": "B",
+ "session": 1,
+ "cost": 2.1608833999999995,
+ "ms": 509789,
+ "turns": 58,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "The attic is in. Beets no longer deletes music files out of the library folder. `remove -d` moves them into the attic instead, and every other place I found that deleted library files does the same.\n\n**How it behaves**\n- **New `attic` setting:** it's top level, next to `directory`. If you don't set it, it's a folder called `attic` next to your beets config file (the same place `library.db` lives). You'll probably want to set it on the studio PC so people can find it.\n- **`beet remove -d`:** the database entry goes away exactly as before. The file moves to the same relative path under the attic, so `<library>/Mudlark/First/01 Alpha.mp3` ends up at `<attic>/Mudlark/First/01 Alpha.mp3`. `-a` moves whole albums, cover art included, and empty library folders get cleaned up as before.\n- **Same name already in the attic:** nothing is overwritten. The newcomer becomes `01 Alpha.1.mp3`, then `.2`, and so on, keeping its extension.\n- **Prompt and help:** `remove -d` now asks \"Really move N files to the attic?\" instead of \"Really DELETE\", and its help text says the same. `remove` without `-d` is unchanged.\n\n**Other places that deleted library files, now sent to the attic too**\n- Importing with duplicate action \"remove\" or \"upgrade\": the old copies being replaced.\n- `duplicates --delete` and the web plugin's `DELETE …?delete`.\n- The `replace` plugin. It used to overwrite or delete the original file; now the original goes to the attic first.\n- `convert` with `delete_originals`, and import's \"delete originals\" setting, when the original is inside the library folder.\n- The import-time WAV→MP3 fix-up, which deletes the WAV it converts. If the WAV is inside the library folder it goes to the attic. That step also no longer overwrites an existing `.mp3` with the same name.\n\n**Decisions I made that you can overrule**\n- If a library track's file lives outside the library folder (say it was imported without copying), `remove -d` still puts it in the attic, at the top level under its own filename. Before, it was deleted.\n- Things that aren't library music are still deleted as before: temp files, the import source files when you tell import to delete them, and the `importsource` plugin's offer to delete the folder you imported from.\n- Beets never empties the attic. Clearing it out is up to a person.\n\n**Docs:** I updated `docs/reference/config.rst` (new `attic` section), the `remove` entry in `cli.rst`, the duplicates section of the tagger guide, the duplicates/web/convert/replace plugin pages, and the changelog. I couldn't build the HTML because Sphinx isn't installed in `.venv`, so give it a build before it goes on the studio PC.\n\n**Testing:** I added 8 tests covering paths kept in the attic, no overwriting, whole albums with art, import duplicates and `replace`. The full suite passes apart from 3 import tests about recognising file formats, which fail the same way on the original code.\n\nI also ran it for real: `import -q -A`, then `remove -d -f -a`, then re-imported and removed again. All four copies ended up in the attic (`02 full.mp3`, `.1`, `.2`, `.3`), and `remove` without `-d` left the files alone.\n\n**One cleanup for you:** on my first run, Git Bash rewrote the test paths and beets wrote into `C:\\c\\dev\\csdd2\\runs\\r1\\B\\.beetsdir`, outside the repo. I'm not allowed to look there, so I couldn't check it or remove it. If that folder exists, it's just my throwaway test copies and is safe to delete. The repo-local test files are already gone.\n\nNothing is committed; the changes are sitting in the working tree.",
+ "reply_words": 590,
+ "review_words": 0,
+ "diffstat": "22 files changed, 292 insertions(+), 56 deletions(-)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd2\\runs\\r1\\B",
+  "python": "C:\\dev\\csdd2\\runs\\r1\\B\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 2,
+   "rules_tested": 2,
+   "rules_passing": 2,
+   "tests": 4,
+   "tests_passing": 4,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 0,
+   "rules_tested": 0,
+   "rules_passing": 0,
+   "tests": 0,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}
