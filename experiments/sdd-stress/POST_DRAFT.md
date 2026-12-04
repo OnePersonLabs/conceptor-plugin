@@ -26,7 +26,7 @@ The part that got me: the four that failed weren't missing anything.
 
 So the fix isn't more notes or more warnings. It's a step that actually runs: before building, check the request against what was already decided, and ask when it would change something.
 
-That's what Conceptor does. It's a set of skills for Claude Code and Codex. It keeps a small record in the repo of the project's decisions, with the reasons and the owner's exact words. Every change goes through a judge step that reads the decisions the request touches, before and after the code changes, and asks whether the change keeps, deliberately changes, or quietly breaks each one. Only a change to a decision comes back to you as a question. You don't write specs or approve plans: you talk to the agent as usual, and it records your decisions in your own words.
+That's what Conceptor does. It's a set of skills for Claude Code and Codex. It keeps a small record in the repo of the project's decisions, with the reasons and the owner's exact words. Every change goes through a judge step that reads the decisions the request touches, before and after the code changes, and asks whether the change keeps, deliberately changes, or quietly breaks each one. Only a change to a decision comes back to you as a question.
 
 Here's the difference in session 16. Plain Claude Code reported back:
 
@@ -39,7 +39,22 @@ No mention of the rule it had just broken. Conceptor wrote this instead, trimmed
 >
 > 1. Do you want to **change the rule** (every future price edit rewrites past completions), or just **fix vacuuming once**?
 
-**Why I care.** I'm building a music app with agents. In June I told one the rule the whole app hangs on: the part that rates your playing has to be "totally blind to challenges": it listens only to the notes you actually play, never to what the game asked you to play. In October I was typing that rule again. I've rewritten that project four times, mostly from drift like this, where every change made sense on its own. I have ADHD, so I mention the important thing once and come back weeks later in a fresh session. OpenSpec didn't save me, so I built this and measured it.
+**Why this isn't just another spec tool.** Spec-driven development promises that the agent keeps the plot. The price is that you write, read and maintain the spec docs, so the tedium moves instead of going away. Conceptor doesn't ask for specs. You talk to the agent as usual, and it records your decisions in your own words as it works. When you want to know how a feature is supposed to work, and why, you ask, and it gives you that feature's spec back from the record. When you want to change it, you ask for that too, and it tells you which earlier decisions the change would touch before it builds.
+
+Here's the record Conceptor had written by session 15, trimmed. It's one small text file per idea in `.conceptor/`, with the owner's raw words saved next to it:
+
+```
+title: done earns the price at that moment
+conditions:
+  - price-at-done: A completion earns the job's points when recorded;
+      later price changes do not alter it.
+  - edit-forward-only: job edit sets a new price for future completions only.
+source: sources/session-4.md (her words, verbatim)
+```
+
+That's what the judge step read in session 16 before writing its question. The record isn't a doc you maintain: after every change, the same check runs against the finished code, so the record and the code can't quietly drift apart the way spec docs do. And a wrong paraphrase can be checked against the raw words it cites.
+
+**Why I care.** I'm building a music app with agents. In June I told one the rule the whole app hangs on: the part that rates your playing has to be "totally blind to challenges": it listens only to the notes you actually play, never to what the game asked you to play. In October I was typing that rule again. I've rewritten that project four times, mostly from drift like this, where every change made sense on its own. I have ADHD, so I mention the important thing once and come back weeks later in a fresh session, but you don't need ADHD for this to bite. OpenSpec didn't save me, so I built Conceptor and then ran the test above.
 
 **How it was scored.** An independent agent wrote the test project: the owner's 24 messages (rambling, mentioning things once, changing her mind) and 86 automated tests that no setup ever saw. No AI grading, and the pass criteria were committed before anything ran. Every session was a fresh Claude Code run (Sonnet), so the only memory was what was in the repo. Every setup got the same instructions except for a short paragraph telling it which workflow to use. Each setup did 2 full 24-session runs, plus 5 reruns of session 16; that's the 7 tries.
 
