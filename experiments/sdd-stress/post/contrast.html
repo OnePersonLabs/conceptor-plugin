@@ -5,7 +5,7 @@
   :root{--bg:#141413;--card:#1d1d1b;--ink:#f4f3ee;--ink2:#c2c1b9;--muted:#96958d;--line:#2c2c2a;--me:#2f9e44;--meink:#4cc764;--them:#6b6a65;--bad:#d9534f}
   *{box-sizing:border-box;margin:0;padding:0}
   body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:48px 48px 40px}
-  h1{font-size:44px;line-height:1.15;font-weight:700;margin-bottom:12px}
+  h1{font-size:40px;line-height:1.15;font-weight:700;margin-bottom:12px}
   .sub{font-size:24px;color:var(--ink2);margin-bottom:34px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
   .p{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 28px 24px}
@@ -23,11 +23,11 @@
   .foot{margin-top:28px;font-size:22px;color:var(--muted);line-height:1.45}
   .foot b{color:var(--ink2)}
 </style></head><body>
-  <h1>Coding agents lose the plot on big projects because all they ever see is translations of what you meant. Conceptor keeps the meaning itself.</h1>
-  <div class="sub">Concepts, how they relate, and where they live in the code, built from your chat. No spec docs to write. A plugin for Claude Code and Codex. Below: what falls out of that, against Spec Kit, OpenSpec and Superpowers.</div>
+  <h1>On a big project, you're the one who remembers what was decided and what each change breaks. With Conceptor, the agent tells you before it builds: the decision this would undo, and the flags and docs it would leave dead.</h1>
+  <div class="sub">It writes your decisions down as you make them, linked to the code and to each other. You write no spec docs. A plugin for Claude Code and Codex, tested against Spec Kit, OpenSpec and Superpowers:</div>
   <div class="grid">
     <div class="p">
-      <h2>It knows when a request undoes a decision</h2>
+      <h2>It asks before undoing something you decided</h2>
       <div class="ctx">stopped and asked first · small app, Sonnet, 7 tries each</div>
       <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">7/7</span></div>
       <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">7/7</span></div>
@@ -43,7 +43,7 @@
       <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">3,178</span></div>
     </div>
     <div class="p">
-      <h2>The project can explain itself</h2>
+      <h2>Ask how anything is supposed to work, and why</h2>
       <div class="ctx">"how does this work, and why?" · 13 questions, blind judge</div>
       <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:96%"></div></div><span class="v">25/26</span></div>
       <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:92%"></div></div><span class="v">24/26</span></div>
