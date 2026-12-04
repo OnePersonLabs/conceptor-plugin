@@ -32,6 +32,21 @@ You find out late, when it's a rewrite: Psychord four times, then Projector itse
 
 You performed that judgment yourself on Sep 10. ChatGPT "improved" your definition of a concept, and you caught it immediately: "this seems to sacrifice something from the first description, while also adding something not adequately articulated to the second." Nobody told you which part to check. You held the concept, compared the translation against it, and felt the loss. That is what the system has to do at scale.
 
+## How you pitch it (Dec 4, 2026, your words)
+
+Dictated while drafting the benchmark post. Lightly cleaned, otherwise verbatim. Start here before writing any pitch, README opening or post, instead of asking again.
+
+- "The point is that we don't just squeeze the balloon of human tedium around, like okay, now we're going to write formal spec docs, which I don't have the fucking time or attention span for. It's cool for enterprise teams. But I'm not going to write the artifacts the way they want you to write them anyway, not on my own stuff, and realistically not even on corporate projects, because it doesn't even fucking work. I still end up having to be the guardian of the specs."
+- "I'm the guardian of the specs at the end of the day, and also responsible for hand-holding the agent so that it can deal with the whole picture beyond a non-trivial project size."
+- "When it comes to implementation and side effects and the whole project's integrity, I'm the one having to go: by the way, that means the thing over here is no longer needed, or that part doesn't make sense, or it should be changed this way because of this indirect reason."
+- "You don't have to have ADHD to understand the huge value of an actually conversable project, rather than: okay, I've just squeezed the balloon, so now the tedium is in writing, reading and maintaining specification docs. You can ask about any feature and basically get the specification derived back, and request the changes you want, without it losing the plot."
+
+What did not land with you, so don't repeat it:
+- **Narrowing to one demo.** Framing the whole thing as "the agent forgot a rule" is too narrow, even though the benchmark's trap is about one rule. The trap is proof, not the pitch.
+- **Abstract phrasing.** Lines like "a rule", "hand-maintaining a map" or "each change makes sense on its own" are abstract or dramatic and don't connect to a real scenario.
+- **Catchphrase titles.** A title has to name tangible things: spec-driven development, the tools, Claude Code.
+- **The shrug.** Without context, the failure reads as "that's AI for you". The pitch has to show that the information was there and a real check fixes it.
+
 ## Why meaning has to be relational (H for the idea, M for the consequence)
 
 Your own definition: "A concept is an organized, dynamic action-pattern of relationships ... its identity consists in its characteristic relationships and transformations ... The relationships are constitutive of the things. ... The organization is the identity" (Sep 10). Even a property is a relation: "'stretch me' is just an interrelationship between triangle, stretchability, geometry" (Sep 11).
