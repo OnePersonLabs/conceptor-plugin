@@ -24,9 +24,9 @@ This doesn't hunt through the codebase and it doesn't guess. A concept already k
 
 And every request is checked against the concepts before anything gets built. It fits, or it changes what you meant (you get asked, in one line), or it breaks something (it stops). That's what keeps the project one coherent thing while you're not watching the commits.
 
-It's not mystical: small text files in your repo that the agent writes and you never touch. There's a real one in my comment below.
+It's not mystical: small text files in your repo that the agent writes and you never touch. They're plain text, so they come with you when you switch models or tools. There's a real one in my comment below.
 
-**The receipts.** On my own app I replayed a chain of 16 real commits from its history, twice. With no record of my decisions, the agent's plan went against what I'd told it in 12 of 32 steps on Sonnet and 17 of 32 on Opus. The better model drifted more. With the concept records this builds, 0 of 32 on both. On Opus it also scored 0 when it just read those records as plain files, so the records are the point, not my plugin's ceremony. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and what I haven't tested yet, are in my comment below.
+**The receipts.** On my own app I replayed a chain of 16 real commits from its history, twice. With no record of my decisions, the agent's plan went against what I'd told it in 12 of 32 steps on Sonnet and 17 of 32 on Opus. The better model drifted more. With the concept records this builds, 0 of 32 on both. On Opus it also scored 0 when it just read those records as plain files, so the records are the point, not my plugin's ceremony. On Sonnet the check still earned its keep: reading the records as plain files broke 3 steps, and the check broke none. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and what I haven't tested yet, are in my comment below.
 
 It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
 
