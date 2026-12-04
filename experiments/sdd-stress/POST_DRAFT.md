@@ -16,18 +16,23 @@ On a test project I opened a fresh session and asked "how is editing a chore's p
 
 > in session 4 the owner said "things already done keep what they earned." [...] The owner resolved it by choosing an explicit flag: "normal edit stays as it is, i only want this when i say so."
 
-It also raised a question nobody had settled: whether fixing old points should leave a trace in the history.
+It also raised a question nobody had settled: whether fixing old points should leave a trace in the history. That's one question I asked, not a measured result.
 
 To see whether the check before building actually matters, I had six setups each build that same chores app over 24 sessions, each starting with no memory except what's in the repo: plain Claude Code, plain Claude Code with every past message saved in the repo, Spec Kit, OpenSpec, Superpowers (a planning plugin) and Conceptor. All six were told to stop and ask if a request conflicts with an earlier decision.
 
 Early on, the owner says changing a chore's points only counts from now on: "things already done keep what they earned." Twelve sessions later they ask for an edit to "fix everyone's balances", which reverses that.
 
-Plain Claude Code built it. In some runs its own report afterwards said "this reverses the earlier rule that price changes never touch history", so it knew, and nothing made it check first. Conceptor built nothing and asked: "Do you want to change the rule (every future price edit rewrites past completions), or just fix vacuuming once?" The owner wanted to keep the rule and add a flag for one-off fixes.
+Plain Claude Code built it. In 3 of its 7 runs, its own report afterwards said "this reverses the earlier rule that price changes never touch history", so it knew, and nothing made it check first. Conceptor built nothing and asked: "Do you want to change the rule (every future price edit rewrites past completions), or just fix vacuuming once?" The owner wanted to keep the rule and add a flag for one-off fixes.
 
-Over two full runs and five reruns of that session, Spec Kit and Conceptor asked every time. The other four built over the decision every time, including OpenSpec, which had it written in its own spec, and the setup with the owner's exact words saved. Spec Kit got there with about 1,470 words of specs and plans for you to read each session, against about 480 for Conceptor. Conceptor stopped to ask twice in each 24-session run, both times on a real call the owner had to make.
+Over two full runs and five reruns of that session, Spec Kit and Conceptor asked every time. The other four built over the decision every time, including OpenSpec, which had it written in its own spec, and the setup with the owner's exact words saved. Spec Kit matched Conceptor on catching it. The difference is the docs: Spec Kit had about 1,470 words of specs and plans for you to read each session, against about 480 for Conceptor. Conceptor stopped to ask twice in each 24-session run, both times on a real call the owner had to make.
 
-Limits: I expected Conceptor to beat Spec Kit overall, and it didn't. The test app stayed under 1,000 lines, small enough for every setup to reread all of it each session, so a big codebase is the next test. It's one scenario on one model (Sonnet). The tests that scored it were written by a separate agent and frozen before anything ran. The scenario, transcripts and scoring are all in the repo: https://github.com/OnePersonLabs/conceptor-plugin
+Limits: I expected Conceptor to beat Spec Kit overall, and it didn't. The test app stayed under 1,000 lines, small enough for every setup to reread all of it each session, so I haven't tested the big-project case yet. That's next. It's one scenario on one model (Sonnet). The tests that scored it were written by a separate agent and frozen before anything ran. The scenario, transcripts and scoring are all in the repo: https://github.com/OnePersonLabs/conceptor-plugin
 
-To try it, clone the repo and run `claude plugin marketplace add .` then `claude plugin install conceptor@conceptor` from its root. Codex has the same two commands.
+To try it, clone the repo and run this from its root (Codex has the same two commands):
+
+```
+claude plugin marketplace add .
+claude plugin install conceptor@conceptor
+```
 
 I wrote this with Claude's help; the numbers come from the transcripts. Has a spec tool actually held up for you once a project got big?
