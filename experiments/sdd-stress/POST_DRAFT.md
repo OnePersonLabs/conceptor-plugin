@@ -1,8 +1,8 @@
 # Draft: Reddit post (not posted)
 
-Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. Fallback title if the joke lands badly: "Conceptor is a Claude Code plugin that records the decisions you make in chat and checks every new request against them".
+Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. Fallback title if the joke lands badly: "Conceptor: spec-driven development in Claude Code where you're not the guardian of the specs".
 
-**Title:** Fellow cynical devs, this Claude Code plugin definitely solves all your problems, for sure this time. Conceptor records the decisions you make in chat and checks every new request against them.
+**Title:** Fellow cynical devs, this Claude Code plugin definitely solves all your problems, for sure this time. Conceptor is spec-driven development where you're not the guardian of the specs: you talk, it keeps what you meant, and the project can explain itself back.
 
 ---
 
