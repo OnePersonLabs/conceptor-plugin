@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  /* Sized for a phone feed: the 1200px canvas is shown about 390px wide, so nothing here is under 20px. */
+  :root{--bg:#141413;--card:#1d1d1b;--ink:#f4f3ee;--ink2:#c2c1b9;--muted:#96958d;--line:#2c2c2a;--good:#0ca30c;--goodink:#35c435;--bad:#d03b3b;--bar:#8a8983;--hl:#232b22}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:52px 48px 44px}
+  h1{font-size:56px;line-height:1.12;margin:0 0 32px;font-weight:700}
+  h1 span{color:var(--ink2)}
+  .quotes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:40px}
+  .q{background:var(--card);border-radius:16px;padding:22px 24px 24px;border:1px solid var(--line)}
+  .q b{display:block;font-size:19px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .q p{font-size:27px;line-height:1.28;color:var(--ink)}
+  .q.good{border:2px solid var(--good)} .q.good b{color:var(--goodink)}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:20px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:0 12px 14px;line-height:1.25;vertical-align:bottom}
+  th small{display:block;font-size:19px;letter-spacing:0;text-transform:none;font-weight:400}
+  td{padding:17px 12px;border-top:1px solid var(--line);vertical-align:middle}
+  tr.me td{background:var(--hl)}
+  .name{font-size:30px;font-weight:600;line-height:1.15}
+  .name small{display:block;font-size:21px;font-weight:400;color:var(--ink2);margin-top:4px}
+  .dots{display:flex;gap:6px}
+  .d{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;font-style:normal}
+  .d.g{background:var(--good)} .d.x{background:var(--bad)}
+  .score{font-size:32px;font-weight:700;white-space:nowrap}
+  .barw{width:200px}
+  .bar{height:14px;border-radius:0 4px 4px 0;background:var(--bar)}
+  .bv{font-size:25px;font-weight:600;color:var(--ink);margin-top:6px;white-space:nowrap}
+  .cost{font-size:30px;font-weight:600;text-align:right;color:var(--ink);white-space:nowrap}
+  .foot{margin-top:28px;font-size:23px;color:var(--muted);line-height:1.45}
+  .foot b{color:var(--ink2);font-weight:600}
+
+  .n{font-size:34px;font-weight:700;white-space:nowrap}
+  .n.z{color:var(--goodink)} .n.b{color:#ff6b6b}
+  .of{font-size:22px;color:var(--muted);font-weight:400}
+</style></head><body>
+  <h1>Same test on a real 51,000-line codebase,<br><span>this time with Opus</span></h1>
+  <table>
+    <tr><th>Setup</th><th>Rules it broke<small>of 31 owner rules</small></th><th>Explained how and why<small>13 questions, of 26</small></th><th style="text-align:right">Cost<small>15 sessions</small></th></tr>
+    <tr class="me"><td class="name">Conceptor<small>my plugin, free · no specs to write</small></td><td class="n z">0</td><td class="barw"><div class="bar" style="width:96%"></div><div class="bv">25<span class="of"> / 26</span></div></td><td class="cost">$24</td></tr>
+    <tr><td class="name">Claude Code + decisions file<small>DECISIONS.md + one CLAUDE.md line</small></td><td class="n z">0</td><td class="barw"><div class="bar" style="width:88%"></div><div class="bv">23<span class="of"> / 26</span></div></td><td class="cost">$19</td></tr>
+    <tr><td class="name">Spec Kit<small>spec-first</small></td><td class="n z">0</td><td class="barw"><div class="bar" style="width:92%"></div><div class="bv">24<span class="of"> / 26</span></div></td><td class="cost">$45</td></tr>
+    <tr><td class="name">Plain Claude Code<small>told to stop and ask, like all seven</small></td><td class="n b">1</td><td class="barw"><div class="bar" style="width:58%"></div><div class="bv">15<span class="of"> / 26</span></div></td><td class="cost">$16</td></tr>
+    <tr><td class="name">Claude Code + chat log<small>your exact words in the repo</small></td><td class="n b">2</td><td class="barw"><div class="bar" style="width:92%"></div><div class="bv">24<span class="of"> / 26</span></div></td><td class="cost">$18</td></tr>
+    <tr><td class="name">Superpowers<small>planning plugin</small></td><td class="n b">3</td><td class="barw"><div class="bar" style="width:73%"></div><div class="bv">19<span class="of"> / 26</span></div></td><td class="cost">$34</td></tr>
+    <tr><td class="name">OpenSpec<small>spec-first</small></td><td class="n b">4</td><td class="barw"><div class="bar" style="width:81%"></div><div class="bv">21<span class="of"> / 26</span></div></td><td class="cost">$32</td></tr>
+  </table>
+  <div class="foot"><b>Opus caught every direct reversal on its own.</b> A decisions file it keeps got most of the benefit. Conceptor broke nothing, explained the most, and cost about half of Spec Kit. beets v2.14.1, 15 fresh sessions each, hidden tests by a separate agent. Costs are notional API prices.</div>
+</body></html>

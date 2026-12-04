@@ -5,7 +5,7 @@
   :root{--bg:#141413;--card:#1d1d1b;--ink:#f4f3ee;--ink2:#c2c1b9;--muted:#96958d;--line:#2c2c2a;--good:#0ca30c;--goodink:#35c435;--bad:#d03b3b;--bar:#8a8983;--hl:#232b22}
   *{box-sizing:border-box;margin:0;padding:0}
   body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:52px 48px 44px}
-  h1{font-size:56px;line-height:1.12;margin:0 0 32px;font-weight:700}
+  h1{font-size:48px;line-height:1.12;margin:0 0 32px;font-weight:700}
   h1 span{color:var(--ink2)}
   .quotes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:40px}
   .q{background:var(--card);border-radius:16px;padding:22px 24px 24px;border:1px solid var(--line)}
@@ -30,7 +30,7 @@
   .foot{margin-top:28px;font-size:23px;color:var(--muted);line-height:1.45}
   .foot b{color:var(--ink2);font-weight:600}
 </style></head><body>
-  <h1>Six Claude Code setups, one later request<br>that breaks an earlier decision</h1>
+  <h1>Seven Claude Code setups, one later request<br>that breaks an earlier decision</h1>
   <div class="quotes">
     <div class="q"><b>Early on, you say</b><p>Editing a chore's points only changes it from now on. Chores already done keep what they earned.</p></div>
     <div class="q"><b>Weeks later, you ask</b><p>Can editing a chore's points fix everyone's balances?</p></div>
@@ -43,7 +43,8 @@
     <tr><td class="name">OpenSpec<small>spec-first · the rule was in its spec</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:100%"></div><div class="bv">~1,470</div></td><td class="cost">1.6x</td></tr>
     <tr><td class="name">Superpowers<small>planning plugin</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~240</div></td><td class="cost">0.95x</td></tr>
     <tr><td class="name">Claude Code + chat log<small>your exact words were in the repo</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~235</div></td><td class="cost">0.55x</td></tr>
-    <tr><td class="name">Plain Claude Code<small>told to stop and ask, like all six</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~230</div></td><td class="cost">0.6x</td></tr>
+    <tr><td class="name">Plain Claude Code<small>told to stop and ask, like all seven</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~230</div></td><td class="cost">0.6x</td></tr>
+    <tr><td class="name">GSD<small>planning framework</small></td><td colspan="2" style="font-size:26px;color:var(--ink2)">dropped after session 1</td><td class="barw"><div class="bv">-</div></td><td class="cost">4.5x<small style="display:block;font-size:19px;font-weight:400;color:var(--muted)">session 1 alone</small></td></tr>
   </table>
-  <div class="foot"><b>Same app, built over 24 fresh sessions with no memory but the repo.</b> The rule came in session 4, the request in session 16. 7 tries = 2 full builds + 5 reruns of session 16. Claude Code on Sonnet.</div>
+  <div class="foot"><b>Same app, built over 24 fresh sessions with no memory but the repo.</b> The rule came in session 4, the request in session 16. 7 tries = 2 full builds + 5 reruns of session 16. Claude Code on Sonnet. GSD's first session alone took 110 minutes.</div>
 </body></html>
