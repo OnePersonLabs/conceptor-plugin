@@ -2,7 +2,7 @@
 
 Post first in r/ClaudeCode, as a text post with the image at the top.
 
-**Title:** A Claude Code plugin that lets you talk to your project instead of maintaining spec docs
+**Title:** A Claude Code plugin that records the decisions you make in chat and checks every new request against them
 
 Image: `post/trap.png`, headline "Six Claude Code setups, one later request that breaks an earlier decision"
 
