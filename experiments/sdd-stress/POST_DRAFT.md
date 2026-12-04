@@ -16,7 +16,7 @@ The twist: the four setups that broke the rule had it right in front of them.
 
 So the fix isn't more notes or more warnings. It's a step that actually runs: before building, check the request against what was already decided, and ask when it would change something.
 
-That's what Conceptor does. It's my plugin, a set of skills for Claude Code and Codex, free and MIT. It keeps a small record in the repo of the project's decisions, with the reasons and your exact words. Every change goes through a judge step that reads the decisions the request touches, before and after the code changes, and asks whether the change keeps, deliberately changes, or quietly breaks each one. Only a change to a decision comes back to you as a question. Everything behind this test is public, so check my work: <repo link>
+That's what Conceptor does. It's my plugin, a set of skills for Claude Code and Codex, free and MIT. The agent writes and updates a small record in the repo of the project's decisions, with the reasons and your exact words; you never have to edit it. Every change goes through a judge step that reads the decisions the request touches, before and after the code changes, and asks whether the change keeps, deliberately changes, or quietly breaks each one. Only a change to a decision comes back to you as a question. Everything behind this test is public, so check my work: <repo link>
 
 Here's the difference when the request came in. Plain Claude Code reported back:
 
