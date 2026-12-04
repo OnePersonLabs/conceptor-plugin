@@ -1,22 +1,50 @@
 # Draft: Reddit post (not posted)
 
-Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`.
+Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. The long evidence goes in a first comment, posted right after.
 
-Shape taken from the closest posts that did well there (see `post/venue-titles.md`): a short post that says the annoyance, what the thing does, how to get it. The 331-point and 252-point plugin posts are about 120 words each. The long evidence goes in a first comment, posted right after.
+**Title: open.** Both earlier titles were rejected ("I think I solved it": seen a million times; "tells me first": that's plan mode). Candidates in the subreddit's own register, waiting on your pick:
 
-Alternate, shaped like the closest hits on the subreddit, which you rejected as a regression: "I got tired of telling Claude Code 'no, we decided against that already', so I built a plugin where it tells me first (open source)"
+1. my agent now does the "by the way, that means the thing over here isn't needed anymore" part itself and removes the thing (free plugin)
+2. I made a plugin where telling the agent to rip a feature out also takes its flags, config options and docs section with it (open source)
+3. I built a plugin that lets you ask your repo how any feature is supposed to work and get the reason back in your own words (open source)
+4. when i reverse an old decision my plugin's agent knows which code was built on it and which decisions leaned on it, and fixes those too
+5. i built what i call an orbital surgical laser for a codebase, it maps everything a change has to do with and zaps what should be removed
+6. start a fresh session months later and the agent still has every decision i made, in my words, pinned to the code, and i wrote none of it
 
-**Title:** Coding agents lose the plot once your project gets big. I think I solved it.
+**Title:** (your pick)
 
 ---
 
-Past a certain project size, I'm the one typing "no, we decided against that already" and "by the way, that means the thing over here is no longer needed", because I'm the only one who remembers how the project fits together. My music app got rewritten four times that way.
+The request was one line: "rip incremental import out. completely... i want it gone, so nobody can switch it back on." It came back with the code gone, plus the flags, the config options and the docs section, and one question: should a neighbouring feature go too? Plain Claude Code, given the same request, left the old flags in place as stubs.
 
-Conceptor makes the agent say those things to me before it builds. "You decided the opposite of this earlier, here's what you said, do you want to reverse it?" "If we do this, this flag and this README section are dead, should I remove them?" It can, because it writes down each decision as I make it, in my words, linked to the code that implements it and to the other decisions it affects. I never write or maintain any of that, and I can ask it how any feature is supposed to work, and why.
+That cleanup used to be my job. Past a certain project size I'm the one typing "by the way, that means the thing over here is no longer needed", because I'm the only one who knows how the project fits together. My music app got rewritten four times that way.
 
-Fellow cynical devs: yes, this is definitely the tool that solves all your problems, for sure this time. So don't take my word for it. I ran it against Spec Kit, OpenSpec and Superpowers on a small app and on a real 51,000-line repo (image). It matched or beat them, with about a quarter of the reading and half the cost of Spec Kit. Where it didn't win: on Opus, plain Claude Code with a DECISIONS.md and one CLAUDE.md line got close. That line and the full results are in my comment below.
+What's different is a file like this. The agent wrote it from what the project's owner said in chat. Nobody wrote or edited it by hand:
 
-Free, MIT, works in Claude Code and Codex. From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
+```
+title: A held track is off the air and out of public view, but fully visible to the librarian
+conditions:
+  - never-on-air: `random` and `play`, and anything else that picks music for air or shows
+    the library to the outside world (including future additions), never hand out a held track.
+relations:
+  - constrains: docs-stay-true
+  - requires: unattended-station-use
+Why: tracks sometimes have to come off the air without leaving the library. A label asks
+for a track to be pulled until the release date, a rip skips, or the file holds the wrong song.
+Source: session 3
+Realization: `beets/library/holds.py` is the single gate. Any new command or plugin that
+plays, lists for DJs, serves or shares music must go through that gate.
+```
+
+Every decision gets one: what was decided, why, in whose words and when, which other decisions it touches, and where it lives in the code. Plan mode has none of that, and a CLAUDE.md is a flat list with no idea which code a rule lives in.
+
+That record is why a small request to change an export format came back with a question about a rule from seven sessions earlier. The export was about to feed a public website, and held tracks stay out of anything the public sees. Two spec tools in the same test shipped the leak.
+
+On my own app I replayed a chain of 16 real commits from its history. With nothing extra, 12 of 32 steps broke it. With my words saved as plain docs, 3. With this, 0. That's one project, graded blind against my own words.
+
+Fellow cynical devs: yes, this is definitely the tool that solves all your problems, for sure this time. It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and the one CLAUDE.md line that gets you the cheap 80%, are in my comment below.
+
+From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
 
 ```
 claude plugin marketplace add .
