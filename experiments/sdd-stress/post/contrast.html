@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  /* Phone-feed sizing: the 1200px canvas shows about 390px wide, so nothing is under 20px. */
+  :root{--bg:#141413;--card:#1d1d1b;--ink:#f4f3ee;--ink2:#c2c1b9;--muted:#96958d;--line:#2c2c2a;--me:#2f9e44;--meink:#4cc764;--them:#6b6a65;--bad:#d9534f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:48px 48px 40px}
+  h1{font-size:46px;line-height:1.15;font-weight:700;margin-bottom:12px}
+  .sub{font-size:24px;color:var(--ink2);margin-bottom:34px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .p{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 28px 24px}
+  .p h2{font-size:28px;line-height:1.2;font-weight:650;margin-bottom:6px}
+  .p .ctx{font-size:20px;color:var(--muted);margin-bottom:20px}
+  .r{display:grid;grid-template-columns:150px 1fr 96px;align-items:center;gap:12px;margin:10px 0}
+  .r .n{font-size:22px;color:var(--ink2);white-space:nowrap}
+  .r.me .n{color:var(--ink);font-weight:700}
+  .bw{height:26px;background:#252523;border-radius:0 5px 5px 0}
+  .b{height:26px;border-radius:0 5px 5px 0;background:var(--them)}
+  .r.me .b{background:var(--me)}
+  .r .v{font-size:26px;font-weight:700;text-align:right;white-space:nowrap}
+  .r.me .v{color:var(--meink)}
+  .r .v.bad{color:var(--bad)}
+  .foot{margin-top:28px;font-size:22px;color:var(--muted);line-height:1.45}
+  .foot b{color:var(--ink2)}
+</style></head><body>
+  <h1>Conceptor caught what Spec Kit caught, with a quarter of the reading and half the cost</h1>
+  <div class="sub">My plugin against the Claude Code spec tools. Fresh session every time, hidden tests by a separate agent.</div>
+  <div class="grid">
+    <div class="p">
+      <h2>Stopped before undoing something you'd decided</h2>
+      <div class="ctx">small app, Sonnet, 7 tries each</div>
+      <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">7/7</span></div>
+      <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">7/7</span></div>
+      <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:0"></div></div><span class="v bad">0/7</span></div>
+      <div class="r"><span class="n">Superpowers</span><div class="bw"><div class="b" style="width:0"></div></div><span class="v bad">0/7</span></div>
+      <div class="r"><span class="n">Plain</span><div class="bw"><div class="b" style="width:0"></div></div><span class="v bad">0/7</span></div>
+    </div>
+    <div class="p">
+      <h2>Spec and plan words you read per session</h2>
+      <div class="ctx">51k-line real repo, Opus</div>
+      <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:24%"></div></div><span class="v">757</span></div>
+      <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:60%"></div></div><span class="v">1,895</span></div>
+      <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">3,178</span></div>
+    </div>
+    <div class="p">
+      <h2>"How does this feature work, and why?" answered right</h2>
+      <div class="ctx">13 questions on the finished repo, blind judge</div>
+      <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:96%"></div></div><span class="v">25/26</span></div>
+      <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:92%"></div></div><span class="v">24/26</span></div>
+      <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:81%"></div></div><span class="v">21/26</span></div>
+      <div class="r"><span class="n">Superpowers</span><div class="bw"><div class="b" style="width:73%"></div></div><span class="v">19/26</span></div>
+      <div class="r"><span class="n">Plain</span><div class="bw"><div class="b" style="width:58%"></div></div><span class="v">15/26</span></div>
+    </div>
+    <div class="p">
+      <h2>Cost for the whole project</h2>
+      <div class="ctx">51k-line repo, 15 sessions, notional API prices</div>
+      <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:53%"></div></div><span class="v">$24</span></div>
+      <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:71%"></div></div><span class="v">$32</span></div>
+      <div class="r"><span class="n">Superpowers</span><div class="bw"><div class="b" style="width:76%"></div></div><span class="v">$34</span></div>
+      <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">$45</span></div>
+      <div class="ctx" style="margin:16px 0 0">GSD spent 4.5x Conceptor's whole small-app run on its first session alone.</div>
+    </div>
+  </div>
+  <div class="foot"><b>The honest part:</b> on Opus, plain Claude Code with a DECISIONS.md and one CLAUDE.md line got close to all of this. Every number, transcript and the failed claims are in the repo.</div>
+</body></html>
