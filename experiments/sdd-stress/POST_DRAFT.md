@@ -29,7 +29,7 @@ I'm trying my best to make a real, new contribution here, but don't take my word
 - **Half the cost.** $24 for the big repo against Spec Kit's $45. GSD burned more on its first session than Conceptor did on a whole 24-session project.
 - **The project actually answers.** Asked 13 "how does this work, and why?" questions, the finished repo got 25 of 26 right. Plain Claude Code got 15, and mostly couldn't say why.
 
-**The honest part**
+**Where it didn't win**
 
 Opus is good. On the big repo, told to ask about conflicts, plain Claude Code caught every direct reversal, and plain Claude Code with a DECISIONS.md got close to Conceptor on everything. Two claims I committed to in advance (clearly ahead on a big repo, beats the DIY file) failed. If you just want the cheap 80%, put this in your CLAUDE.md:
 
