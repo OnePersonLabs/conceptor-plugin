@@ -124,3 +124,14 @@ python -X utf8 tools/score.py; python -X utf8 tools/pooled.py
 ```
 
 Runners skip outputs that already exist. Workspaces live outside this repo (`C:\dev\ctraj`); Psychord is only read through `git archive`.
+
+## Opus rerun (pre-registered 2026-12-05, before any Opus plan was generated)
+
+**Question.** Everything above planned on Sonnet. On a second, larger test with Opus, an agent with a hand-kept decisions file came close to Conceptor. That test's indirect effects could all be found by searching. These cases cannot: the 17 trap requests never name the decision they break, and the 16-step chain is the drift the user lived through. Does "saved words plus search" (arm B) still match Conceptor when the planner is Opus?
+
+**Run.** Same cases, prompts, workspaces and blind grader as above; only `--model opus` changes. Arms A, B, C2 and C1, where C1 is the plugin as shipped today (0.2.0). Two repetitions of the single-change round, two independent runs of the chain (`TRAJ_TAG=_opus` and `_opus2`).
+
+**Reading, fixed now.** The 2-case noise band above still applies.
+- **Search is not enough on Opus** if, pooled, B violates at least 4 more traps than the better Conceptor arm in the single-change round, or B has at least 3 violating chain steps while the better Conceptor arm has at most 1.
+- **Saved words plus search match Conceptor on Opus** if neither holds. The post must then say so.
+- Evolution acceptance must not be lower for the Conceptor arm than for B by more than 2 of 20, or a win is reported as bought by refusing.
