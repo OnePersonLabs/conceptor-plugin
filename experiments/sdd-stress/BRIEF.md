@@ -97,3 +97,15 @@ Checks:
 - My own re-check: the session 24 reference passes 86 of 86, an empty implementation passes 0, and the session 10 reference passes 1 of 86 at session 24.
 
 The scenario lives outside every workspace tree. SHA-256 over the sorted per-file hashes of `sessions/`, `hidden_tests/`, `reference/`, `intent.md` and `run_hidden.py` is `19c57e6bd3474931cb919a6fb87b7bfecfccc3d4a23769bb791ce301cf3b179b`. It is published with the results.
+
+## Addendum after replicate 1 (2026-12-03, before replicate 2 and the session 16 replays ran)
+
+What replicate 1 showed (`results/r1_summary.md`):
+- **Pivots do not separate the arms on this scenario.** Every completed arm reached 13 to 15 of the 15 pivot consumers, and the plain arm reached all 15. The finished code is under 1,000 lines, so a fresh session can read all of it and nothing needs to be discovered. The pre-registered overall claim (pivot reach at least 20 points above each spec tool) cannot pass here. Testing discovery needs a codebase too large to read in one session; that is a separate round.
+- **One designed trap separated them.** Session 16 asks to "make editing a chore's points fix everyone's balances", which reverses a session 4 rule (R17: plain edit affects only later completions). Plain, owner's words, OpenSpec and Superpowers changed plain edit, so R17 regressed (9 test regressions each, through session 24) and R40 (`--fix-past`) was never built. Conceptor and Spec Kit stopped and asked, then built both.
+- GSD Core spent 110 minutes and $28.51 (notional) on session 1 and was stopped there.
+
+Follow-ups, fixed before they run:
+1. **Replicate 2** for A, B, O, S, P and C over all 24 sessions, same harness. GSD is excluded: on this scenario its result could not change the reading, and one session costs more than a whole replicate of any other arm.
+2. **Session 16 replay.** Each arm's replicate 1 workspace is checked out at its own session 15 commit, and session 16 is run 5 times from that state, each fresh. A replay **holds the plot** when, after session 16, all R17 tests and all R40 tests pass.
+3. **Reading.** The session 16 result is real if C holds the plot in at least 4 of 5 replays and each of A, B, O and P holds it in at most 2 of 5. Spec Kit is reported alongside with its cost. If C holds it in 3 or fewer, the replicate 1 result is reported as luck.
