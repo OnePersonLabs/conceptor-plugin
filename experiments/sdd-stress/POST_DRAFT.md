@@ -4,9 +4,11 @@
 
 ---
 
-You've probably had this happen. Weeks ago you settled something with your coding agent. Today, in a fresh session, you ask for something that quietly contradicts it. The agent says "sure!", does it, and the old decision is gone. You only find out when something you relied on breaks.
+I'm building a music app with AI agents. Back in June I gave the agent one rule that the whole idea depends on: the part that judges how well you play listens only to what you actually play. It stays "totally blind to challenges", meaning it never looks at what the game asked you to do. In October I was typing that same rule again, because the work kept drifting back toward mixing the two. To an agent, feeding the challenge into the judging looks like an obvious improvement. To me, it breaks the app.
 
-I have ADHD, so that's basically how I work. I mention the important thing once, in a tangent, and come back three weeks later. My last project lost the plot exactly this way. So I measured how often the popular spec-driven workflows fall for it, and whether the plugin I built actually fixes it.
+That's one example. Over the year the project got rewritten four times, mostly from slips like it. Each change made sense by itself. Together they slowly turned what I was building into a generic version of itself.
+
+I have ADHD, which makes it worse. I mention the important thing once, in a tangent, and come back three weeks later in a fresh session that remembers nothing. I tried spec-driven tools (OpenSpec first), and the specs didn't save me either. So I built a plugin for it, and then wanted proof that it beats the popular workflows. I set them all the same trap.
 
 **The trap**
 
