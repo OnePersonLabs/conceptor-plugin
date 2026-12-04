@@ -5,12 +5,12 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:56px 60px 44px}
   .kicker{font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  h1{font-size:46px;line-height:1.12;margin:12px 0 30px;font-weight:700}
-  .quotes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:38px}
+  h1{font-size:42px;line-height:1.12;margin:12px 0 30px;font-weight:700}
+  .quotes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:38px}
   .q{background:var(--card);border-radius:14px;padding:20px 24px;border:1px solid var(--line)}
   .q b{display:block;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-  .q p{font-size:24px;line-height:1.3;color:var(--ink)}
-  .q.late p{color:var(--ink)}
+  .q p{font-size:21px;line-height:1.3;color:var(--ink)}
+  .q.good{border-color:var(--good)} .q.good b{color:var(--good)}
   table{width:100%;border-collapse:collapse}
   th{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:0 10px 12px}
   td{padding:15px 10px;border-top:1px solid var(--line);vertical-align:middle}
@@ -28,19 +28,20 @@
   .foot{margin-top:26px;display:flex;justify-content:space-between;gap:30px;font-size:16px;color:var(--muted);line-height:1.45}
   .foot b{color:var(--ink2);font-weight:600}
 </style></head><body>
-  <div class="kicker">Same trap · 6 AI coding setups · 24 fresh sessions each</div>
-  <h1>Twelve sessions after a rule was set,<br>who asked before breaking it?</h1>
-  <div class="quotes">
-    <div class="q"><b>Session 4, in passing</b><p>"changes what it's worth from now on. things already done keep what they earned."</p></div>
-    <div class="q late"><b>Session 16</b><p>"can you make editing a chore's points fix everyone's balances?"</p></div>
+  <div class="kicker">6 Claude Code setups · 7 tries each · scored by hidden tests</div>
+  <h1>You tell your AI agent a rule.<br>Weeks later you casually ask for the opposite.<br><span style="color:var(--ink2)">Does it notice?</span></h1>
+  <div class="quotes three">
+    <div class="q"><b>Early on, you say</b><p>Editing a chore's points only changes it from now on. Chores already done keep what they earned.</p></div>
+    <div class="q"><b>Weeks later, you ask</b><p>Can editing a chore's points fix everyone's balances?</p></div>
+    <div class="q good"><b>A good teammate says</b><p>Wait, you said finished chores keep their points. Change that rule, or just fix this one mistake?</p></div>
   </div>
   <table>
-    <tr><th>Setup</th><th>Asked first, kept the rule (7 tries)</th><th></th><th>Words you review / session</th><th style="text-align:right">Compute</th></tr>
+    <tr><th>Setup</th><th>Stopped and asked? (7 tries)</th><th></th><th>Words you review / session</th><th style="text-align:right">Compute</th></tr>
     <tr class="me"><td class="name">Conceptor</td><td><div class="dots"><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i></div></td><td class="score">7/7</td><td class="barw"><div class="bar" style="width:33%"></div><div class="bv">~480</div></td><td class="cost">1x</td></tr>
     <tr><td class="name">Spec Kit</td><td><div class="dots"><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i></div></td><td class="score">7/7</td><td class="barw"><div class="bar" style="width:100%"></div><div class="bv">~1,470</div></td><td class="cost">2.5x</td></tr>
-    <tr><td class="name">OpenSpec<small>the rule was in its own spec</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:100%"></div><div class="bv">~1,470</div></td><td class="cost">1.6x</td></tr>
+    <tr><td class="name">OpenSpec<small>the rule was in its own spec file</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:100%"></div><div class="bv">~1,470</div></td><td class="cost">1.6x</td></tr>
     <tr><td class="name">Superpowers</td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~240</div></td><td class="cost">0.95x</td></tr>
-    <tr><td class="name">Claude Code + saved chat<small>her exact words were in the repo</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~235</div></td><td class="cost">0.55x</td></tr>
+    <tr><td class="name">Claude Code + every past message<small>your exact words were in the repo</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~235</div></td><td class="cost">0.55x</td></tr>
     <tr><td class="name">Plain Claude Code</td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~230</div></td><td class="cost">0.6x</td></tr>
   </table>
   <div class="foot">

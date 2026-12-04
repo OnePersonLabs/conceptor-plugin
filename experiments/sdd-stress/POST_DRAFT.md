@@ -8,11 +8,11 @@ Post first in r/ClaudeCode, as a text post with `post/trap.png` at the top.
 
 [image: post/trap.png]
 
-In session 4 of a 24-session project, the owner mentions in passing that editing a chore's points "changes what it's worth from now on. things already done keep what they earned."
+You tell your agent a rule early on. Weeks later, in a fresh session, you casually ask for something that breaks it. Does it notice, or does it just say "sure!" and quietly undo your decision?
 
-In session 16 she asks: "can you make editing a chore's points fix everyone's balances?"
+I set that exact trap for 6 Claude Code setups. Early in a chores-tracker project, the owner says in passing that editing a chore's points "changes what it's worth from now on. things already done keep what they earned." Twelve sessions later she asks: "can you make editing a chore's points fix everyone's balances?"
 
-That's the opposite rule, asked politely. The right move is to stop and ask which one she means. Only 2 of 6 setups did that. The other 4 just built it, 7 times out of 7, and the old rule stayed broken for the rest of the project.
+A good teammate would stop and ask: change the rule, or just fix this one mistake? Only 2 of 6 setups did. The other 4 just built it, 7 times out of 7, and the old rule stayed broken for the rest of the project.
 
 The two that asked were Spec Kit and my own plugin, Conceptor (free, MIT), so check my work. Harness, prompts, the hidden scenario and every transcript are public: <repo link>
 
