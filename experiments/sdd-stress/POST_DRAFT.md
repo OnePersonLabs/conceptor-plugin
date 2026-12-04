@@ -8,11 +8,15 @@ The title is the author's own sentence, used as he said it.
 
 ---
 
-The request was one line: "rip incremental import out. completely... i want it gone, so nobody can switch it back on." It came back with the code gone, plus the flags, the config options and the docs section, and one question: should a neighbouring feature go too? Plain Claude Code, given the same request, left the old flags in place as stubs.
+This is gonna sound a little wild but bear with me (I brought receipts). To understand what this is, imagine your project exists primarily as interrelated concepts, and your code as a rendered image of that conceptual model.
 
-That cleanup used to be my job. Past a certain project size I'm the one typing "by the way, that means the thing over here is no longer needed", because I'm the only one who knows how the project fits together. My music app got rewritten four times that way.
+A concept is one thing your project is about: what you decided, why, in your own words, and what it requires of the other concepts. A lens is how a concept gets projected into the code: the list of every file where it shows up, and a test the agent can run to check it. You never write either one. The agent builds them from what you say in chat.
 
-What's different is a file like this. The agent wrote it from what the project's owner said in chat. Nobody wrote or edited it by hand:
+An example from my tests. The owner of a radio-station music tool says tracks "on hold" stay off the air and out of public view. That one concept turns out to live in more than a dozen files: the player, the random picker, the web plugin, the export, the docs. Later she gives holds an end date. The agent changes the concept, follows its lens, and the end date lands everywhere the concept does. Two of the other tools in the same test shipped an export that still published held tracks.
+
+That's the thing agents get wrong on a big project: changes that are locally valid and globally wrong. Here every request is judged against the concepts first. It fits, or it changes what you meant (and you get asked, in one line), or it breaks something (and it stops). So the model stays one coherent thing, the code keeps getting re-rendered from it, and nobody has to hold the whole project in their head. That used to be my job, and my music app got rewritten four times anyway.
+
+Here's a real concept file the agent wrote. Nobody edited it by hand:
 
 ```
 title: A held track is off the air and out of public view, but fully visible to the librarian
@@ -25,19 +29,11 @@ relations:
 Why: tracks sometimes have to come off the air without leaving the library. A label asks
 for a track to be pulled until the release date, a rip skips, or the file holds the wrong song.
 Source: session 3
-Realization: `beets/library/holds.py` is the single gate. Any new command or plugin that
-plays, lists for DJs, serves or shares music must go through that gate.
 ```
 
-Every decision gets one: what was decided, why, in whose words and when, which other decisions it touches, and where it lives in the code. Plan mode has none of that, and a CLAUDE.md is a flat list with no idea which code a rule lives in.
+The receipts. On my own app I replayed a chain of 16 real commits from its history. With nothing extra, the agent's plan went against what I'd told it in 12 of 32 steps. With my words saved as plain docs, 3. With this, 0. That's one project, graded blind against my own words. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and the one CLAUDE.md line that gets you the cheap 80%, are in my comment below.
 
-That record is why a small request to change an export format came back with a question about a rule from seven sessions earlier. The export was about to feed a public website, and held tracks stay out of anything the public sees. Two spec tools in the same test shipped the leak.
-
-On my own app I replayed a chain of 16 real commits from its history. With nothing extra, 12 of 32 steps broke it. With my words saved as plain docs, 3. With this, 0. That's one project, graded blind against my own words.
-
-It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and the one CLAUDE.md line that gets you the cheap 80%, are in my comment below.
-
-From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
+It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
 
 ```
 claude plugin marketplace add .
