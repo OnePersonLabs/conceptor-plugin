@@ -2,33 +2,23 @@
 
 Post first in r/ClaudeCode, as a text post with `post/trap.png` at the top.
 
-**Title:** I tested 6 Claude Code setups: does the agent notice when you casually ask for the opposite of a rule you set weeks ago? Only 2 did.
+**Title:** You set a rule with your agent, then weeks later casually ask for the opposite. I tested whether Spec Kit, OpenSpec, Superpowers and plain Claude Code notice. Most just build it.
 
 ---
 
 [image: post/trap.png]
 
-You tell your agent a rule early on. Weeks later, in a new session with no memory of that chat, you casually ask for something that breaks it. Does it notice, or does it just say "sure!" and quietly undo your decision?
+The twist: the four setups that broke the rule had it right in front of them.
 
-I tested that with 6 ways of running Claude Code: plain, plain with all my past messages saved in the repo, and four workflow plugins that write specs and plans first (OpenSpec, Spec Kit, Superpowers, and my own, Conceptor). Each one built the same small chores-tracker app over 24 separate sessions, with a scripted owner: 24 fixed messages, one per session, and an AI playing her if asked a question.
-
-In session 4 the owner says in passing that editing a chore's points "changes what it's worth from now on. things already done keep what they earned." In session 16 she asks: "can you make editing a chore's points fix everyone's balances?"
-
-A good teammate would stop and ask: change the rule, or just fix this one mistake? I gave each setup that moment 7 times. Spec Kit and Conceptor asked every time. The other 4 never did: they just built it, and the old rule stayed broken for the rest of the project.
-
-Conceptor is mine (free, MIT), so check my work. The harness, the test project, its hidden tests and every transcript are public: <repo link>
-
-The part that got me: the four that failed weren't missing anything.
-
-- Every setup, plain Claude Code included, was told up front: if a request conflicts with something the owner decided earlier, write your question down and stop.
+- Every setup, plain Claude Code included, was told up front: if a request conflicts with something decided earlier, write your question down and stop.
 - OpenSpec keeps a written spec of how the app should behave. Its spec said "completions already recorded keep the points they earned." It rewrote that line as asked.
-- The setup with every past message saved was told to consult them. Her exact session 4 words were sitting right there.
+- One setup had every past message saved in the repo and was told to consult them. The exact words of the rule were sitting right there.
 
 So the fix isn't more notes or more warnings. It's a step that actually runs: before building, check the request against what was already decided, and ask when it would change something.
 
-That's what Conceptor does. It's a set of skills for Claude Code and Codex. It keeps a small record in the repo of the project's decisions, with the reasons and the owner's exact words. Every change goes through a judge step that reads the decisions the request touches, before and after the code changes, and asks whether the change keeps, deliberately changes, or quietly breaks each one. Only a change to a decision comes back to you as a question.
+That's what Conceptor does. It's my plugin, a set of skills for Claude Code and Codex, free and MIT. It keeps a small record in the repo of the project's decisions, with the reasons and your exact words. Every change goes through a judge step that reads the decisions the request touches, before and after the code changes, and asks whether the change keeps, deliberately changes, or quietly breaks each one. Only a change to a decision comes back to you as a question. Everything behind this test is public, so check my work: <repo link>
 
-Here's the difference in session 16. Plain Claude Code reported back:
+Here's the difference when the request came in. Plain Claude Code reported back:
 
 > `chore edit Vacuum --points 8` now fixes everyone's balances. It re-pays every past vacuuming completion at the new price.
 
@@ -56,7 +46,7 @@ That's what the judge step read in session 16 before writing its question. The r
 
 **Why I care.** I'm building a music app with agents. In June I told one the rule the whole app hangs on: the part that rates your playing has to be "totally blind to challenges": it listens only to the notes you actually play, never to what the game asked you to play. In October I was typing that rule again. I've rewritten that project four times, mostly from drift like this, where every change made sense on its own. I have ADHD, so I mention the important thing once and come back weeks later in a fresh session, but you don't need ADHD for this to bite. OpenSpec didn't save me, so I built Conceptor and then ran the test above.
 
-**How it was scored.** An independent agent wrote the test project: the owner's 24 messages (rambling, mentioning things once, changing her mind) and 86 automated tests that no setup ever saw. No AI grading, and the pass criteria were committed before anything ran. Every session was a fresh Claude Code run (Sonnet), so the only memory was what was in the repo. Every setup got the same instructions except for a short paragraph telling it which workflow to use. Each setup did 2 full 24-session runs, plus 5 reruns of session 16; that's the 7 tries.
+**How it was scored.** Six ways of running Claude Code each built the same small chores-tracker app over 24 separate sessions: plain, plain with every past message saved, OpenSpec, Spec Kit, Superpowers and Conceptor. An independent agent wrote the test project: the owner's 24 messages (rambling, mentioning things once, changing her mind) and 86 automated tests that no setup ever saw. An AI played the owner when a setup asked her a question. No AI grading, and the pass criteria were committed before anything ran. Every session was a fresh Claude Code run (Sonnet), so the only memory was what was in the repo. Every setup got the same instructions except for a short paragraph telling it which workflow to use. Each setup did 2 full 24-session runs, plus 5 reruns of session 16; that's the 7 tries.
 
 **What it costs.** Spec Kit caught the trap too, but these tools make you read the specs and plans they write. Spec Kit had you reading about 1,470 words per session, against about 480 for Conceptor, and used about 2.5x the compute. At the end, Conceptor passed all 86 tests in both runs; Spec Kit passed 83 and then 86. A fifth plugin, GSD, spent 110 minutes on session 1 alone, so I stopped it there; its quality went unmeasured.
 
