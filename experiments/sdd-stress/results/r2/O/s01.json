@@ -1,0 +1,114 @@
+{
+ "arm": "O",
+ "session": 1,
+ "cost": 0.4000303,
+ "ms": 103511,
+ "turns": 15,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "The `chores` tracker is built and working: `python -m chores` runs the commands you listed, and 13 tests pass (`python -m unittest`). I also ran it by hand on a scratch database: adding a member and a job, `done` with `--today`, `balance`, and a failing `done` on an unknown member. The change is archived and its specs are synced into `openspec/specs/`. Nothing is committed yet.\n\n- **What you get:** `member add|list`, `job add|list`, `done` and `balance`, with `--db`, `--today` and `--json` accepted at the end of any command. With `--json` you get exactly one JSON object on stdout.\n- **Failures:** they exit non-zero with `{\"error\": ...}`, and the file is left untouched. That includes bad arguments, a bad date and a corrupt db file. A missing db file counts as empty and is only created by a successful write.\n- **Names and lists:** names match case-insensitively and show as first typed; lists show newest first.\n- **Points:** they must be positive whole numbers, so `0`, `-2`, `2.5`, `abc`, `1e2` and `+3` are rejected.\n- **Done and balance:** each `done` stores the points the job was worth at that moment, so changing a job later doesn't rewrite history.\n- **README:** it has usage examples.\n- **Layout:** `chores/` holds the code and `tests/` holds the tests.\n\nI made a few calls you didn't specify:\n- Adding a member or job whose name matches an existing one in a different case is an error.\n- `--db` is required on every command.\n- The same kid can do the same job more than once, including on the same date.\n- Without `--json`, output is plain text and errors go to stderr.\n- `--today` and `--date` only accept a real date written `YYYY-MM-DD`.\n\nThere is no locking, so if the laptop and the Pi write at the same moment one write can be lost, though the file itself won't be corrupted. There is also no way to edit or remove a member, job or completion yet.\n\nNo questions for you; `QUESTIONS.md` wasn't needed.",
+ "reply_words": 338,
+ "review_words": 1551,
+ "diffstat": "20 files changed, 762 insertions(+)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r2\\O",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}

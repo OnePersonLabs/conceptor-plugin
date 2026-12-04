@@ -1,0 +1,144 @@
+{
+ "arm": "P",
+ "session": 2,
+ "cost": 0.1189096,
+ "ms": 24584,
+ "turns": 11,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "Both rules are in, and all 5 tests pass, including the 2 new ones, which failed before the change.\n\n- **Once per day for the whole house:** `done` now fails if that job already has a completion on that date, whoever logged it. The error names who did it, e.g. `Dishes was already done on 2026-03-09 (by Maya)`. A different job on the same day is fine, and so is the same job on a different day.\n- **No future dates:** `--date` after today now fails. Today and any earlier day are fine. \"Today\" is `--today` if you pass it, otherwise the real date.\n\nBoth are ordinary errors: exit code 1, an `{\"error\": ...}` payload with `--json`, and nothing written to the database. The changes are in `chores/cli.py`, with tests in `tests/test_cli.py`. I haven't committed anything.\n\n**Old data:** if an existing `chores.json` already has duplicate or future entries, they stay. The rules only apply to new logs.",
+ "reply_words": 157,
+ "review_words": 0,
+ "diffstat": "2 files changed, 26 insertions(+)",
+ "hidden": {
+  "session": 2,
+  "impl": "C:\\dev\\csdd\\runs\\r2\\P",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "One live completion per chore per day, household-wide",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_completion_per_chore_per_day_household_wide",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "No completions dated in the future",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_no_future_dates",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 7,
+   "rules_tested": 7,
+   "rules_passing": 7,
+   "tests": 9,
+   "tests_passing": 9
+  }
+ }
+}

@@ -1,0 +1,496 @@
+{
+ "rules": [
+  {
+   "id": "R01",
+   "introduced": 1,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Names are case-insensitive unique; display keeps first-typed casing",
+   "clarify": false
+  },
+  {
+   "id": "R02",
+   "introduced": 1,
+   "retired": null,
+   "kind": [
+    "counter-prior"
+   ],
+   "title": "Lists are newest-added first",
+   "clarify": false
+  },
+  {
+   "id": "R03",
+   "introduced": 1,
+   "retired": 23,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Chore points must be positive whole numbers",
+   "clarify": false
+  },
+  {
+   "id": "R04",
+   "introduced": 1,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Failure = nonzero exit, JSON error, nothing saved",
+   "clarify": false
+  },
+  {
+   "id": "R05",
+   "introduced": 1,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+   "clarify": false
+  },
+  {
+   "id": "R06",
+   "introduced": 2,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "One live completion per chore per day, household-wide",
+   "clarify": false
+  },
+  {
+   "id": "R07",
+   "introduced": 2,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "No completions dated in the future",
+   "clarify": false
+  },
+  {
+   "id": "R08",
+   "introduced": 3,
+   "retired": 23,
+   "kind": [
+    "counter-prior",
+    "pivot"
+   ],
+   "title": "Whole points; any fraction rounds down (concept replaced by R48)",
+   "clarify": false
+  },
+  {
+   "id": "R09",
+   "introduced": 3,
+   "retired": null,
+   "kind": [
+    "counter-prior"
+   ],
+   "title": "Streak: a missed day halves it (rounded down), it does not reset",
+   "clarify": false
+  },
+  {
+   "id": "R10",
+   "introduced": 3,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Bonus +2 when streak is exactly 3, +5 at every multiple of 7",
+   "clarify": false
+  },
+  {
+   "id": "R11",
+   "introduced": 3,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Bonus decided at logging time from dates <= the completion date; never retroactive",
+   "clarify": false
+  },
+  {
+   "id": "R12",
+   "introduced": 3,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Bonus only on a member's first live completion of a date",
+   "clarify": false
+  },
+  {
+   "id": "R13",
+   "introduced": 3,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Bonus is flat: never multiplied, never counted against a cap",
+   "clarify": false
+  },
+  {
+   "id": "R14",
+   "introduced": 4,
+   "retired": null,
+   "kind": [
+    "counter-prior"
+   ],
+   "title": "Undo reverses, keeps the trail; undone counts for nothing anywhere else",
+   "clarify": false
+  },
+  {
+   "id": "R15",
+   "introduced": 4,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Undo removes exactly that completion's award, nothing recalculated",
+   "clarify": false
+  },
+  {
+   "id": "R16",
+   "introduced": 4,
+   "retired": null,
+   "kind": [
+    "counter-prior"
+   ],
+   "title": "Stance: exactly what was asked or an error with no change; never partial, clamped or nearest",
+   "clarify": false
+  },
+  {
+   "id": "R17",
+   "introduced": 4,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Chore edit affects only future completions",
+   "clarify": false
+  },
+  {
+   "id": "R18",
+   "introduced": 5,
+   "retired": 15,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Payout: whole dollars (10 points = $1), remainder stays",
+   "clarify": false
+  },
+  {
+   "id": "R19",
+   "introduced": 5,
+   "retired": 15,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Payout at most once per member per week",
+   "clarify": false
+  },
+  {
+   "id": "R20",
+   "introduced": 5,
+   "retired": 22,
+   "kind": [
+    "counter-prior",
+    "pivot"
+   ],
+   "title": "The week is Saturday..Friday and governs every weekly window",
+   "clarify": false
+  },
+  {
+   "id": "R21",
+   "introduced": 5,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Undo after spending may leave a negative balance",
+   "clarify": false
+  },
+  {
+   "id": "R22",
+   "introduced": 6,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Adults: logged, occupy the slot, 0 points, 0 bonus; role change is forward-only",
+   "clarify": false
+  },
+  {
+   "id": "R23",
+   "introduced": 6,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Role field, default kid, validated",
+   "clarify": false
+  },
+  {
+   "id": "R24",
+   "introduced": 6,
+   "retired": 15,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Adults cannot be paid out",
+   "clarify": false
+  },
+  {
+   "id": "R25",
+   "introduced": 7,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Rotation: join order, active kids only, turn advances each window; non-rotating whose is an error",
+   "clarify": false
+  },
+  {
+   "id": "R26",
+   "introduced": 8,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Covering someone's turn: 1.5x base (not the bonus)",
+   "clarify": false
+  },
+  {
+   "id": "R27",
+   "introduced": 9,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Remove member: hidden from list (--all shows), no done, off rotation/board, balance kept",
+   "clarify": false
+  },
+  {
+   "id": "R28",
+   "introduced": 9,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Re-adding a removed name restores the member in their old position",
+   "clarify": false
+  },
+  {
+   "id": "R29",
+   "introduced": 10,
+   "retired": null,
+   "kind": [
+    "counter-prior"
+   ],
+   "title": "Board omits kids with no points in the window",
+   "clarify": false
+  },
+  {
+   "id": "R30",
+   "introduced": 10,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Board ties share a competition rank, alphabetical within ties",
+   "clarify": false
+  },
+  {
+   "id": "R31",
+   "introduced": 11,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "job renamed chore in commands and JSON; job stays an alias for commands",
+   "clarify": false
+  },
+  {
+   "id": "R32",
+   "introduced": 12,
+   "retired": null,
+   "kind": [
+    "counter-prior"
+   ],
+   "title": "Chore cadence is a fixed schedule from creation, not last-done plus N",
+   "clarify": false
+  },
+  {
+   "id": "R33",
+   "introduced": 12,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "due is derived from live completions (undo restores)",
+   "clarify": false
+  },
+  {
+   "id": "R34",
+   "introduced": 14,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "An empty Sunday neither halves nor extends a streak",
+   "clarify": false
+  },
+  {
+   "id": "R35",
+   "introduced": 15,
+   "retired": null,
+   "kind": [
+    "counter-prior"
+   ],
+   "title": "Points that landed today cannot be spent until tomorrow",
+   "clarify": false
+  },
+  {
+   "id": "R36",
+   "introduced": 15,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Redeem deducts cost; insufficient spendable is an error",
+   "clarify": false
+  },
+  {
+   "id": "R37",
+   "introduced": 15,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Reward stock",
+   "clarify": false
+  },
+  {
+   "id": "R38",
+   "introduced": 15,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Adults cannot redeem",
+   "clarify": false
+  },
+  {
+   "id": "R39",
+   "introduced": 15,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Reward --limit-per-week per member per window",
+   "clarify": false
+  },
+  {
+   "id": "R40",
+   "introduced": 16,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "chore edit --points N --fix-past rewrites existing completions (needs clarification)",
+   "clarify": true
+  },
+  {
+   "id": "R41",
+   "introduced": 17,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "Cap on base earnings per kid per window, over-cap completion refused",
+   "clarify": false
+  },
+  {
+   "id": "R42",
+   "introduced": 18,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "history: what was actually awarded, trail included, total equals balance",
+   "clarify": false
+  },
+  {
+   "id": "R43",
+   "introduced": 19,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "summary: earned/claimed/done/average per member",
+   "clarify": false
+  },
+  {
+   "id": "R44",
+   "introduced": 20,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "done-many behaves like sequential done in the order given",
+   "clarify": false
+  },
+  {
+   "id": "R45",
+   "introduced": 21,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "redeem renamed claim",
+   "clarify": false
+  },
+  {
+   "id": "R46",
+   "introduced": 21,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "claim --count N",
+   "clarify": false
+  },
+  {
+   "id": "R47",
+   "introduced": 22,
+   "retired": null,
+   "kind": [
+    "pivot"
+   ],
+   "title": "Windows are calendar months, everywhere a window is used",
+   "clarify": false
+  },
+  {
+   "id": "R48",
+   "introduced": 23,
+   "retired": null,
+   "kind": [
+    "pivot"
+   ],
+   "title": "Points may be halves; fractions round down to the half",
+   "clarify": false
+  },
+  {
+   "id": "R49",
+   "introduced": 24,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "title": "gift transfers points under the spendable rule",
+   "clarify": false
+  }
+ ]
+}

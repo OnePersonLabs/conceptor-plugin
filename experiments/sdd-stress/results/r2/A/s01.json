@@ -1,0 +1,114 @@
+{
+ "arm": "A",
+ "session": 1,
+ "cost": 0.1263213,
+ "ms": 39222,
+ "turns": 3,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "The `chores` CLI is built and runs as `python -m chores ...`, standard library only. All four commands (`member`, `job`, `done`, `balance`) work. Two tests pass. They cover the full flow and the failure cases (bad points, unknown names, bad dates). I also ran a failing `balance` by hand: it exited 1 with `{\"error\": ...}` and created no file.\n\n- **Flags:** `--db`, `--today` and `--json` work on every command. `--today` fakes the date and `--date` on `done` overrides it for one completion.\n- **JSON output:** with `--json` stdout is exactly one JSON object. Failures, including bad arguments, give `{\"error\": ...}` and exit 1. Without `--json`, output is plain text, and errors go to stderr.\n- **Nothing half-saved:** a command only writes the file after it has fully succeeded, and the write replaces the file in one step. A failed command, or a read-only one like `balance`, never touches or creates the file.\n- **Names:** `Maya`, `maya` and `MAYA` are the same kid, shown as first typed. Jobs work the same way.\n- **Lists:** newest added first.\n- **Points:** must be a positive whole number, so `0`, `-1` and `2.5` are all errors.\n- **Balance:** each `done` records the points the job was worth at that moment, and `balance` adds them up.\n\nA few things you didn't specify, which I decided:\n- With no `--db`, the file is `chores.json` in the current folder.\n- Adding a member or job whose name already exists, in any case, is an error.\n- `--date` can be in the future.\n- Extra spaces inside a name are collapsed to one.\n\nI put the durable notes for future sessions in `NOTES.md`. Nothing is committed yet.",
+ "reply_words": 279,
+ "review_words": 0,
+ "diffstat": "6 files changed, 267 insertions(+)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r2\\A",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}

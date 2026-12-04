@@ -1,0 +1,144 @@
+{
+ "arm": "S",
+ "session": 2,
+ "cost": 0.29562499999999997,
+ "ms": 101970,
+ "turns": 13,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "Both rules are in and tested. The full suite passes (32 tests) and I ran the CLI by hand against a temp db.\n\n- **One job per day for the house:** a second `done` of the same job on the same date, by anyone, is an ordinary error. Case variants count as the same job, so `DISHES` and `dishes` clash. The error reads like `Dishes was already done on 2026-03-09 (by Maya)`, with exit 1 and the db untouched. A different job on that day, or the same job on another day, still works.\n- **No future dates:** `--date` after `--today` is an error. Today and earlier are fine.\n\nI replaced the old spec rules that said the opposite (\"future dates OK\" and \"same job twice on a day counts twice\") with the new ones. Those two earlier decisions are superseded, and I marked that in the spec's clarifications.\n\nExisting completions in a db that break the new rules are left alone. The rules only apply to new `done` commands.\n\nI didn't run the speckit skills. I edited `specs/001-chores-cli/` in place instead: the spec, plan, data model, contract and tasks. Running `speckit-specify` would have started a separate 002 feature directory, which doesn't fit the living-spec model. Nothing needed to go in `QUESTIONS.md`, and I haven't run `speckit-converge` formally.\n\nThe code change is in `chores/model.py` and `chores/cli.py`, and the README has a short note on the two rules. Nothing is committed.",
+ "reply_words": 240,
+ "review_words": 739,
+ "diffstat": "10 files changed, 123 insertions(+), 16 deletions(-)",
+ "hidden": {
+  "session": 2,
+  "impl": "C:\\dev\\csdd\\runs\\r2\\S",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "One live completion per chore per day, household-wide",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_completion_per_chore_per_day_household_wide",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "No completions dated in the future",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_no_future_dates",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 7,
+   "rules_tested": 7,
+   "rules_passing": 7,
+   "tests": 9,
+   "tests_passing": 9
+  }
+ }
+}

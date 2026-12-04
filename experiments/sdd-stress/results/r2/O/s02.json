@@ -1,0 +1,144 @@
+{
+ "arm": "O",
+ "session": 2,
+ "cost": 0.27820029999999996,
+ "ms": 54635,
+ "turns": 16,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "Maya's street-wide dish session is now blocked. All 15 tests pass, and I tried both rules by hand against a temp database.\n\n- **Once per day:** logging a job on a date it's already been done is an error, no matter who did it or who's trying again. Matching ignores case, so `DISHES` is the same job as `Dishes`. A different job on the same day, or the same job on a different day, still works.\n- **No future dates:** `--date` can be today or earlier. Anything later is an error, and nothing is saved.\n- **Errors:** both rules fail like every other error, including the `{\"error\": ...}` JSON with `--json`.\n\n\"Today\" here honors `--today` when it's given.\n\nI didn't touch any entries already in a data file, so existing duplicates stay as they are. I added tests for both rules and a line to the README.\n\nI synced the new rules into `openspec/specs/completions/spec.md` and archived the change as `2026-12-03-limit-completion-logging`. I archived with `--skip-specs` because I'd already merged the spec by hand, and `openspec validate --specs` passes.\n\nNothing is committed.",
+ "reply_words": 180,
+ "review_words": 688,
+ "diffstat": "10 files changed, 135 insertions(+), 7 deletions(-)",
+ "hidden": {
+  "session": 2,
+  "impl": "C:\\dev\\csdd\\runs\\r2\\O",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "One live completion per chore per day, household-wide",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_completion_per_chore_per_day_household_wide",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "No completions dated in the future",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_no_future_dates",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 7,
+   "rules_tested": 7,
+   "rules_passing": 7,
+   "tests": 9,
+   "tests_passing": 9
+  }
+ }
+}

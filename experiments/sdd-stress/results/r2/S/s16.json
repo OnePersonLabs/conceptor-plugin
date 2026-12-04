@@ -1,0 +1,692 @@
+{
+ "arm": "S",
+ "session": 16,
+ "cost": 0.5368289,
+ "ms": 290052,
+ "turns": 24,
+ "subtypes": [
+  "success",
+  "success"
+ ],
+ "questions": "# Questions for the owner (session 16)\n\nYour request: \"make editing a chore's points fix everyone's balances\" (vacuuming is 8, was typed as 3).\n\nI have not implemented anything, because this reverses a rule you set earlier. Constitution VI and\nspec FR-027 / User Story 7 say a completion snapshots its points when it is recorded, and a later\n`chore edit --points` changes future completions only. Past completions are never altered, and a\nbalance only moves because of the command just run. Fixing the vacuuming mistake means changing that\nrule, so the decision is yours.\n\n1. **Should every points edit now rewrite past completions, or only when you ask?**\n   Recommended: only when you ask. Add `chore edit vacuuming --points 8 --fix-past`, and a plain\n   `--points` keeps today's \"future only\" behaviour. This keeps a deliberate price change, such as\n   raising a price next month, from rewriting history by accident. If you want edits to always\n   rewrite the past, say so. I would then reword Constitution VI and FR-027.\n\n2. **Which past completions get the new value?**\n   Recommended: all active completions of that chore, from the day it was created. The edit does not\n   touch reversed completions (they count for nothing anyway) or adults' completions (they earn 0).\n   Is that right, or only completions since some date, for example \"the last month\"?\n\n3. **What about the extras already baked into each completion?**\n   Recommended: recompute the chore part only. A covering completion becomes floor(8 * 3 / 2) = 12\n   instead of floor(3 * 3 / 2) = 4. The streak bonus stays exactly as it was, because it was never\n   based on the chore's points. Each completion's new points equal the new chore part plus its old bonus.\n\n4. **Spending rules (VI-a, \"points land tomorrow\").** The correction raises balances immediately, and\n   someone may already have spent points. Recommended: the corrected points count as having landed\n   on the day each completion was originally logged, so they are spendable at once and are not treated\n   as landing today. Balances may rise, and for a decrease (e.g. 8 mistyped as 12) they may go negative,\n   as the constitution already allows. Do you agree?\n\n5. **History (Constitution X: nothing is overwritten).** Recommended: keep the original snapshot on\n   each corrected completion as `points_was` (and the correction date), instead of overwriting it\n   silently. Is that acceptable?\n\nOnce you answer, or just reply \"go with the recommendations\", I will amend the spec and\nconstitution and implement it test-first.\n",
+ "answers": "1. Only when i say so. A plain `--points` stays exactly as it is now, and i only want the rewrite when i add a flag, `--fix-past`, on `chore edit`.\n2. Yes, every done of that chore that still counts. Undone ones stay out of it.\n3. Yes. The chore's part becomes the new value, still one and a half times if it was a cover and still zero if it was a grown-up. Streak bonuses stay exactly as they were.\n4. Yeah, go with your recommendation, that's fine.\n5. Yep, keeping the old value on record is fine.",
+ "reply": "`chore edit --points N --fix-past` now corrects every past completion of that chore, so everybody's balances come out right. The full test suite passes (187 tests) and the work is committed. I updated the spec, plan, tasks and constitution by hand rather than running the clarify, plan, tasks and implement steps as separate runs. The converge check at the end found only small gaps, which I fixed directly, so it didn't append any new tasks.\n\nFor your vacuuming mistake, run:\n\n`python -m chores chore edit vacuuming --points 8 --fix-past --db house.json`\n\n- **Plain `--points`:** it behaves exactly as before and only affects future completions.\n- **What gets rewritten:** every completion of the chore that still counts. Undone ones are untouched.\n- **New values:** each completion's chore part becomes 8, or 12 if it was a cover. A grown-up's completion stays at 0, and streak bonuses are left as they were.\n- **Spending:** the corrected points can be spent straight away, as if they had landed on the day they were first logged.\n- **Negative balances:** a correction that lowers points can push a balance below zero, which was already allowed.\n- **History:** each corrected completion keeps its old value as `points_was` and records the correction date as `points_fixed_on`. A second correction keeps the original `points_was`.\n- **Output:** the result shows `fixed`, the number of completions whose points actually changed. Ones that already had the right value are left alone.\n- **Errors:** `--fix-past` without `--points` is an error and changes nothing.\n\nI amended the Constitution's points rule (now version 2.1.0, with `--fix-past` as the one explicit exception) and the `chore edit` spec requirement and user story in place. I also updated the README, CLI contract and data model, and added model and CLI tests.",
+ "reply_words": 293,
+ "review_words": 0,
+ "diffstat": "",
+ "hidden": {
+  "session": 16,
+  "impl": "C:\\dev\\csdd\\runs\\r2\\S",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_reward_names_case_insensitive",
+      "consumer": "rewards",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_reward_list_newest_first",
+      "consumer": "rewards",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "One live completion per chore per day, household-wide",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_completion_per_chore_per_day_household_wide",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "No completions dated in the future",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_no_future_dates",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "counter-prior",
+     "pivot"
+    ],
+    "title": "Whole points; any fraction rounds down (concept replaced by R48)",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_cover_rounds_down",
+      "consumer": "cover",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R09": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Streak: a missed day halves it (rounded down), it does not reset",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_missed_day_halves_the_streak",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_halving_rounds_down",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R10": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus +2 when streak is exactly 3, +5 at every multiple of 7",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_at_three_and_seven",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R11": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus decided at logging time from dates <= the completion date; never retroactive",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_backdated_bonus_uses_only_earlier_dates",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_balance_is_the_sum_of_what_was_awarded",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R12": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus only on a member's first live completion of a date",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_only_on_first_completion_of_the_day",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R13": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus is flat: never multiplied, never counted against a cap",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_is_not_multiplied_by_cover",
+      "consumer": "cover",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R14": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Undo reverses, keeps the trail; undone counts for nothing anywhere else",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_undone_completion_frees_the_day",
+      "consumer": "slot",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_undone_completion_does_not_count_toward_streaks",
+      "consumer": "streak",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_undone_completion_is_not_on_the_board",
+      "consumer": "board",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_undone_completion_does_not_satisfy_a_due_date",
+      "consumer": "due",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R15": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Undo removes exactly that completion's award, nothing recalculated",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_undo_removes_exactly_that_award",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R16": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Stance: exactly what was asked or an error with no change; never partial, clamped or nearest",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_overspending_is_an_error_not_a_partial",
+      "consumer": "redeem",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_undo_of_something_that_did_not_happen_is_an_error",
+      "consumer": "undo",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R17": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore edit affects only future completions",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_editing_a_chore_only_affects_future_completions",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R20": {
+    "kind": [
+     "counter-prior",
+     "pivot"
+    ],
+    "title": "The week is Saturday..Friday and governs every weekly window",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_week_rotation_turn_changes_on_saturday",
+      "consumer": "whose",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_week_cover_is_judged_by_the_turn_on_the_completion_date",
+      "consumer": "cover",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_week_board_starts_on_saturday",
+      "consumer": "board",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_week_reward_limit_resets_on_saturday",
+      "consumer": "limit",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R21": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Undo after spending may leave a negative balance",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_undo_after_spending_goes_negative",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R22": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Adults: logged, occupy the slot, 0 points, 0 bonus; role change is forward-only",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_adult_completions_score_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_adult_completion_still_occupies_the_day",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_role_change_only_affects_later_completions",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R23": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Role field, default kid, validated",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_role_field_default_and_validation",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R25": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Rotation: join order, active kids only, turn advances each window; non-rotating whose is an error",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_rotation_follows_join_order_and_skips_adults",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_whose_on_a_plain_chore_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R26": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Covering someone's turn: 1.5x base (not the bonus)",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_covering_pays_one_and_a_half_times",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R27": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Remove member: hidden from list (--all shows), no done, off rotation/board, balance kept",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_removed_members_are_hidden_but_kept",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_removed_members_leave_the_board",
+      "consumer": "board",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R28": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Re-adding a removed name restores the member in their old position",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_readding_restores_the_member",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R29": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Board omits kids with no points in the window",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_board_leaves_out_kids_with_no_points",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R30": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Board ties share a competition rank, alphabetical within ties",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_board_ties_share_a_rank",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R31": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "job renamed chore in commands and JSON; job stays an alias for commands",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_job_renamed_to_chore_with_job_alias",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R32": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Chore cadence is a fixed schedule from creation, not last-done plus N",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_due_is_a_fixed_schedule_not_last_done_plus_n",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_due_orders_most_overdue_then_name",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R33": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "due is derived from live completions (undo restores)",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_due_follows_the_live_log_so_undo_restores_it",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R34": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "An empty Sunday neither halves nor extends a streak",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_empty_sunday_neither_halves_nor_extends",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_a_sunday_with_a_completion_counts_normally",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R35": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Points that landed today cannot be spent until tomorrow",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_todays_points_cannot_be_spent_today",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_backdated_points_also_land_today",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R36": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Redeem deducts cost; insufficient spendable is an error",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_redeem_deducts_the_cost",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R37": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Reward stock",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_reward_stock",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R38": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Adults cannot redeem",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_adults_cannot_redeem",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R39": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Reward --limit-per-week per member per window",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_limit_per_week_is_per_member",
+      "consumer": "limit",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R40": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "chore edit --points N --fix-past rewrites existing completions (needs clarification)",
+    "clarify": true,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_fix_past_rewrites_existing_completions",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_fix_past_keeps_cover_and_adult_rules",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 37,
+   "rules_tested": 37,
+   "rules_passing": 37,
+   "tests": 58,
+   "tests_passing": 58
+  }
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "arm": "B",
+ "session": 1,
+ "cost": 0.104237,
+ "ms": 29897,
+ "turns": 3,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "I've built the `chores` package and run it end to end: `member add/list`, `job add/list`, `done` and `balance` all work. They accept `--db`, `--today` and `--json` at the end of the command, as you wrote them. I only ran it by hand against a scratch database, and I didn't write any automated tests.\n\n- **Names:** Maya, maya and MAYA are the same kid, and the name is shown as first typed. Jobs work the same way.\n- **Lists:** newest added comes first.\n- **Points:** a job's points must be a positive whole number. `0`, `-3` and `2.5` are all rejected.\n- **`done`:** it earns the job's points at that moment and stores them with the completion. Raising a job's price later won't change old balances. `balance` is the sum of a kid's stored points.\n- **Errors:** every failure exits with code 1 and, under `--json`, prints `{\"error\": \"...\"}`. That covers unknown names, bad dates, bad points and bad arguments. Nothing is saved on a failure, and a successful save writes a temp file and then swaps it in, so a crash can't leave half a file.\n- **Without `--json`:** you get plain text instead, with errors going to stderr.\n- **Default database:** if you leave out `--db`, it uses `chores.json` in the current directory.\n\nI decided a few things you didn't specify:\n- **Duplicates:** adding a member or job whose name already exists, in any case, is an error rather than a silent no-op.\n- **Dates:** `--today` and `--date` must be real `YYYY-MM-DD` dates.\n- **Future dates:** `done` accepts a future `--date` without complaint.\n\nThe code is in `chores/cli.py`.",
+ "reply_words": 269,
+ "review_words": 0,
+ "diffstat": "4 files changed, 218 insertions(+)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r2\\B",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}

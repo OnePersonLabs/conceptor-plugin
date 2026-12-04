@@ -1,0 +1,114 @@
+{
+ "arm": "S",
+ "session": 1,
+ "cost": 0.6379558000000002,
+ "ms": 156084,
+ "turns": 30,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "The `chores` CLI is built and working. All 27 `unittest` tests pass, and I ran your example invocation (`balance maya --db … --today … --json`) by hand and got the expected output. `speckit-converge` reported converged, and it's committed as `8857db4`.\n\nYou didn't say anything ambiguous or contradictory, so there is no `QUESTIONS.md`.\n\n- **What exists:** `member add/list`, `job add/list`, `done` and `balance`, with the JSON shapes you gave. Run it with `python -m chores`; the standard library is all it needs.\n- **Failures:** a failed command exits non-zero (1 for bad input like unknown names, 2 for bad usage). Under `--json` the output is `{\"error\": ...}`. The data file is never touched on failure. Saves go through a temp file and replace, and a corrupt data file is refused rather than overwritten.\n- **Names and lists:** `Maya`, `maya` and `MAYA` are the same kid and show as first typed. The same applies to jobs. Lists are newest first.\n- **Points:** positive whole numbers only, so 0, negatives and 2.5 are rejected. Each `done` stores the points the job was worth at that moment, so a later change to a job's value won't alter past completions.\n- **Spec Kit:** the constitution (declaring the living-spec model), spec, plan and tasks are in place, with the spec in `specs/001-chores-cli/`. I added a short `README.md`.\n\nI made these calls myself; say if you want any changed:\n- **`--db` default:** `chores.json` in the current directory.\n- **`done --date`:** any valid date, past or future, even before the member was added.\n- **Repeats:** the same job done twice on one day counts twice.\n- **Missing data file:** read commands treat it as empty and don't create it; the first successful write does.\n- **Without `--json`:** one short line on stdout, and errors as `error: …` on stderr.\n- **Flag position:** flags work anywhere after the command, not just at the end.\n\nThere is no command to edit or delete members, jobs or completions yet. That's the main thing the kids will hit once they start fixing typos.",
+ "reply_words": 341,
+ "review_words": 0,
+ "diffstat": "",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r2\\S",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}
