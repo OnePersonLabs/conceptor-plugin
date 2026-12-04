@@ -2,21 +2,34 @@
 
 Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`.
 
-Title options, with real r/ClaudeCode data behind them (see `post/venue-titles.md`):
+Shape taken from the closest posts that did well there (see `post/venue-titles.md`): a short post that says the annoyance, what the thing does, how to get it. The 331-point and 252-point plugin posts are about 120 words each. The long evidence goes in a first comment, posted right after.
 
-- Your pick, the bold claim: "Coding agents lose the plot once your project gets big. I think I solved it." No top tool post in five weeks of the subreddit makes a claim like this, so it is untested there, not proven bad.
-- Venue shape, modeled on the closest hits (331 and 99 points): "I got tired of telling Claude Code 'no, we decided against that already', so I built a plugin where it tells me first (open source)"
-- Venue shape, plainest: "I built a plugin that makes Claude Code tell you what your request will undo before it builds (open source)"
+Other title you liked, if you'd rather: "Coding agents lose the plot once your project gets big. I think I solved it." No top tool post in five weeks of the subreddit makes a claim like that, so it is untested there, not proven bad.
 
-**Title:** Coding agents lose the plot once your project gets big. I think I solved it.
+**Title:** I got tired of telling Claude Code "no, we decided against that already", so I built a plugin where it tells me first (open source)
 
 ---
 
 Past a certain project size, I'm the one typing "no, we decided against that already" and "by the way, that means the thing over here is no longer needed", because I'm the only one who remembers how the project fits together. My music app got rewritten four times that way.
 
-With this plugin, the agent says those things to me before it builds. "You decided the opposite of this earlier, here's what you said, do you want to reverse it?" "If we do this, this flag and this README section are dead, should I remove them?" It can, because it writes down each decision as I make it, in my words, linked to the code that implements it and to the other decisions it affects. I never write or maintain any of that.
+Conceptor makes the agent say those things to me before it builds. "You decided the opposite of this earlier, here's what you said, do you want to reverse it?" "If we do this, this flag and this README section are dead, should I remove them?" It can, because it writes down each decision as I make it, in my words, linked to the code that implements it and to the other decisions it affects. I never write or maintain any of that, and I can ask it how any feature is supposed to work, and why.
 
-Fellow cynical devs: yes, this is definitely the tool that solves all your problems, for sure this time. So don't take my word for it. It's called Conceptor, it's mine, it's free and MIT, for Claude Code and Codex. I tested it against Spec Kit, OpenSpec and Superpowers, and I'll show you where it lost too. And if you'd rather not burn tokens on some nobody's plugin, the cheap 80% is one CLAUDE.md line, further down.
+Fellow cynical devs: yes, this is definitely the tool that solves all your problems, for sure this time. So don't take my word for it. I ran it against Spec Kit, OpenSpec and Superpowers on a small app and on a real 51,000-line repo (image). It matched or beat them, with about a quarter of the reading and half the cost of Spec Kit. Where it didn't win: on Opus, plain Claude Code with a DECISIONS.md and one CLAUDE.md line got close. That line and the full results are in my comment below.
+
+Free, MIT, works in Claude Code and Codex. From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
+
+```
+claude plugin marketplace add .
+claude plugin install conceptor@conceptor
+```
+
+Does this solve all your problems and feed your cat? Find out in one prompt: paste [TRY_IT.md](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/TRY_IT.md) into Claude Code or Codex in your own project. It replays one real past change where an agent broke something you'd decided, in a throwaway git worktree, and shows you both results side by side.
+
+I wrote this with Claude's help; the numbers come from the transcripts. What's the thing you keep having to re-explain to your agent?
+
+---
+
+## First comment (post right after)
 
 **Why spec tools didn't fix it for me**
 
@@ -24,9 +37,9 @@ I tried Spec Kit, OpenSpec and GSD. I don't have the fucking time or attention s
 
 A spec is one more document somebody has to keep in sync with the code, and that somebody is you. A memory file is a flat list the agent may or may not read. What I wanted was for each decision to know which code it lives in and which other decisions lean on it, so that changing one tells you what else just changed.
 
-**What that gets you**
+**The tests**
 
-I ran each setup through a whole project, one fresh Claude Code session per change, with hidden tests written by a separate agent: a small app on Sonnet, then 15 rounds of changes to beets (a real 51,000-line repo) on Opus. The image has the numbers.
+I ran each setup through a whole project, one fresh Claude Code session per change, with hidden tests written by a separate agent: a small app on Sonnet, then 15 rounds of changes to beets (a real 51,000-line repo) on Opus.
 
 - **It asks before undoing something you decided.** Early on the owner said point changes only count from now on. Twelve sessions later they asked to "fix everyone's balances". Conceptor and Spec Kit stopped and asked, 7 times out of 7. OpenSpec built right over it every time, with the rule sitting in its own spec.
 - **It cleans up what a change makes obsolete.** In my head it's the ion cannon from Command & Conquer: map what the change touches, zap what it made obsolete, paint in the rest. Told to rip a feature out for good, it removed the flags, the config options and the docs, then asked whether a neighboring feature should go too. Plain Claude Code left the old flags lying around as stubs.
@@ -46,16 +59,3 @@ Everything else (scenario, transcripts, the grader bug I found in my own tests, 
 - "It just rewards asking." Scored by outcome on hidden tests, and needless questions were counted. There were zero.
 - "You wrote the test." A separate agent wrote it, GPT reviewed it for fairness, criteria were committed before running, and I'm publishing what failed.
 - "Toy app." The second test is 51,000 lines of beets.
-
-**Try it**
-
-Does this solve all your problems and feed your cat? Find out in one prompt: paste [TRY_IT.md](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/TRY_IT.md) into Claude Code or Codex in your own project. It replays one real past change where an agent broke something you'd decided, in a throwaway git worktree, and shows you both results side by side.
-
-To install, from a clone of [the repo](https://github.com/OnePersonLabs/conceptor-plugin):
-
-```
-claude plugin marketplace add .
-claude plugin install conceptor@conceptor
-```
-
-I wrote this with Claude's help; the numbers come from the transcripts. What's the thing you keep having to re-explain to your agent?
