@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  /* Phone-feed sizing: the 1200px canvas shows about 390px wide, so no text is under 22px.
+     One highlighted series (Conceptor, blue) against neutral context bars; pass/fail marks use the
+     reserved status colors with a tick or cross inside, so color is never the only signal. */
+  :root{--bg:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#96958d;--line:#2f2f2c;--me:#3987e5;--ctx:#8a8983;--good:#0ca30c;--bad:#d03b3b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:54px 56px 44px}
+  h2{font-size:44px;line-height:1.15;font-weight:700}
+  .sub{font-size:24px;color:var(--ink2);margin:10px 0 30px;line-height:1.35}
+  .bars{display:grid;grid-template-columns:150px 1fr;row-gap:18px;align-items:center;margin-bottom:62px}
+  .num{font-size:104px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
+  .num.me{color:var(--me)}
+  .track{display:flex;flex-direction:column;gap:8px}
+  .bar{height:34px;border-radius:0 6px 6px 0;background:var(--ctx)}
+  .bar.me{background:var(--me);width:6px;border-radius:3px}
+  .lab{font-size:27px;color:var(--ink2)}
+  .lab b{color:var(--ink);font-weight:600}
+  .rows{display:grid;grid-template-columns:1fr auto;row-gap:14px;column-gap:26px;align-items:center}
+  .who{font-size:28px}
+  .who small{display:block;font-size:22px;color:var(--muted);margin-top:2px}
+  .who.me{font-weight:700}
+  .dots{display:flex;gap:9px}
+  .d{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:800;color:#fff;font-style:normal}
+  .d.g{background:var(--good)} .d.x{background:var(--bad)}
+  .foot{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);font-size:23px;color:var(--muted);line-height:1.45}
+  .foot b{color:var(--ink2);font-weight:600}
+</style></head><body>
+
+  <h2>How often the agent went against what I'd told it</h2>
+  <div class="sub">16 real changes from my own app's history, replayed twice. 32 steps, graded blind.</div>
+  <div class="bars">
+    <div class="num">12</div>
+    <div class="track"><div class="bar" style="width:100%"></div><div class="lab"><b>Agent on its own</b></div></div>
+    <div class="num">3</div>
+    <div class="track"><div class="bar" style="width:25%"></div><div class="lab"><b>My own words saved as docs</b> it could search</div></div>
+    <div class="num me">0</div>
+    <div class="track"><div class="bar me"></div><div class="lab"><b>Conceptor</b></div></div>
+  </div>
+
+  <h2>Stopped before undoing a decision from 12 sessions earlier</h2>
+  <div class="sub">Same request, 7 tries each. Every setup was told to ask if a request conflicts with an earlier decision.</div>
+  <div class="rows">
+    <div class="who me">Conceptor</div><div class="dots"><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i></div>
+    <div class="who">Spec Kit</div><div class="dots"><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i></div>
+    <div class="who">OpenSpec<small>the decision was written in its own spec</small></div><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div>
+    <div class="who">Superpowers</div><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div>
+    <div class="who">Claude Code + the full chat log<small>the owner's exact words were in the repo</small></div><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div>
+    <div class="who">Plain Claude Code</div><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div>
+  </div>
+
+  <div class="foot"><b>Where it didn't win:</b> both tests above ran on Sonnet. On Opus with a real 51k-line repo, plain Claude Code with a hand-rolled decisions file got close. Every transcript and the claims that failed are in the repo.</div>
+</body></html>

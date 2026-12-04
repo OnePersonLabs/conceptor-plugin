@@ -5,7 +5,7 @@
   :root{--bg:#141413;--card:#1d1d1b;--ink:#f4f3ee;--ink2:#c2c1b9;--muted:#96958d;--line:#2c2c2a;--me:#2f9e44;--meink:#4cc764;--them:#6b6a65;--bad:#d9534f}
   *{box-sizing:border-box;margin:0;padding:0}
   body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:48px 48px 40px}
-  h1{font-size:40px;line-height:1.15;font-weight:700;margin-bottom:12px}
+  h1{font-size:64px;line-height:1.15;font-weight:700;margin-bottom:12px}
   .sub{font-size:24px;color:var(--ink2);margin-bottom:34px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
   .p{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 28px 24px}
@@ -23,8 +23,8 @@
   .foot{margin-top:28px;font-size:22px;color:var(--muted);line-height:1.45}
   .foot b{color:var(--ink2)}
 </style></head><body>
-  <h1>On a big project, you're the one who remembers what was decided and what each change breaks. With Conceptor, the agent tells you before it builds: the decision this would undo, and the flags and docs it would leave dead.</h1>
-  <div class="sub">It writes your decisions down as you make them, linked to the code and to each other. You write no spec docs. A plugin for Claude Code and Codex, tested against Spec Kit, OpenSpec and Superpowers:</div>
+  <h1>The proof</h1>
+  <div class="sub">Conceptor against Spec Kit, OpenSpec, Superpowers and plain Claude Code. Fresh session for every change, hidden tests written by a separate agent.</div>
   <div class="grid">
     <div class="p">
       <h2>It asks before undoing something you decided</h2>
@@ -61,5 +61,5 @@
       <div class="ctx" style="margin:16px 0 0">GSD spent 4.5x Conceptor's whole small-app run on its first session alone.</div>
     </div>
   </div>
-  <div class="foot"><b>Where it didn't win:</b> on Opus, plain Claude Code with a DECISIONS.md and one CLAUDE.md line got close to all of this. Fresh session for every change, hidden tests by a separate agent. Every number and the failed claims are in the repo.</div>
+  <div class="foot"><b>Where it didn't win:</b> on Opus, plain Claude Code with a DECISIONS.md and one CLAUDE.md line got close to all of this. Every number and the failed claims are in the repo.</div>
 </body></html>
