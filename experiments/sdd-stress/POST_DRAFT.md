@@ -2,7 +2,11 @@
 
 Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`.
 
-Titles the cold readers stopped for most, if you want an alternate: "I was my coding agent's babysitter. I built a plugin that took the job." and "Coding agents pile their leftovers on a project until you give up and rewrite it. I built a plugin that stops the pile."
+Title options, with real r/ClaudeCode data behind them (see `post/venue-titles.md`):
+
+- Your pick, the bold claim: "Coding agents lose the plot once your project gets big. I think I solved it." No top tool post in five weeks of the subreddit makes a claim like this, so it is untested there, not proven bad.
+- Venue shape, modeled on the closest hits (331 and 99 points): "I got tired of telling Claude Code 'no, we decided against that already', so I built a plugin where it tells me first (open source)"
+- Venue shape, plainest: "I built a plugin that makes Claude Code tell you what your request will undo before it builds (open source)"
 
 **Title:** Coding agents lose the plot once your project gets big. I think I solved it.
 
