@@ -8,23 +8,46 @@ The title is the author's own sentence, used as he said it.
 
 ---
 
-This is gonna sound a little wild but bear with me (I brought receipts). To understand what this is, imagine your project exists primarily as interrelated concepts, and your code as a rendered image of that conceptual model. Not redrawn from scratch on every change. Think of a UI framework that redraws only the parts whose state changed: change a concept, and only the code that depends on it gets redrawn, so the code always reflects the model.
+You know how it goes. You're on a roll in a chat, designing something. You make a hundred small calls: yes to that, no to that, actually do it the other way. Then you ask for the spec so far and half of it is gone, because the chat compacted it away and nobody replays every yes and no.
 
-**Concepts.** A concept is one decision about how your thing works, plus why, in your own words. Two real ones from a radio-station music tool in my tests: "music files are never deleted, they go to an attic folder", and "a track on hold stays off the air and out of public view."
+Spec tools are supposed to fix that. In practice you get two choices. Burn a pile of tokens and crawl, or watch the specs and the code drift apart unless you review every commit like a hawk. It's the same drudgery with a new name.
 
-**Interrelated.** Concepts lean on each other, and that gets recorded too. When the owner later said a better rip should replace the old album, that new concept was linked to the attic one, so the old files went to the attic without anyone repeating the rule.
+Look away for a day and the codebase rots. The agent swears it can rescue it, then spends as long as you let it rewriting the same test fifty times and patching whatever broke last. Meanwhile every decision you made, and why you made it, is buried in old session logs. I restarted my music app four times that way. Then I built the thing that would have prevented it.
 
-**Lenses.** If the concepts are the scene, a lens is the camera angle, and the code is the picture you get. Look at the hold concept through the player and you get code that skips held tracks. Through the export, code that leaves them out of the public feed. Through the docs, the paragraph that explains it. Same concept, different renderings. A lens keeps track of which code is a rendering of which concept. So when the owner gave holds an end date, the agent changed the concept once and redrew every place it shows up.
+This is gonna sound a little wild but bear with me (I brought receipts). Imagine your project exists primarily as interrelated concepts, and your code as a rendered image of that conceptual model. Not redrawn from scratch on every change. Think of a UI framework that redraws only the parts whose state changed.
 
-I know this sounds woo. Please continue to bear with me, because here's the superpower. On a big codebase, an agent does not reliably stumble onto everything a change affects. Past a certain size it just doesn't. That leaves two bad options. Make it check everything that could plausibly be affected, every time, and each change burns more tokens the bigger the project gets. Or let it guess where to look, and important details get blindly ignored. That's broken shit waiting to happen.
+**Concepts.** A concept is one decision about how your thing works, plus why, in your own words. The agent records them as you talk, so those hundred small calls don't evaporate. They're linked to each other. In one of my tests the owner said "music files are never deleted, they go to an attic folder". Later she said a better rip should replace the old album. The second concept leans on the first, so the old files went to the attic without anyone repeating the rule.
 
-This doesn't search and it doesn't guess. A concept already knows which other concepts lean on it and where each one lands in the code, so the agent goes straight to what the change touches. The work follows the size of the change, not the size of the codebase.
+**Lenses.** If the concepts are the scene, a lens is the camera angle, and the code is the picture you get. One concept, "a track on hold stays off the air and out of public view", looks different through the player, through the export and through the docs. A lens keeps track of which code is a rendering of which concept, so when a concept changes, the agent redraws every place it shows up.
 
-Example: the owner asked for a new default export format and mentioned the export would feed the station's public website. She said nothing about holds. But the export had just become public, and "held tracks stay out of public view" was a concept, so the agent asked whether the export should leave them out. It should. Two of the other tools in the same test shipped it with held tracks going out to the public site. This is completely different from how spec-driven tools work, and I think it hits the target spec-driven development almost hit.
+I know this sounds woo. Here's the superpower. On a big codebase an agent does not reliably stumble onto everything a change affects. Past a certain size it just doesn't. So either you make it check everything that might be affected, every time, and each change burns more tokens the bigger the project gets. Or it guesses where to look, and important details get blindly ignored. That's broken shit waiting to happen.
 
-**Checked before it's built.** What agents get wrong on a big project is changes that are locally valid and globally wrong. Here a request is checked against the concepts before anything is built. It fits, or it changes what you meant (you get asked, in one line), or it breaks something (it stops). So the whole thing stays one coherent model as it grows, and nobody has to hold it all in their head. That used to be my job, and my music app got rewritten four times anyway.
+This doesn't search and it doesn't guess. A concept already knows what leans on it and where it lands in the code, so the agent goes straight to what the change touches. Example: the owner asked for a new export format and mentioned the export would feed the station's public website. She said nothing about holds. The agent asked whether held tracks should stay out of it. They should. Two of the other tools in the same test shipped held tracks to the public site.
 
-None of this is mystical. It's small text files in your repo that the agent writes from what you say in chat. You never write or edit them. Here's a real one, trimmed:
+And every request is checked against the concepts before anything gets built. It fits, or it changes what you meant (you get asked, in one line), or it breaks something (it stops). That's what keeps the project one coherent thing while you're not watching the commits.
+
+It's not mystical: small text files in your repo that the agent writes and you never touch. There's a real one in my comment below.
+
+**The receipts.** On my own app I replayed a chain of 16 real commits from its history. With nothing extra, the agent's plan went against what I'd told it in 12 of 32 steps. With my words saved as plain docs, 3. With this, 0. That's one project, graded blind against my own words. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and the one CLAUDE.md line that gets you the cheap 80%, are in my comment too.
+
+It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
+
+```
+claude plugin marketplace add .
+claude plugin install conceptor@conceptor
+```
+
+Does this solve all your problems and feed your cat? Find out in one prompt: paste [TRY_IT.md](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/TRY_IT.md) into Claude Code or Codex in your own project. It replays one real past change where an agent broke something you'd decided, in a throwaway git worktree, and shows you both results side by side.
+
+I wrote this with Claude's help; the numbers come from the transcripts. How many times have you restarted a project because the agent rotted it?
+
+---
+
+## First comment (post right after)
+
+**What one of those files looks like**
+
+The agent wrote this from what the owner said in chat. Nobody edited it by hand (trimmed):
 
 ```
 title: `beet export` emits JSON lines by default and feeds the public library page
@@ -37,23 +60,6 @@ Why: "that page is the public, and held means out of public view, so held tracks
 in the export. i'd rather not have it hang on somebody remembering a flag."  Source: session 10
 Realization: `public_library_data` / `public_tag_data` in `beetsplug/export.py`
 ```
-
-**The receipts.** On my own app I replayed a chain of 16 real commits from its history. With nothing extra, the agent's plan went against what I'd told it in 12 of 32 steps. With my words saved as plain docs, 3. With this, 0. That's one project, graded blind against my own words. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and the one CLAUDE.md line that gets you the cheap 80%, are in my comment below.
-
-It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
-
-```
-claude plugin marketplace add .
-claude plugin install conceptor@conceptor
-```
-
-Does this solve all your problems and feed your cat? Find out in one prompt: paste [TRY_IT.md](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/TRY_IT.md) into Claude Code or Codex in your own project. It replays one real past change where an agent broke something you'd decided, in a throwaway git worktree, and shows you both results side by side.
-
-I wrote this with Claude's help; the numbers come from the transcripts. What's the thing you keep having to re-explain to your agent?
-
----
-
-## First comment (post right after)
 
 **Why spec tools didn't fix it for me**
 
