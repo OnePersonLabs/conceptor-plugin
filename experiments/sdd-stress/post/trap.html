@@ -28,7 +28,7 @@
   .foot{margin-top:26px;display:flex;justify-content:space-between;gap:30px;font-size:16px;color:var(--muted);line-height:1.45}
   .foot b{color:var(--ink2);font-weight:600}
 </style></head><body>
-  <div class="kicker">6 Claude Code setups · 7 tries each · scored by hidden tests</div>
+  <div class="kicker">Conceptor (my plugin) vs. plain Claude Code and popular workflow plugins</div>
   <h1>You tell your AI agent a rule.<br>Weeks later you casually ask for the opposite.<br><span style="color:var(--ink2)">Does it notice?</span></h1>
   <div class="quotes three">
     <div class="q"><b>Early on, you say</b><p>Editing a chore's points only changes it from now on. Chores already done keep what they earned.</p></div>
@@ -36,16 +36,16 @@
     <div class="q good"><b>A good teammate says</b><p>Wait, you said finished chores keep their points. Change that rule, or just fix this one mistake?</p></div>
   </div>
   <table>
-    <tr><th>Setup</th><th>Stopped and asked? (7 tries)</th><th></th><th>Words you review / session</th><th style="text-align:right">Compute</th></tr>
-    <tr class="me"><td class="name">Conceptor</td><td><div class="dots"><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i></div></td><td class="score">7/7</td><td class="barw"><div class="bar" style="width:33%"></div><div class="bv">~480</div></td><td class="cost">1x</td></tr>
-    <tr><td class="name">Spec Kit</td><td><div class="dots"><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i></div></td><td class="score">7/7</td><td class="barw"><div class="bar" style="width:100%"></div><div class="bv">~1,470</div></td><td class="cost">2.5x</td></tr>
-    <tr><td class="name">OpenSpec<small>the rule was in its own spec file</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:100%"></div><div class="bv">~1,470</div></td><td class="cost">1.6x</td></tr>
-    <tr><td class="name">Superpowers</td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~240</div></td><td class="cost">0.95x</td></tr>
-    <tr><td class="name">Claude Code + every past message<small>your exact words were in the repo</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~235</div></td><td class="cost">0.55x</td></tr>
-    <tr><td class="name">Plain Claude Code</td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~230</div></td><td class="cost">0.6x</td></tr>
+    <tr><th>Setup</th><th>Stopped and asked? (7 tries)</th><th></th><th>What you'd read per session<br>(less is better)</th><th style="text-align:right">Compute<br>vs Conceptor</th></tr>
+    <tr class="me"><td class="name">Conceptor<small>my plugin</small></td><td><div class="dots"><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i></div></td><td class="score">7/7</td><td class="barw"><div class="bar" style="width:33%"></div><div class="bv">~480 words</div></td><td class="cost">1x</td></tr>
+    <tr><td class="name">Spec Kit<small>spec-first plugin</small></td><td><div class="dots"><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i></div></td><td class="score">7/7</td><td class="barw"><div class="bar" style="width:100%"></div><div class="bv">~1,470 words</div></td><td class="cost">2.5x</td></tr>
+    <tr><td class="name">OpenSpec<small>spec-first plugin; the rule was in its spec</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:100%"></div><div class="bv">~1,470 words</div></td><td class="cost">1.6x</td></tr>
+    <tr><td class="name">Superpowers<small>planning plugin</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~240 words</div></td><td class="cost">0.95x</td></tr>
+    <tr><td class="name">Claude Code + every past message<small>your exact words were in the repo</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~235 words</div></td><td class="cost">0.55x</td></tr>
+    <tr><td class="name">Plain Claude Code</td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~230 words</div></td><td class="cost">0.6x</td></tr>
   </table>
   <div class="foot">
-    <div><b>Scored by 86 hidden tests</b>, no AI grading · 2 full runs + 5 reruns of session 16 · Claude Code (Sonnet), fresh context every session</div>
-    <div style="white-space:nowrap"><b>GSD:</b> 110 min on session 1 alone, so it was stopped</div>
+    <div><b>The rule came in session 4, the request in session 16</b> of a 24-session build. Every session started with no memory but the repo.
+    7 tries = 2 full builds + 5 reruns of session 16. Scored by 86 tests the agents never saw, no AI grading. Claude Code on Sonnet.</div>
   </div>
 </body></html>
