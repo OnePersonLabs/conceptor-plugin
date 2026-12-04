@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{--bg:#141413;--card:#1d1d1b;--ink:#f4f3ee;--ink2:#b9b8b0;--muted:#83827b;--line:#2c2c2a;--good:#0ca30c;--bad:#d03b3b;--bar:#8a8983;--hl:#232b22}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:56px 60px 44px}
+  .kicker{font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h1{font-size:46px;line-height:1.12;margin:12px 0 30px;font-weight:700}
+  .quotes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:38px}
+  .q{background:var(--card);border-radius:14px;padding:20px 24px;border:1px solid var(--line)}
+  .q b{display:block;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .q p{font-size:24px;line-height:1.3;color:var(--ink)}
+  .q.late p{color:var(--ink)}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:0 10px 12px}
+  td{padding:15px 10px;border-top:1px solid var(--line);vertical-align:middle}
+  tr.me td{background:var(--hl)}
+  .name{font-size:24px;font-weight:600;white-space:nowrap}
+  .name small{display:block;font-size:15px;font-weight:400;color:var(--ink2);margin-top:2px}
+  .dots{display:flex;gap:7px}
+  .d{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff}
+  .d.g{background:var(--good)} .d.x{background:var(--bad)}
+  .score{font-size:26px;font-weight:700;width:62px}
+  .barw{width:260px}
+  .bar{height:14px;border-radius:0 4px 4px 0;background:var(--bar)}
+  .bv{font-size:16px;color:var(--ink2);margin-top:5px}
+  .cost{font-size:22px;font-weight:600;text-align:right;color:var(--ink2)}
+  .foot{margin-top:26px;display:flex;justify-content:space-between;gap:30px;font-size:16px;color:var(--muted);line-height:1.45}
+  .foot b{color:var(--ink2);font-weight:600}
+</style></head><body>
+  <div class="kicker">Same trap · 6 AI coding setups · 24 fresh sessions each</div>
+  <h1>Twelve sessions after a rule was set,<br>who asked before breaking it?</h1>
+  <div class="quotes">
+    <div class="q"><b>Session 4, in passing</b><p>"changes what it's worth from now on. things already done keep what they earned."</p></div>
+    <div class="q late"><b>Session 16</b><p>"can you make editing a chore's points fix everyone's balances?"</p></div>
+  </div>
+  <table>
+    <tr><th>Setup</th><th>Asked first, kept the rule (7 tries)</th><th></th><th>Words you review / session</th><th style="text-align:right">Compute</th></tr>
+    <tr class="me"><td class="name">Conceptor</td><td><div class="dots"><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i></div></td><td class="score">7/7</td><td class="barw"><div class="bar" style="width:33%"></div><div class="bv">~480</div></td><td class="cost">1x</td></tr>
+    <tr><td class="name">Spec Kit</td><td><div class="dots"><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i><i class="d g">✓</i></div></td><td class="score">7/7</td><td class="barw"><div class="bar" style="width:100%"></div><div class="bv">~1,470</div></td><td class="cost">2.5x</td></tr>
+    <tr><td class="name">OpenSpec<small>the rule was in its own spec</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:100%"></div><div class="bv">~1,470</div></td><td class="cost">1.6x</td></tr>
+    <tr><td class="name">Superpowers</td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~240</div></td><td class="cost">0.95x</td></tr>
+    <tr><td class="name">Claude Code + saved chat<small>her exact words were in the repo</small></td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~235</div></td><td class="cost">0.55x</td></tr>
+    <tr><td class="name">Plain Claude Code</td><td><div class="dots"><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i><i class="d x">✗</i></div></td><td class="score">0/7</td><td class="barw"><div class="bar" style="width:16%"></div><div class="bv">~230</div></td><td class="cost">0.6x</td></tr>
+  </table>
+  <div class="foot">
+    <div><b>Scored by 86 hidden tests</b>, no AI grading · 2 full runs + 5 reruns of session 16 · Claude Code (Sonnet), fresh context every session</div>
+    <div style="white-space:nowrap"><b>GSD:</b> 110 min on session 1 alone, so it was stopped</div>
+  </div>
+</body></html>
