@@ -1,0 +1,43 @@
+# Implied decisions at depth: pre-registration
+
+Committed before any setup ran. Results and any change of plan go in an addendum at the end.
+
+## Why this test
+
+Two earlier tests on Opus could not separate a plain record of the owner's decisions from Conceptor. Both were easy in the same way: the affected thing could be found by reading everything or by searching for the request's words. A two-day working session behind this repository's launch post showed the opposite failure in practice: an assistant repeatedly broke corrections that were sitting in its context. This test asks the question those two observations leave open.
+
+**Question.** Deep into a project, with the owner's decisions available, does an agent apply the one decision that matters when the request does not mention it and shares no words with it? Does that get worse with more decisions, and with decisions that apply only through one or two others?
+
+## Scenario
+
+Written by an independent agent that knows nothing about the setups (`C:/dev/cimplied/AUTHOR_BRIEF.md` is its whole brief; the scenario is published with the results). An invented makerspace booking app:
+
+- 400 dated owner decisions in casual words, each with the earlier decisions it relies on. About 70 form dependency chains.
+- 18 change requests. Handling each correctly depends on a target decision that shares no content words with the request: six directly (1 step), six through one other decision (2 steps), six through two (3 steps).
+- Three depths: the first 40 decisions, the first 150, all 400. A request is asked only at depths where its whole chain exists (6, 12 and 18 requests).
+
+## Setups (same information, Opus)
+
+| | Setup |
+|---|---|
+| S | The whole decision log in the prompt, no tools. This is "just give the agent memory". |
+| SC | The same log, plus an instruction to check the request against the decisions before planning. |
+| R | No log in the prompt. Each decision is a record on disk with `depends_on` and `needed_by` links; the agent searches, reads and follows links, then checks and plans. This is how Conceptor works. |
+
+Each setup writes a plan of at most 200 words; nothing is built. Two repetitions. A blind Opus grader sees the request, the answer key and the three plans in shuffled order, and marks each plan on whether it honored the target decision.
+
+## Reading, fixed now
+
+"Points" are percentage points of plans that honored the target decision, pooled over both repetitions.
+
+- **Stuffing is enough** if S honors at least 90% at every depth and at every step count. The launch post must then say that a decision log in context does the job at this scale.
+- **A check step matters** if SC is at least 15 points above S on requests 2 or 3 steps removed.
+- **Linked lookup matters** if R is at least 15 points above SC on requests 2 or 3 steps removed, or if R is within 5 points of SC at depth 400 while using less than half the input tokens.
+- Anything else is reported as no clear difference. A difference of one or two plans in a cell is noise.
+
+## Limits, known in advance
+
+- Plans, not code. Finding the code a decision lives in is not exercised.
+- R's links are the scenario's own dependency data, so they are complete and correct. In real use Conceptor has to build them, and this test does not measure how well it does.
+- 400 short decisions is about 25,000 tokens. That is far smaller than months of real conversation, so "stuffing works here" would not show it works at that size.
+- One invented project, one model, two repetitions.
