@@ -1,4 +1,4 @@
-**Title:** Spec-driven development has you write and guard the spec docs. I tested Spec Kit, OpenSpec, Superpowers and plain Claude Code: a decision written in the spec still got built over. What stopped it was the agent checking each new request against past decisions before building.
+**Title:** Benchmarked Spec Kit, OpenSpec and Superpowers on whether they notice when a new request contradicts the spec (repo inside)
 
 **Image headline (2 lines):**
 A new request contradicts an earlier decision. OpenSpec had it in its own spec and built over it, 7 runs of 7.
