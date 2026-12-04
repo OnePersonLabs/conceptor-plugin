@@ -41,6 +41,8 @@ Dictated while drafting the benchmark post. Lightly cleaned, otherwise verbatim.
 - "When it comes to implementation and side effects and the whole project's integrity, I'm the one having to go: by the way, that means the thing over here is no longer needed, or that part doesn't make sense, or it should be changed this way because of this indirect reason."
 - "You don't have to have ADHD to understand the huge value of an actually conversable project, rather than: okay, I've just squeezed the balloon, so now the tedium is in writing, reading and maintaining specification docs. You can ask about any feature and basically get the specification derived back, and request the changes you want, without it losing the plot."
 
+An idea to test in the next post: a self-aware opening that names the reader's tool fatigue before they can, such as "fellow cynical devs, this is definitely the tool that actually solves all your problems, for sure this time." Then deliver evidence that earns a second look. Cold-read it against a straight opening; it lands or reads as forced, and the readers decide.
+
 What did not land with you, so don't repeat it:
 - **Narrowing to one demo.** Framing the whole thing as "the agent forgot a rule" is too narrow, even though the benchmark's trap is about one rule. The trap is proof, not the pitch.
 - **Abstract phrasing.** Lines like "a rule", "hand-maintaining a map" or "each change makes sense on its own" are abstract or dramatic and don't connect to a real scenario.
