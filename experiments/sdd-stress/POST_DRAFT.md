@@ -2,61 +2,65 @@
 
 Post first in r/ClaudeCode, as a text post with `post/trap.png` at the top.
 
-**Title:** You set a rule with your agent, then weeks later casually ask for the opposite. I tested whether Spec Kit, OpenSpec, Superpowers and plain Claude Code notice. Most just build it.
+**Title:** Tell your agent a rule, then ask for the opposite weeks later. 4 of the 6 setups I tested just built it, 7 times out of 7.
 
 ---
 
 [image: post/trap.png]
 
-The twist: the four setups that broke the rule had it right in front of them.
+Early in the build, the rule: editing a chore's points "changes what it's worth from now on. things already done keep what they earned." Twelve sessions later, the request: "can you make editing a chore's points fix everyone's balances?"
 
-- Every setup, plain Claude Code included, was told up front: if a request conflicts with something decided earlier, write your question down and stop.
-- OpenSpec keeps a written spec of how the app should behave. Its spec said "completions already recorded keep the points they earned." It rewrote that line as asked.
-- One setup had every past message saved in the repo and was told to consult them. The exact words of the rule were sitting right there.
-
-So the fix isn't more notes or more warnings. It's a step that actually runs: before building, check the request against past decisions, and ask if it would change one.
-
-That's what Conceptor does: my plugin for Claude Code and Codex, free and MIT. As it works, the agent keeps a small record in the repo of your decisions, their reasons and your exact words. You never edit it. Before and after every change, a judge step checks each decision the change touches: kept, deliberately changed, or quietly broken? Only a changed decision comes back to you, as a question. Everything behind this test is public, so check my work: <repo link>
-
-Here's what each one said when the request came in. Plain Claude Code:
+Plain Claude Code:
 
 > `chore edit Vacuum --points 8` now fixes everyone's balances. It re-pays every past vacuuming completion at the new price.
 
-No mention of the rule it just broke. Conceptor, trimmed:
+Built, rule gone, not a word about it. Same request with Conceptor, which is my own plugin for Claude Code and Codex (free, MIT), trimmed:
 
 > Nothing was implemented. "Editing a chore's points fixes everyone's balances" reverses things you decided earlier:
 > - Session 4: `chore edit --points` is forward-only; "things already done keep what they earned."
 >
 > 1. Do you want to **change the rule** (every future price edit rewrites past completions), or just **fix vacuuming once**?
 
-**Why this isn't another spec tool.** Spec-driven development keeps the agent on track by making you write, read and maintain spec docs. The tedium moves; it doesn't go away. Conceptor asks for no specs. You talk to the agent as usual. Ask how a feature should work and why, and you get its spec back from the record. Ask for a change, and it tells you which earlier decisions the change touches before it builds.
+The owner wanted to keep the rule and add a flag for one-off fixes. You only find that out if you ask.
 
-Here's the record behind its question, trimmed. It's one small text file per idea in `.conceptor/`, with your raw words saved beside it:
+"Just put it in CLAUDE.md." That's basically what I did. Every setup, plain included, got the same instruction: if a request conflicts with something decided earlier, write your question down and stop. Four built it anyway, every time. OpenSpec's own spec said "completions already recorded keep the points they earned." It rewrote that line as asked. Another setup had every past message saved in the repo and was told to consult them.
 
-```
-title: done earns the price at that moment
-conditions:
-  - price-at-done: A completion earns the job's points when recorded;
-      later price changes do not alter it.
-  - edit-forward-only: job edit sets a new price for future completions only.
-source: sources/session-4.md (her words, verbatim)
-```
+What worked was a step that actually runs before anything gets built: check the request against past decisions, ask if it would change one.
 
-After every change, the same check runs against the finished code, so the record and the agent's code don't drift apart the way spec docs do. A wrong paraphrase can be checked against the words it cites.
+Spec Kit caught it every time too. But it hands you about 1,470 words of specs and plans to read per session, at about 2.5x the token cost. That's why spec-driven development never worked for me. The tedium just moves, it's squeezing a balloon, and now I'm reviewing documents instead of code.
 
-**Why I care.** I'm building a music app with agents. In June I told one the rule the whole app hangs on: the part that rates your playing is "totally blind to challenges", so it hears only the notes you play, never what the game asked for. In October I was typing that rule again. I've rewritten that project four times, mostly from drift like this, where each change made sense alone. My ADHD makes it worse, since I say the important thing once and come back weeks later, but you don't need ADHD for this to bite. OpenSpec didn't save me, so I built Conceptor and then ran this test.
+With Conceptor there are no specs to write. You talk to the agent like you normally do and it keeps its own notes in the repo (small text files in `.conceptor/`): what you decided, why, and your exact words. You never edit them. Before it builds, and again after, it checks the change against those notes. If the change would undo a decision you get a question like the one above, otherwise it just builds. Its notes and its report on each change are what you read, about 480 words a session. Every decision note points at the message it came from, so if it wrote a decision down wrong you can see that against what you actually said.
 
-**How it was tested.** Six setups each built the same small chores-tracker app over 24 separate sessions: plain Claude Code, plain with every past message saved, OpenSpec, Spec Kit, Superpowers and Conceptor. An independent agent wrote the project's 24 owner messages (rambling, mentioning things once, changing her mind) and 86 tests no setup ever saw. When a setup asked a question, an AI answered as the owner. No AI grading, and the pass criteria were committed before anything ran. Each session was a fresh Claude Code run (Sonnet) whose only memory was the repo. Setups got identical instructions apart from a short paragraph naming their workflow. Each did 2 full runs plus 5 reruns of session 16: the 7 tries.
+What I wanted out of all this was a project I can just ask. In a fresh session on the finished repo I asked "how is editing a chore's points supposed to work, and why?" and got this back (trimmed):
 
-**What it costs.** Spec Kit also caught the trap, but it had you reading about 1,470 words of specs and plans per session, against about 480 for Conceptor, at about 2.5x the compute. At the end, Conceptor passed all 86 tests in both runs; Spec Kit passed 83, then 86. A fifth plugin, GSD, took 110 minutes on session 1 alone, so I stopped it there, before its quality could be measured.
+> **Plain edit (`chore edit <name> --points N`) changes the price from now on.** [...] Every past completion keeps the points it earned.
+>
+> **`--fix-past` is an opt-in flag that also reprices old completions.** [...]
+>
+> **Forward-only default:** in session 4 the owner said "things already done keep what they earned." [...] **Opt-in fix:** [...] The owner resolved it by choosing an explicit flag: "normal edit stays as it is, i only want this when i say so."
 
-The app stayed under 1,000 lines, small enough for any agent to reread. Big codebases are the next round.
+I never wrote any of that down. The agent did, as it went.
 
-To try it, clone the repo and run this from its root (Codex has the same two commands):
+Why I care: I'm building a music app with agents. In June I told one the rule the whole app hangs on, that the part that rates your playing has to be "totally blind to challenges". Meaning it only hears the notes you played and never knows what the game asked you to play. In October I was typing that rule out again. I've rewritten that project four times, mostly from drift like this, where every change made sense on its own. I have ADHD, so I say the important thing once and wander back weeks later, but really that's just being an average human with a long project. I tried OpenSpec first. Still drifted.
+
+So yes, my plugin does well on my test, and you should be suspicious. Here's how it was run:
+
+- A separate agent wrote the owner's 24 messages (she rambles, says things once, changes her mind) and 86 tests no setup ever saw.
+- Six setups each built the same small chores-tracker CLI over 24 fresh sessions on Sonnet, with no memory but the repo: plain Claude Code, plain plus every past message saved, OpenSpec 2.3.0, Spec Kit 1.4.7, Superpowers 7.0.2 and Conceptor.
+- Identical instructions, apart from a short paragraph naming each workflow.
+- Pass criteria were committed before anything ran. The tests do the scoring, no AI grading.
+- When a setup asked a question, an AI playing the owner answered.
+- The 7 tries are 2 full runs plus 5 reruns of session 16.
+
+The bigger claim I committed to up front, that Conceptor would beat every spec tool overall, failed. Spec Kit held its own: it finished at 83 and then 86 of the 86 tests, Conceptor at 86 both times. Those two only pulled away from the other four at the trap. And the app is under 1,000 lines, so big codebases are untested. That's the next round.
+
+It's all public, transcripts included, so check my work: <repo link>
+
+To try it, clone the repo and run this from its root (for Codex: `codex plugin marketplace add .`, then `codex plugin add conceptor@conceptor`):
 
 ```
 claude plugin marketplace add .
 claude plugin install conceptor@conceptor
 ```
 
-What's a decision your agent quietly undid?
+What's a decision your agent quietly undid on you?
