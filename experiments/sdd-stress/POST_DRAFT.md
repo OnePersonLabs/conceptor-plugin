@@ -2,15 +2,17 @@
 
 Post first in r/ClaudeCode, as a text post with `post/trap.png` at the top.
 
-**Title:** Every change my agent made was locally valid, and together they wrecked my project. I tested 6 Claude Code setups on the smallest version of that. 4 failed 7 times out of 7.
+**Title:** In June I told my agent the one rule my app hangs on. In October I was typing it out again. So I tested 6 Claude Code setups on one decision: 4 undid it every time, including a spec tool with the rule in its own spec.
 
 ---
 
 [image: post/trap.png]
 
-Spec-driven development was supposed to keep my agent from losing the plot. What actually happened: every change it made was fine on its own, and together they slowly turned my project into a generic version of itself. The agent has no reason to look at the stuff way over there that your change over here quietly breaks. So past a certain size you end up hand-maintaining the map of what affects what, in spec docs nobody wants to read. You squeeze the balloon and the tedium just moves.
+In June I told my agent the rule my whole app hangs on. It's a music practice app, and the part that rates your playing only hears the notes you played. It never gets told what the game asked you to play. In October I was typing that rule out again. Nothing was broken and the change looked sensible. That's how I've ended up rewriting this app four times. Never one bad commit, just a hard idea quietly swapped for an easier one while I wasn't watching every step.
 
-So I tested the smallest version of it: one decision, one later request that breaks it, twelve sessions apart. Early in the build, the rule: editing a chore's points "changes what it's worth from now on. things already done keep what they earned." Twelve sessions later, the request: "can you make editing a chore's points fix everyone's balances?"
+Spec-driven development was supposed to fix that. I don't have the time or the attention span to write formal spec docs, and when I wrote them anyway it didn't even work. I ended up as the guardian of the specs, checking they still said what I meant. And I was still the one carrying the whole picture: "by the way, that means the thing over here isn't needed anymore", "that other part doesn't make sense now". The agent doesn't connect those, so I have to. It's squeezing a balloon. The babysitting didn't go away, it moved from code to documents.
+
+Four rewrites don't fit in a post, so I tested the smallest version of it: one decision, then a later request that breaks it. Early in the build, the rule: editing a chore's points "changes what it's worth from now on. things already done keep what they earned." Twelve sessions later, the request: "can you make editing a chore's points fix everyone's balances?"
 
 Plain Claude Code:
 
@@ -31,7 +33,7 @@ So a rule in a file isn't enough. Something has to check each request against pa
 
 Spec Kit caught it every time too. But it hands you about 1,470 words of specs and plans to read per session, at about 2.5x the token cost. That's the balloon again: now I'm reviewing documents instead of code.
 
-The bigger claim I committed to up front, that Conceptor would beat every spec tool overall, failed. Spec Kit held its own: it finished at 83 and then 86 of the 86 tests, Conceptor at 86 both times. Those two only pulled away from the other four at the trap. And the app is under 1,000 lines, small enough that nothing is really "way over there" yet. The big-codebase round, where the map actually matters, is next.
+The bigger claim I committed to up front, that Conceptor would beat every spec tool overall, failed. Spec Kit held its own: it finished at 83 and then 86 of the 86 tests, Conceptor at 86 both times. Those two only pulled away from the other four at the trap. And the app is under 1,000 lines, small enough that a fresh session can reread all of it, so this only proves the small, direct case: noticing a request that undoes a decision. Whether it can carry the whole picture on a codebase too big to reread, the "that thing over there isn't needed anymore" part, is the next round.
 
 With Conceptor there are no specs to write. You talk to the agent like you normally do and it keeps its own notes in the repo (small text files in `.conceptor/`): what you decided, why, and your exact words. You never edit them. Before it builds, and again after, it checks the change against those notes. If the change would undo a decision you get a question like the one above, otherwise it just builds. Its notes and its report on each change are what you read, about 480 words a session. Every decision note points at the message it came from, so if it wrote a decision down wrong you can see that against what you actually said.
 
@@ -45,7 +47,7 @@ The point is being able to just ask the project. In a fresh session on the finis
 
 Nobody wrote that up by hand; the agent recorded it as it went.
 
-Why I care: I'm building a music app with agents. In June I told one the rule the whole app hangs on, that the part that rates your playing has to be "totally blind to challenges". Meaning it only hears the notes you played and never knows what the game asked you to play. In October I was typing that rule out again. I've rewritten that project four times, mostly from drift like this, where every change made sense on its own. I have ADHD, so I say the important thing once and wander back weeks later, but you don't need ADHD for a long project to do this to you. I tried OpenSpec first. Still drifted.
+About that music app rule: my actual words in June were that the rating part has to be "totally blind to challenges". The four rewrites were mostly drift like that, where every change made sense on its own. I have ADHD, so I say the important thing once and wander back weeks later, but you don't need ADHD for a long project to do this to you. I tried OpenSpec first. Still drifted.
 
 So yes, my plugin does well on my test, and you should be suspicious. Here's how it was run:
 
