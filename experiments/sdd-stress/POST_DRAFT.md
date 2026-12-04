@@ -35,7 +35,7 @@ That record is why a small request to change an export format came back with a q
 
 On my own app I replayed a chain of 16 real commits from its history. With nothing extra, 12 of 32 steps broke it. With my words saved as plain docs, 3. With this, 0. That's one project, graded blind against my own words.
 
-Fellow cynical devs: yes, this is definitely the tool that solves all your problems, for sure this time. It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and the one CLAUDE.md line that gets you the cheap 80%, are in my comment below.
+It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and the one CLAUDE.md line that gets you the cheap 80%, are in my comment below.
 
 From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
 
