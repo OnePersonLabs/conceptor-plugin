@@ -16,7 +16,7 @@ This is gonna sound a little wild but bear with me (I brought receipts). To unde
 
 **Lenses.** A lens is how a concept gets projected into the code: the list of files where it shows up, and a test the agent can run to check it. The hold concept shows up in more than a dozen: the player, the random picker, the web plugin, the export, the docs. When the owner gave holds an end date, the agent changed the concept, followed the lens, and the end date landed in all of them. Two of the other tools in the same test shipped an export that still published held tracks.
 
-**Why that matters.** What agents get wrong on a big project is changes that are locally valid and globally wrong. Here a request is checked against the concepts before anything is built. It fits, or it changes what you meant (you get asked, in one line), or it breaks something (it stops). So the whole thing stays one coherent model as it grows, and nobody has to hold it all in their head. That used to be my job, and my music app got rewritten four times anyway.
+**Checked before it's built.** What agents get wrong on a big project is changes that are locally valid and globally wrong. Here a request is checked against the concepts before anything is built. It fits, or it changes what you meant (you get asked, in one line), or it breaks something (it stops). So the whole thing stays one coherent model as it grows, and nobody has to hold it all in their head. That used to be my job, and my music app got rewritten four times anyway.
 
 None of this is mystical. It's small text files in your repo that the agent writes from what you say in chat. You never write or edit them. Here's a real one, trimmed:
 
