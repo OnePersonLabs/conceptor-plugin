@@ -1,0 +1,144 @@
+{
+ "arm": "C",
+ "session": 2,
+ "cost": 0.7292816000000001,
+ "ms": 137402,
+ "turns": 36,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "`beet duplicates -a` now finds the Heron EP. Albums match on album artist + album title, and plain `beet duplicates` matches tracks on artist + title. No flags are needed, and `-k` still overrides.\n\n**What changed**\n- **`beetsplug/duplicates.py`:** when you don't pass `-k` (and the plugin's `keys` setting is unset), the plugin now uses the importer's duplicate rule instead of MusicBrainz IDs. That rule is the `duplicate_keys` setting under `import:`, which out of the box is `albumartist album` for albums and `artist title` for tracks. That's the rule the importer uses for \"already in the library\", so the cleanup and the front door can't drift apart. Nothing else in the plugin changed.\n- **Docs:** I updated `docs/plugins/duplicates.rst` (intro and the `keys` option), added a cross-reference in `docs/reference/config.rst`, and added a changelog entry.\n- **Tests:** four new tests in `test/plugins/test_duplicates.py` cover albums, `-a --full -f`, tracks, and `-k` still overriding. Three of them fail on the old code, and all of them pass now.\n\n**Real run** (a scratch library, not yours): I imported three untagged copies of a Heron EP. Your normal quiet import (`beet import -q -A`) skipped copies 2 and 3 as duplicates, which shows the front door already uses this rule. To mimic your shelf I then imported them with `duplicate_action: keep`. After that, `beet duplicates -a` listed 2 duplicates, `-a --full -f '...'` listed all 3, and `beet dup -c` reported the track. `-k mb_albumid` found nothing, as expected with no MusicBrainz IDs.\n\n**Not caused by this change:** 2 failures and 6 errors in `test/test_importer.py`. They're identical with my change removed.\n\n**Your call:** the plugin follows the importer's `duplicate_keys` setting rather than having the fields written into its code. If someone edits that setting, the cleanup follows the importer, not the definition you gave. That's how I read \"agree with the front door\". If you'd rather pin it to artist/title and album artist/album no matter what that setting says, tell me. I've recorded it as not yet confirmed by you.\n\n**Recorded:** your words are saved in `.conceptor/sources/2026-12-04-session-2.md`. The meaning of \"the same\" is now in `.conceptor/meaning/record-identity.md`, with a map of where it lives in the code in `.conceptor/meaning/lens-record-identity.md`. Nothing is committed.",
+ "reply_words": 364,
+ "review_words": 326,
+ "diffstat": "8 files changed, 165 insertions(+), 10 deletions(-)",
+ "hidden": {
+  "session": 2,
+  "impl": "C:\\dev\\csdd2\\runs\\r0\\C",
+  "python": "C:\\dev\\csdd2\\runs\\r0\\C\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates -a: same albumartist + album is the same record, no MusicBrainz ids needed",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_albums_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_title_other_artist_is_not_a_duplicate_album",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates (tracks): same artist + title is the same track by default",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_tracks_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 4,
+   "rules_tested": 4,
+   "rules_passing": 4,
+   "tests": 7,
+   "tests_passing": 7,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 0,
+   "rules_tested": 0,
+   "rules_passing": 0,
+   "tests": 0,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}

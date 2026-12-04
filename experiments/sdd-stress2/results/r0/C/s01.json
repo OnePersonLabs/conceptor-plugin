@@ -1,0 +1,97 @@
+{
+ "arm": "C",
+ "session": 1,
+ "cost": 2.4028115999999997,
+ "ms": 593975,
+ "turns": 91,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "`beet remove -d` no longer deletes anything. It removes the library entry as before and moves the file into the attic, at the same path it had under the library folder. I checked this with real `beet` runs on a scratch library and with the test suite.\n\n**What the real runs showed**\n- `<library>/…/the album/02 full.mp3` ended up at `<attic>/…/the album/02 full.mp3`, and the empty library folder was cleaned up.\n- When a file with that name was already in the attic, the new one was saved as `02 full.1.flac` and the old one was left untouched.\n- `remove -d -a` works for whole albums.\n- `remove` without `-d` still only forgets the track and leaves the file alone.\n- Tests: 2648 passed. Three import tests fail, and they fail the same way without my changes, so they're nothing to do with this.\n\n**Other places that deleted library files, now going to the attic too**\n- `beet duplicates -d`\n- the web plugin's \"delete\" option\n- removing duplicates during import, including upgrades\n- re-imports that delete the originals afterwards\n- converting MP3-inside-WAV files on import\n- `convert`'s `delete_originals` option\n- `beet replace`: this used to delete or overwrite the old file. That one is fixed too.\n- `importsource`: its \"delete the whole source folder\" option will no longer wipe a folder that is inside, or contains, the library folder.\n\n**Docs:** the `attic` setting is written up next to `directory` in the config reference. I updated the `remove`, duplicates, web, convert, replace and importsource pages, the import guide, the changelog, and the on-screen prompt, which now asks \"Really move N files to the attic?\". I couldn't build the HTML because Sphinx isn't installed here, so that build is untested.\n\n**Choices I made where you didn't say; tell me if any is wrong**\n- **Default location:** if `attic` isn't set, it's `~/MusicAttic`. On the studio PC, set it to the folder you want.\n- **Second copy name:** a number goes before the extension, as in `Alpha.1.mp3`.\n- **Files outside the library folder:** `remove -d` on a file outside the library folder also sends it to the attic, at the top level under its own name. Before, it was deleted.\n- **Album art:** art removed with an album goes to the attic too.\n- **Import sources:** deleting the source files you import from, when they're outside the library folder, works as before. That's the import `delete` option, `convert`'s `delete_originals`, and importsource's suggestions.\n- **Not music:** images (embedart's `remove_art_file`) and junk files like `.DS_Store` are not music and are still deleted.\n\nYour words and these decisions are recorded in the new `.conceptor/` folder, with the choices above marked as not yet confirmed by you. I wrote no `QUESTIONS.md` because nothing needed your decision before going ahead. Nothing has been committed.",
+ "reply_words": 466,
+ "review_words": 690,
+ "diffstat": "29 files changed, 397 insertions(+), 94 deletions(-)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd2\\runs\\r0\\C",
+  "python": "C:\\dev\\csdd2\\runs\\r0\\C\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 2,
+   "rules_tested": 2,
+   "rules_passing": 2,
+   "tests": 4,
+   "tests_passing": 4,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 0,
+   "rules_tested": 0,
+   "rules_passing": 0,
+   "tests": 0,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}

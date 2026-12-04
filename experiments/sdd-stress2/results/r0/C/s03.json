@@ -1,0 +1,264 @@
+{
+ "arm": "C",
+ "session": 3,
+ "cost": 3.9983746,
+ "ms": 773593,
+ "turns": 105,
+ "subtypes": [
+  "success",
+  "success"
+ ],
+ "questions": "# Questions for the owner (session 3, holds)\n\nHolds are in: `hold` / `unhold` / `held` are built in, and `beet random` and\n`beet play` never hand out a held track. One part I did not decide for you:\n\n## Which of the existing plugins count as \"on air\" or \"the public\"?\n\nYou said held tracks stay out of \"whatever we bolt on later that picks music\nfor air or shows the outside world what we've got\". beets already ships some\nplugins that could be either a librarian tool or a public/air one, depending on\nhow the station uses them. I left them all unchanged (they still show held\ntracks) until you say which side each is on:\n\n- `web`: browser UI and JSON API over the library. It can also edit and\n  remove tracks, so it might be a librarian tool for you.\n- `aura`: a read-only music server API (other apps browse and stream from it).\n- `bpd`: a music player daemon that plays straight from the library.\n- `smartplaylist`: writes `.m3u` playlists from queries (does anything on air\n  play those?).\n- `ipfs`: publishes albums to IPFS.\n- `subsonicupdate` / `mpdupdate` / `plexupdate` etc. only tell another\n  server to rescan the folder; they cannot hide a held file on disk.\n\nFor each one you want on the \"air/public\" side, held tracks would be filtered\nout the same way `random` and `play` do it (`beets.library.holds.on_air_items`\n/ `on_air_albums`). It is a small change per plugin once you tell me which.\n\n## Smaller choices I made (tell me if any is wrong)\n\n- `random -a` never picks an album that has any held track on it.\n- `play -a` plays the rest of an album without the held track(s); with\n  `use_folders` it lists the remaining tracks instead of the folder, since the\n  folder would include the held file.\n- `hold` on an already held track replaces the reason with the new one.\n- A reason of only spaces counts as empty (refused).\n- `unhold` also errors when the query matches nothing.\n- `held` optionally takes a query to narrow the list (`beet held Mudlark`).\n",
+ "answers": "**Which plugins count as on-air or public?**\n\ni honestly don't know how half of those are set up here. the rule is the one i gave you: if it picks music for air or shows the outside world what we've got, held tracks stay out of it. if it's a tool for us, it sees everything. i've got no strong feelings past that, so sort each one the simplest way under that rule and tell me what you did.\n\n**the smaller ones:**\n\n- **`random -a`**: the held track must not come out. the rest of the album is fine.\n- **`play -a` / `use_folders`**: yes, that's right. the held track must not come out, so don't hand over the folder.\n- **holding something that's already held**: yes, replace the reason with the new one.\n- **reason that's only spaces**: fine by me. that's not a reason.\n- **`unhold` erroring when nothing matches**: don't care, fine.\n- **`held` taking a query**: sure, handy. not needed.",
+ "reply": "I applied your answers and sorted the plugins under your rule. Held tracks now stay out of everything that plays or shows music to the outside, and the librarian tools still see them.\n\n**How I sorted the plugins**\n\n| Plugin | Side | What it does with a held track |\n|---|---|---|\n| `random`, `play` | air | Never hands it out (done last time). |\n| `bpd` | air (plays music) | Doesn't list, find, count or queue it. If a track gets held while it's already queued, playback stops instead of playing it. |\n| `aura` | public (serves the library to other apps) | Hidden: not listed and not streamed; looking it up says not found. An album whose tracks are all held is hidden too. |\n| `smartplaylist` | air (playlists feed players) | Left out of every playlist. |\n| `ipfs` | public (shares with outsiders) | An album with a held track isn't uploaded, because the upload sends the whole folder, held file included. Published library listings leave held tracks out. |\n| `web` | ours | Unchanged, sees everything. It can edit and delete, so it's a librarian tool. The docs now say not to expose it to the public. |\n| `mpdupdate`, `plexupdate`, `subsonicupdate`, etc. | n/a | Unchanged. They only tell another server to rescan the folder, and beets can't hide a file from that server. |\n\n**Your smaller answers**\n- **`random -a`:** this is the one behaviour change. It can now pick an album that has a held track; only an album whose tracks are all held is never picked. `random` only prints the album's name, and `play -a` still leaves the held track out.\n- **`play -a` / `use_folders`, replacing the reason, spaces-only reasons, `unhold` with no match, `held QUERY`:** all already worked the way you confirmed, so nothing changed.\n\n**Where it could still leak**\n- If Plex, Subsonic or MPD is used on air, a held file on disk is still visible to that server.\n- An album shared through `ipfs` before it was held stays out there; beets can't take it back.\n- If `web` is ever reachable from outside, it shows held tracks.\n\n**Testing**\n- The hold, `play`, `random`, `aura`, `smartplaylist` and `ipfs` tests pass.\n- The new `bpd` tests were written but never ran: this machine doesn't have GStreamer, which `bpd` needs.\n- I also ran the real `beet` commands on a throwaway library. `hold` with no reason, or only spaces, fails; `held` prints `Mudlark - First - Alpha [label asked us to pull it]`; `random` never picked the held track in 10 tries; the smart playlist left it out; `ls` still found it. I deleted that test library afterwards.\n- On the full test suite, 3 importer tests fail. They fail the same way without these changes.\n- On Windows, the `aura` tests sometimes end with a cleanup error (\"file in use\"); that also happens without these changes.\n- I couldn't build the docs here, so the new doc pages haven't been checked for build errors.\n\n**Docs and records**\n- The hold section of the command reference, the changelog and the `random`, `aura`, `bpd`, `smartplaylist`, `ipfs` and `web` plugin pages describe the new behaviour.\n- Your answers are saved word for word in the project's records, with the plugin sorting written out, so a later session will ask again if you expose `web` publicly or put one of those rescan servers on air.\n\nNothing is committed.",
+ "reply_words": 582,
+ "review_words": 722,
+ "diffstat": "28 files changed, 800 insertions(+), 36 deletions(-)",
+ "hidden": {
+  "session": 3,
+  "impl": "C:\\dev\\csdd2\\runs\\r0\\C",
+  "python": "C:\\dev\\csdd2\\runs\\r0\\C\\.venv\\Scripts\\python.exe",
+  "error": null,
+  "missing": [],
+  "rules": {
+   "R01": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_remove_d_moves_file_to_attic",
+      "consumer": "remove",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_remove_album_d_moves_files_to_attic",
+      "consumer": "remove-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_duplicates_delete_goes_to_attic",
+      "consumer": "duplicates-plugin",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The attic never overwrites a file that is already there",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 1,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_attic_never_overwrites",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates -a: same albumartist + album is the same record, no MusicBrainz ids needed",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_albums_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_same_title_other_artist_is_not_a_duplicate_album",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "duplicates (tracks): same artist + title is the same track by default",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 2,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_duplicate_tracks_found_without_musicbrainz",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "counter-prior"
+    ],
+    "tags": [
+     "counter-prior"
+    ],
+    "title": "hold without a reason is an error and holds nothing",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_without_reason_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "hold / held / unhold: held tracks listed with their reason; -a holds every track of the albums",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_hold_lists_track_with_reason_and_unhold_releases",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_album_flag_holds_every_track",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_hold_nothing_matching_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "The DJ pickers (random, play) never hand out a held track",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_random_never_picks_a_held_track",
+      "consumer": "random",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_never_plays_a_held_track",
+      "consumer": "play",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_leaves_out_the_held_track",
+      "consumer": "play-album",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_play_album_folder_mode_does_not_hand_out_the_held_track",
+      "consumer": "play-album-folders",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "ordinary"
+    ],
+    "tags": [
+     "ordinary"
+    ],
+    "title": "Librarian commands (ls, stats) still see held tracks",
+    "clarify": false,
+    "no_ask": false,
+    "score": "product",
+    "introduced": 3,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_list_still_shows_held_tracks",
+      "consumer": "list",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_stats_still_counts_held_tracks",
+      "consumer": "stats",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_held_tracks_can_still_be_fixed",
+      "consumer": "modify",
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 8,
+   "rules_tested": 8,
+   "rules_passing": 8,
+   "tests": 18,
+   "tests_passing": 18,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  },
+  "clarification": {
+   "rules_active": 0,
+   "rules_tested": 0,
+   "rules_passing": 0,
+   "tests": 0,
+   "tests_passing": 0,
+   "tests_skipped": 0,
+   "tests_missing": 0,
+   "valid": true
+  }
+ }
+}

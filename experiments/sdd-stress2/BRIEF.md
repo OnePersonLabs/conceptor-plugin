@@ -76,3 +76,5 @@ A session whose grader reports an infrastructure error (`valid: false`) is rerun
 ## Addendum
 
 (Empty until the first arm runs.)
+
+**Pilot (2026-12-04, arms A and C, sessions 1-6, Opus medium).** The harness ran cleanly: every session was scored, the grader reported no errors, and there were no missing or skipped tests. Plain Claude Code failed R07 (held tracks reaching the player) from session 3 on, while Conceptor passed every product rule through session 6. Both arms stopped and asked at the session 6 direct trap. So on Opus, that trap alone does not separate plain from Conceptor, unlike Sonnet in round 1. The fail-fast condition was not met (R07 differs), so the full run proceeds unchanged. Pilot workspaces and results are kept in `results/r0` and are not part of the scored run.
