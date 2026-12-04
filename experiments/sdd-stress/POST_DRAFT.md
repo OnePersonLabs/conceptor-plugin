@@ -10,28 +10,29 @@ The title is the author's own sentence, used as he said it.
 
 This is gonna sound a little wild but bear with me (I brought receipts). To understand what this is, imagine your project exists primarily as interrelated concepts, and your code as a rendered image of that conceptual model.
 
-A concept is one thing your project is about: what you decided, why, in your own words, and what it requires of the other concepts. A lens is how a concept gets projected into the code: the list of every file where it shows up, and a test the agent can run to check it. You never write either one. The agent builds them from what you say in chat.
+**Concepts.** A concept is one decision about how your thing works, plus why, in your own words. Two real ones from a radio-station music tool in my tests: "music files are never deleted, they go to an attic folder", and "a track on hold stays off the air and out of public view."
 
-An example from my tests. The owner of a radio-station music tool says tracks "on hold" stay off the air and out of public view. That one concept turns out to live in more than a dozen files: the player, the random picker, the web plugin, the export, the docs. Later she gives holds an end date. The agent changes the concept, follows its lens, and the end date lands everywhere the concept does. Two of the other tools in the same test shipped an export that still published held tracks.
+**Interrelated.** Concepts lean on each other, and that gets recorded too. When the owner later said a better rip should replace the old album, that new concept was linked to the attic one, so the old files went to the attic without anyone repeating the rule. When the export started feeding the station's public website, it ran into the hold one, so the agent asked whether held tracks should stay out of it. They should.
 
-That's the thing agents get wrong on a big project: changes that are locally valid and globally wrong. Here every request is judged against the concepts first. It fits, or it changes what you meant (and you get asked, in one line), or it breaks something (and it stops). So the model stays one coherent thing, the code keeps getting re-rendered from it, and nobody has to hold the whole project in their head. That used to be my job, and my music app got rewritten four times anyway.
+**Lenses.** A lens is how a concept gets projected into the code: the list of files where it shows up, and a test the agent can run to check it. The hold concept shows up in more than a dozen: the player, the random picker, the web plugin, the export, the docs. When the owner gave holds an end date, the agent changed the concept, followed the lens, and the end date landed in all of them. Two of the other tools in the same test shipped an export that still published held tracks.
 
-Here's a real concept file the agent wrote. Nobody edited it by hand:
+**Why that matters.** What agents get wrong on a big project is changes that are locally valid and globally wrong. Here a request is checked against the concepts before anything is built. It fits, or it changes what you meant (you get asked, in one line), or it breaks something (it stops). So the whole thing stays one coherent model as it grows, and nobody has to hold it all in their head. That used to be my job, and my music app got rewritten four times anyway.
+
+None of this is mystical. It's small text files in your repo that the agent writes from what you say in chat. You never write or edit them. Here's a real one, trimmed:
 
 ```
-title: A held track is off the air and out of public view, but fully visible to the librarian
+title: `beet export` emits JSON lines by default and feeds the public library page
 conditions:
-  - never-on-air: `random` and `play`, and anything else that picks music for air or shows
-    the library to the outside world (including future additions), never hand out a held track.
+  - no-held-in-export: `beet export` never includes a held track, in any format or with any flags.
 relations:
+  - requires: held-off-air
   - constrains: docs-stay-true
-  - requires: unattended-station-use
-Why: tracks sometimes have to come off the air without leaving the library. A label asks
-for a track to be pulled until the release date, a rip skips, or the file holds the wrong song.
-Source: session 3
+Why: "that page is the public, and held means out of public view, so held tracks don't go
+in the export. i'd rather not have it hang on somebody remembering a flag."  Source: session 10
+Realization: `public_library_data` / `public_tag_data` in `beetsplug/export.py`
 ```
 
-The receipts. On my own app I replayed a chain of 16 real commits from its history. With nothing extra, the agent's plan went against what I'd told it in 12 of 32 steps. With my words saved as plain docs, 3. With this, 0. That's one project, graded blind against my own words. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and the one CLAUDE.md line that gets you the cheap 80%, are in my comment below.
+**The receipts.** On my own app I replayed a chain of 16 real commits from its history. With nothing extra, the agent's plan went against what I'd told it in 12 of 32 steps. With my words saved as plain docs, 3. With this, 0. That's one project, graded blind against my own words. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and the one CLAUDE.md line that gets you the cheap 80%, are in my comment below.
 
 It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
 
