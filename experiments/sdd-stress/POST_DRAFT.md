@@ -4,9 +4,9 @@ Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at
 
 Shape taken from the closest posts that did well there (see `post/venue-titles.md`): a short post that says the annoyance, what the thing does, how to get it. The 331-point and 252-point plugin posts are about 120 words each. The long evidence goes in a first comment, posted right after.
 
-Other title you liked, if you'd rather: "Coding agents lose the plot once your project gets big. I think I solved it." No top tool post in five weeks of the subreddit makes a claim like that, so it is untested there, not proven bad.
+Alternate, shaped like the closest hits on the subreddit, which you rejected as a regression: "I got tired of telling Claude Code 'no, we decided against that already', so I built a plugin where it tells me first (open source)"
 
-**Title:** I got tired of telling Claude Code "no, we decided against that already", so I built a plugin where it tells me first (open source)
+**Title:** Coding agents lose the plot once your project gets big. I think I solved it.
 
 ---
 
