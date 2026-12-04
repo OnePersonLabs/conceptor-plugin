@@ -52,6 +52,8 @@ Also for the next post: a short "what you're probably about to say" section that
 
 Keep each answer to a line, with no defensiveness.
 
+Lead-in for the try-it prompt (TRY_IT.md), in your words: "Does this solve all your problems and feed your cat? Find out in one prompt:"
+
 What did not land with you, so don't repeat it:
 - **Narrowing to one demo.** Framing the whole thing as "the agent forgot a rule" is too narrow, even though the benchmark's trap is about one rule. The trap is proof, not the pitch.
 - **Abstract phrasing.** Lines like "a rule", "hand-maintaining a map" or "each change makes sense on its own" are abstract or dramatic and don't connect to a real scenario.
