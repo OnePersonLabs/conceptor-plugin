@@ -52,7 +52,7 @@ conditions:
 source: sources/session-4.md (her words, verbatim)
 ```
 
-That's what the judge step read in session 16 before writing its question. The record isn't a doc you maintain: after every change, the same check runs against the finished code, so the record and the code can't quietly drift apart the way spec docs do. And a wrong paraphrase can be checked against the raw words it cites.
+That's what the judge step read in session 16 before writing its question. The record isn't a doc you maintain: after every change, the same check runs against the finished code, so the record and the agent's code don't quietly drift apart the way spec docs do. And a wrong paraphrase can be checked against the raw words it cites.
 
 **Why I care.** I'm building a music app with agents. In June I told one the rule the whole app hangs on: the part that rates your playing has to be "totally blind to challenges": it listens only to the notes you actually play, never to what the game asked you to play. In October I was typing that rule again. I've rewritten that project four times, mostly from drift like this, where every change made sense on its own. I have ADHD, so I mention the important thing once and come back weeks later in a fresh session, but you don't need ADHD for this to bite. OpenSpec didn't save me, so I built Conceptor and then ran the test above.
 
