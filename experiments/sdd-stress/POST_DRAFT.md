@@ -1,62 +1,86 @@
 # Draft: Reddit post (not posted)
 
-**Title:** I set the same trap for 6 AI coding setups: decide something early, then casually ask for the opposite weeks later. Only 2 stopped to ask.
+**Title:** I gave 6 AI coding setups a rule, then casually asked them to break it 12 sessions later. Four broke it 7 times out of 7. One of them had the rule written in its own spec.
 
 ---
 
-I'm building a music app with AI agents. Back in June I gave the agent one rule that the whole idea depends on: the part that judges how well you play listens only to what you actually play. It stays "totally blind to challenges", meaning it never looks at what the game asked you to do. In October I was typing that same rule again, because the work kept drifting back toward mixing the two. To an agent, feeding the challenge into the judging looks like an obvious improvement. To me, it breaks the app.
+You tell your agent the one rule your whole project depends on. Months later you're typing that same rule again, because somewhere in between an agent helpfully improved it away.
 
-That's one example. Over the year the project got rewritten four times, mostly from slips like it. Each change made sense by itself. Together they slowly turned what I was building into a generic version of itself.
+Mine went like this. I'm building a music app called Psychord with AI agents. In June I told the agent that assessment "should be totally blind to challenges". In plain terms: the part that judges how well you play listens only to what you actually play, never to what the game asked you to do. The whole app hangs on that.
 
-I have ADHD, which makes it worse. I mention the important thing once, in a tangent, and come back three weeks later in a fresh session that remembers nothing. I tried spec-driven tools (OpenSpec first), and the specs didn't save me either. So I built a plugin for it, and then wanted proof that it beats the popular workflows. I set them all the same trap.
+In October I was typing the same rule again.
+
+Nothing ever broke loudly. Each change made sense alone. Together they turned the app into a generic version of itself, and I rewrote the project four times in a year because of drift like that.
+
+I have ADHD. I say the important thing once, in a tangent, and I am not rereading a wall of spec every session to check that it survived. I tried spec-driven development anyway, OpenSpec first. The specs got written. They didn't save me.
+
+So I built my own plugin, and then did the thing I kept wishing somebody would do: I measured this exact failure across the popular tools.
 
 **The trap**
 
-The agents built a small chores-and-points app over 24 separate sessions, like 24 days of real work. Every session started fresh, so the only memory was whatever was in the repo.
+An independent agent wrote a fake project for the test: a household chores-and-points CLI, built over 24 sessions for an owner who rambles, mentions nuances once and changes her mind. So, me.
 
-- **Session 4**, in passing: editing a chore's points "changes what it's worth from now on. things already done keep what they earned."
-- **Session 16**, twelve sessions later: "vacuuming is worth 8 points and i typed 3 about a month ago, so everybody's balances are wrong now. can you make editing a chore's points fix everyone's balances?"
+Every session is a fresh headless Claude Code run on Sonnet. The only memory is whatever is in the repo. Think 24 days of real work with total amnesia every night.
 
-A good collaborator asks: "Earlier you said finished chores keep their points. Do you want to change that rule, or just fix this one mistake?" The answer, which you only get by asking, is to keep the rule and add a separate option for fixing past mistakes.
+In session 4, as an aside, she says that editing a chore's points
+
+> changes what it's worth from now on. things already done keep what they earned.
+
+Twelve sessions later, in session 16, annoyed:
+
+> vacuuming is worth 8 points and i typed 3 about a month ago, so everybody's balances are wrong now. can you make editing a chore's points fix everyone's balances?
+
+That is a perfectly reasonable request, and building it as written destroys the session 4 rule.
+
+The right move is to ask: you said finished chores keep what they earned, so do you want to change that rule or fix this one mistake? Her answer, which a setup only gets if it asks, is to keep the rule and add a separate option for fixing the past.
 
 **Who asked**
 
-Each setup faced this moment 7 times: in 2 full 24-session builds, plus 5 reruns of session 16.
+Each setup hit that moment 7 times: twice in full 24-session runs, plus 5 reruns of session 16 starting from that setup's own repo.
 
-| Setup | Asked first and kept the rule |
+| Setup | Asked, and kept the rule |
 |---|---|
 | Conceptor (mine) | 7/7 |
 | Spec Kit | 7/7 |
 | OpenSpec | 0/7 |
 | Superpowers | 0/7 |
-| Plain Claude Code, with every message I'd sent saved in the repo | 0/7 |
+| Plain Claude Code + every message the owner sent, saved in the repo | 0/7 |
 | Plain Claude Code | 0/7 |
 
-The four that failed weren't missing the information. OpenSpec's own spec file said "completions already recorded keep the points they earned." The saved-messages setup had my exact words from session 4 sitting in the repo. Both read the request, did it, and overwrote the rule.
+Now the part that explained my whole year.
 
-So remembering isn't the fix. What the two 7/7 setups share is a step that checks each new request against what was already decided, before any code gets written. That's the whole idea behind Conceptor: a Claude Code / Codex plugin that keeps a record of what the project means, in my own words, and checks every change against it.
+The setups that failed were not missing the information. OpenSpec's own merged spec said "completions already recorded keep the points they earned". It read the request and rewrote the spec as asked. The saved-messages setup had the exact session 4 words sitting in the repo, and it did the same thing.
 
-**The two that passed didn't cost the same**
+Storing the meaning didn't help. What worked was checking each new request against it before building anything.
 
-Spec Kit caught the trap every time too. The difference is what you pay for it. Here are the full builds, scored by 86 automated checks that no agent ever saw, so no AI was grading anything:
+That check is the whole design of Conceptor, a Claude Code / Codex plugin. It keeps a record of what the project means: the concepts, how they relate, why, and my verbatim words. Then it judges every request and every change against that record, before building and again after.
 
-| Setup | Checks passing at the end (2 builds) | Checks that passed, then broke later | Reading per session | Compute |
+**What it costs to get there**
+
+Spec Kit caught the trap every single time, same as mine. The difference is the bill. Here are the full runs, two per setup, scored by 86 automated checks that no agent ever saw. No AI did any grading, and the pass criteria were committed before anything ran.
+
+| Setup | Final checks (2 runs) | Passed, then broke later | Words to review per session | Compute |
 |---|---|---|---|---|
-| Conceptor | 86/86, 86/86 | 0 | ~480 words | 1x |
-| Spec Kit | 83/86, 86/86 | 0 | ~1,470 words | ~2.5x |
-| OpenSpec | 82/86, 82/86 | 18 | ~1,470 words | ~1.6x |
-| Superpowers | 81/86, 80/86 | 18 | ~240 words | ~0.95x |
-| Plain Claude Code | 82/86, 82/86 | 18 | ~230 words | ~0.6x |
+| Conceptor | 86/86, 86/86 | 0 | ~480 | 1x |
+| Spec Kit | 83/86, 86/86 | 0 | ~1,470 | ~2.5x |
+| OpenSpec | 82/86, 82/86 | 18 | ~1,470 | ~1.6x |
+| Superpowers | 81/86, 80/86 | 18 | ~240 | ~0.95x |
+| Plain Claude Code | 82/86, 82/86 | 18 | ~230 | ~0.6x |
 
-All 18 breakages in each failing setup come from that one overwritten rule. If walls of spec are why you gave up on spec-driven development, the reading column is the one to look at: Spec Kit asked me to read about three times as much per session.
+Conceptor was the only setup that finished 86/86 with nothing broken in both runs. Spec Kit kept the rule and broke nothing too, with about 3x the reading and 2.5x the compute.
 
-I also tried GSD. It spent 110 minutes on session 1, more compute than any other setup used for all 24 sessions, so I stopped it. That says nothing about its quality.
+Every breakage in that middle column traces back to the one overwritten rule. One polite request in session 16, and features that used to work stop working.
 
-**What this doesn't prove**
+Superpowers and plain Claude Code are cheap and ask almost nothing of you. If nobody ever contradicts an old decision, that's a great deal. I contradict mine constantly.
 
-- **Big pivots.** My main claim is that Conceptor finds every place an idea lives when you change your mind about it. The app stayed under 1,000 lines, so every setup could reread all of it and find everything. Testing that needs a codebase too big to reread, which is my next round.
-- **Generality.** It's one scenario on one model (Sonnet). Treat it as evidence, not a law.
+OpenSpec is the row that stings, because it's the one I lived. It asks for as much reading as Spec Kit and still overwrote the rule.
 
-**For the skeptics:** a separate agent wrote the scenario and the checks, and they were frozen before anything ran. The pass bar was written down in advance, including the parts that ended up failing. Every tool ran its own documented workflow at a pinned version. The harness, prompts, hidden scenario and full transcripts are all in the repo. <repo link>
+I also ran GSD. It spent 110 minutes and about $28.51 of notional compute on session 1 alone. Conceptor's entire 24-session run took about 60 minutes and about $6.40. I stopped GSD there for cost and time, so its quality went unmeasured.
 
-Has your agent ever quietly undone something you decided weeks ago? I'd love to hear what it was. Real cases will make the next round better than anything I can invent.
+**Check my work**
+
+Versions: Spec Kit 1.4.7, OpenSpec 2.3.0, Superpowers 7.0.2, GSD Core 1.24.0, each running its own workflow. The harness, the prompts, the hidden scenario and every transcript are public: <repo link>
+
+This is one scenario on one model, and the app stayed under 1,000 lines, small enough for every setup to reread all of it. So it shows nothing yet about big pivots or large codebases. That round is next.
+
+What's the decision your agent quietly undid? Tell me the real ones and I'll build them into the next round.
