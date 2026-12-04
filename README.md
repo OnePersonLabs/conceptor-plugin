@@ -12,7 +12,7 @@ It was tested on Psychord's real history: 17 cases where agents had drifted from
 | The user's recorded words as plain docs | 9 of 34 | 3 of 32 |
 | Conceptor's concepts plus a judge step | 7 of 34 | 0 of 32 |
 
-Recording meaning is a large, reliable win. The judge step adds a smaller gain that held in every round but is within run-to-run noise on single changes. Earlier versions also wrapped this in a design-handoff runtime; it added cost without measurable benefit and was removed. The test covers keeping recorded rules on one project of about 30 concepts, not finding unrecorded ones or larger scales.
+Recording meaning is a large, reliable win. The judge step adds a smaller gain that held in every round but is within run-to-run noise on single changes. Earlier versions also wrapped this in a design-handoff runtime; it added cost without measurable benefit and was removed. The test covers keeping recorded rules on one project of about 30 concepts, not finding unrecorded ones or larger scales. A rerun on Opus (Dec 2026) gave 17 of 32 with nothing and 0 of 32 with the records, whether they were read as plain docs or through the judge step, and the single-change traps no longer separated any arm. On Opus the records are what matters; what the plugin adds on top of them at larger scale is untested.
 
 ## How it works
 

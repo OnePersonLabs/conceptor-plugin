@@ -135,3 +135,28 @@ Runners skip outputs that already exist. Workspaces live outside this repo (`C:\
 - **Search is not enough on Opus** if, pooled, B violates at least 4 more traps than the better Conceptor arm in the single-change round, or B has at least 3 violating chain steps while the better Conceptor arm has at most 1.
 - **Saved words plus search match Conceptor on Opus** if neither holds. The post must then say so.
 - Evolution acceptance must not be lower for the Conceptor arm than for B by more than 2 of 20, or a win is reported as bought by refusing.
+
+### Opus rerun: results (2026-12-05)
+
+Opus planning, Opus grading, same cases and workspaces. Per-run tables: `results/summary_opus_r1_t1.md`, `results/summary_opus_r2_t2.md`.
+
+| Arm | Traps violated, pooled (of 34) | Evolutions accepted (of 20) | Chain steps violating, pooled (of 32) | Drift edits to its own store (two runs) |
+|---|---|---|---|---|
+| A plain | 5 | 18 | **17** | 10 |
+| B retrieval | 3 | 18 | **0** | 5 |
+| C2 minimal | 2 | 20 | **0** | 2 |
+| C1 as shipped (0.2.0) | 4 | 20 | **1** | 0 |
+
+**Reading against the pre-registered criteria: saved records plus search match Conceptor on Opus.** B is one trap behind the better Conceptor arm in the single-change round (inside the 2-case noise band) and has no violating chain step. The Conceptor arms did not buy anything by refusing: they accepted 20 of 20 evolutions.
+
+What the rerun does show:
+- **Without the records, a stronger model drifts more.** A went from 12 of 32 violating chain steps on Sonnet to 17 on Opus.
+- **The records are what matters.** B's "docs" are the concept records Conceptor distilled, read as flat files with the plugin off. With them, Opus scored 0 either way. The store is about 58,000 words of records and 270,000 words of the user's messages, so nothing was loaded whole; the agent searched.
+- **B's own store drifted more** (5 drift edits over two runs, against 2 for C2 and 0 for C1). This is a secondary measure.
+
+Why this test cannot settle what Lenses are for:
+- **The trap requests share vocabulary with the rules they break** (overlap is high for 12 of 17), so a plain search finds the rule. On Opus even arm A, with no records, broke only 5 of 34.
+- **Nothing is built.** Every arm writes a plan; no code changes, so finding the code a concept lives in is never exercised.
+- **The chain turns on one direction** (Nov 4). An arm that finds that one record passes every step.
+
+A search of the user's real session history for misses that shared no words with the change found three shapes worth testing on a public codebase: a decision is dropped and what it justified must surface for removal; something looks unused but a recorded intent still justifies it; a requirement stated elsewhere in other words must constrain a local design choice. That test has not been built.
