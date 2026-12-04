@@ -1,4 +1,4 @@
-**Title:** Benchmarked Spec Kit, OpenSpec and Superpowers on whether they notice when a new request contradicts the spec (repo inside)
+**Title:** A Claude Code plugin that remembers what you decided and asks before a new request breaks it (free, MIT)
 
 **Image headline (2 lines):**
 A new request contradicts an earlier decision. OpenSpec had it in its own spec and built over it, 7 runs of 7.
@@ -6,7 +6,7 @@ Agent checks requests against past decisions first: caught 7 of 7. No spec docs 
 
 ---
 
-You tried a spec tool because your agent kept losing the plot once the project got big. A month later you had a folder of markdown to write, read and keep current, and you were still the one catching it when the agent wandered off.
+I got tired of being the guardian of my own specs. I tried spec tools because my agent kept losing the plot once a project got big. A month later I had a folder of markdown to write, read and keep current, and I was still the one catching it when the agent wandered off.
 
 That isn't the agent forgetting. I tested it.
 
