@@ -10,7 +10,7 @@ The title is the author's own sentence, used as he said it.
 
 How many times have you restarted a project because the agent rotted it? Four, for me, on one music app.
 
-If you've been there, you know the loop. Decisions you made in chat get compacted away. Spec tools trade that for a pile of documents to babysit. Look away for a day and the code is past the point where the agent can rescue it. It won't step back and rebuild the broken part in one clean pass. It fixes one failure, breaks another, rewrites the same test fifty times, and loses the plot. Meanwhile everything you decided sits buried in session logs. So I built the thing that would have prevented it.
+If you've been there, you know the loop. Decisions you made in chat get compacted away. Spec tools trade that for a pile of documents to babysit. Look away for a day and the code is past rescue. The agent patches one failure, breaks another, and never steps back to rebuild the broken part properly. Meanwhile everything you decided sits buried in session logs. So I built the thing that would have prevented it.
 
 This is gonna sound a little wild but bear with me (I brought receipts). Imagine your project exists primarily as interrelated concepts, and your code as a rendered image of that conceptual model. Not redrawn from scratch on every change. Think of a UI framework that redraws only the parts whose state changed.
 
