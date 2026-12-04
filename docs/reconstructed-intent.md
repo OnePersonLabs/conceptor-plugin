@@ -43,6 +43,15 @@ Dictated while drafting the benchmark post. Lightly cleaned, otherwise verbatim.
 
 An idea to test in the next post: a self-aware opening that names the reader's tool fatigue before they can, such as "fellow cynical devs, this is definitely the tool that actually solves all your problems, for sure this time." Then deliver evidence that earns a second look. Cold-read it against a straight opening; it lands or reads as forced, and the readers decide.
 
+Also for the next post: a short "what you're probably about to say" section that lists the knee-jerk replies with a one-line, data-backed answer to each:
+- "just put it in CLAUDE.md" (the DIY decisions-log arm);
+- "your test rewards asking" (outcome scoring, plus counted needless questions);
+- "you wrote the test" (independent author and a cross-model fairness review);
+- "a smarter model doesn't need this" (Fable and GPT replays);
+- "toy app" (round 2's large repo).
+
+Keep each answer to a line, with no defensiveness.
+
 What did not land with you, so don't repeat it:
 - **Narrowing to one demo.** Framing the whole thing as "the agent forgot a rule" is too narrow, even though the benchmark's trap is about one rule. The trap is proof, not the pitch.
 - **Abstract phrasing.** Lines like "a rule", "hand-maintaining a map" or "each change makes sense on its own" are abstract or dramatic and don't connect to a real scenario.
