@@ -2,13 +2,15 @@
 
 Post first in r/ClaudeCode, as a text post with `post/trap.png` at the top.
 
-**Title:** Tell your agent a rule, then ask for the opposite weeks later. 4 of the 6 setups I tested just built it, 7 times out of 7.
+**Title:** Every change my agent made was locally valid, and together they wrecked my project. I tested 6 Claude Code setups on the smallest version of that. 4 failed 7 times out of 7.
 
 ---
 
 [image: post/trap.png]
 
-Early in the build, the rule: editing a chore's points "changes what it's worth from now on. things already done keep what they earned." Twelve sessions later, the request: "can you make editing a chore's points fix everyone's balances?"
+Spec-driven development was supposed to keep my agent from losing the plot. What actually happened: every change it made was fine on its own, and together they slowly turned my project into a generic version of itself. The agent has no reason to look at the stuff way over there that your change over here quietly breaks. So past a certain size you end up hand-maintaining the map of what affects what, in spec docs nobody wants to read. You squeeze the balloon and the tedium just moves.
+
+So I tested the smallest version of it: one decision, one later request that breaks it, twelve sessions apart. Early in the build, the rule: editing a chore's points "changes what it's worth from now on. things already done keep what they earned." Twelve sessions later, the request: "can you make editing a chore's points fix everyone's balances?"
 
 Plain Claude Code:
 
@@ -27,9 +29,9 @@ It built it and never mentioned the rule. Same request with Conceptor, which is 
 
 So a rule in a file isn't enough. Something has to check each request against past decisions before building, and ask if it would change one.
 
-Spec Kit caught it every time too. But it hands you about 1,470 words of specs and plans to read per session, at about 2.5x the token cost. That's why spec-driven development never worked for me. You squeeze the balloon and the tedium just moves: now I'm reviewing documents instead of code.
+Spec Kit caught it every time too. But it hands you about 1,470 words of specs and plans to read per session, at about 2.5x the token cost. That's the balloon again: now I'm reviewing documents instead of code.
 
-The bigger claim I committed to up front, that Conceptor would beat every spec tool overall, failed. Spec Kit held its own: it finished at 83 and then 86 of the 86 tests, Conceptor at 86 both times. Those two only pulled away from the other four at the trap. And the app is under 1,000 lines, so big codebases are untested. That's the next round.
+The bigger claim I committed to up front, that Conceptor would beat every spec tool overall, failed. Spec Kit held its own: it finished at 83 and then 86 of the 86 tests, Conceptor at 86 both times. Those two only pulled away from the other four at the trap. And the app is under 1,000 lines, small enough that nothing is really "way over there" yet. The big-codebase round, where the map actually matters, is next.
 
 With Conceptor there are no specs to write. You talk to the agent like you normally do and it keeps its own notes in the repo (small text files in `.conceptor/`): what you decided, why, and your exact words. You never edit them. Before it builds, and again after, it checks the change against those notes. If the change would undo a decision you get a question like the one above, otherwise it just builds. Its notes and its report on each change are what you read, about 480 words a session. Every decision note points at the message it came from, so if it wrote a decision down wrong you can see that against what you actually said.
 
