@@ -2,16 +2,9 @@
 
 Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. The long evidence goes in a first comment, posted right after.
 
-**Title: open.** Both earlier titles were rejected ("I think I solved it": seen a million times; "tells me first": that's plan mode). Candidates in the subreddit's own register, waiting on your pick:
+The title is the author's own sentence, used as he said it.
 
-1. my agent now does the "by the way, that means the thing over here isn't needed anymore" part itself and removes the thing (free plugin)
-2. I made a plugin where telling the agent to rip a feature out also takes its flags, config options and docs section with it (open source)
-3. I built a plugin that lets you ask your repo how any feature is supposed to work and get the reason back in your own words (open source)
-4. when i reverse an old decision my plugin's agent knows which code was built on it and which decisions leaned on it, and fixes those too
-5. i built what i call an orbital surgical laser for a codebase, it maps everything a change has to do with and zaps what should be removed
-6. start a fresh session months later and the agent still has every decision i made, in my words, pinned to the code, and i wrote none of it
-
-**Title:** (your pick)
+**Title:** I solved some of your biggest problems, with proof. You're welcome.
 
 ---
 
