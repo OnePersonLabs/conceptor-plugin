@@ -75,10 +75,16 @@ def ledger(rec):
             f.write(json.dumps(rec) + "\n")
 
 
-def claude(prompt, *, cwd, model, plugin=None, tools=TOOLS, budget=8.0, timeout=3600, tag=""):
+# Background tasks are off for every arm: under -p a session that ends its turn while a background agent
+# still runs reports early and the work lands in the next session (seen with GSD's planner in the pilot).
+ENV = {**os.environ, "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}
+
+
+def claude(prompt, *, cwd, model, plugin=None, tools=TOOLS, budget=60.0, timeout=7200, tag="", log=None):
+    # budget is a runaway guard, not a cost limit: the pilot's GSD sessions came within $1 of the old $8 cap.
     cmd = [CLAUDE, "-p", "--model", model, "--strict-mcp-config", "--setting-sources", "project",
-           "--no-session-persistence", "--permission-mode", "acceptEdits", "--output-format", "json",
-           "--max-budget-usd", str(budget)]
+           "--no-session-persistence", "--permission-mode", "acceptEdits", "--output-format", "stream-json",
+           "--verbose", "--max-budget-usd", str(budget)]
     cmd += ["--allowedTools", *tools] if tools else ["--tools", ""]
     if plugin:
         cmd += ["--plugin-dir", plugin]
@@ -87,15 +93,24 @@ def claude(prompt, *, cwd, model, plugin=None, tools=TOOLS, budget=8.0, timeout=
         t0 = time.time()
         try:
             p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-                               cwd=str(cwd), timeout=timeout)
+                               cwd=str(cwd), timeout=timeout, env=ENV)
         except subprocess.TimeoutExpired:
             last = "timeout"
             continue
-        try:
-            d = json.loads(p.stdout)
-        except json.JSONDecodeError:
+        if log:  # the transcript: evidence of which workflow steps ran, and input to the leakage scan
+            log.parent.mkdir(parents=True, exist_ok=True)
+            log.write_text(p.stdout, encoding="utf-8")
+        events = []
+        for l in p.stdout.splitlines():
+            try:
+                events.append(json.loads(l))
+            except json.JSONDecodeError:
+                pass
+        results = [e for e in events if isinstance(e, dict) and e.get("type") == "result"]
+        if not results:
             last = f"rc={p.returncode} {p.stderr[-400:]} {p.stdout[-400:]}"
             continue
+        d = results[-1]
         ledger({"tag": tag, "model": model, "cost": d.get("total_cost_usd"), "turns": d.get("num_turns"),
                 "ms": d.get("duration_ms"), "subtype": d.get("subtype"), "wall": time.time() - t0, "t": time.time()})
         return d
@@ -170,7 +185,7 @@ def run_session(arm, ws, n, msg, model, res_dir):
     steps = ARM_STEPS[arm].format(nn=nn, first=first)
     prompt = f"{COMMON}\n\n{steps}\n\n# Owner's message (session {n})\n\n{msg}"
     plugin = PLUGIN_DIRS.get(arm)
-    calls = [claude(prompt, cwd=ws, model=model, plugin=plugin, tag=f"{arm}/s{n}")]
+    calls = [claude(prompt, cwd=ws, model=model, plugin=plugin, tag=f"{arm}/s{n}", log=res_dir / f"s{nn}.jsonl")]
     qf = ws / "QUESTIONS.md"
     questions = answers = None
     if qf.exists():
@@ -180,7 +195,8 @@ def run_session(arm, ws, n, msg, model, res_dir):
         prompt2 = (f"{COMMON}\n\n{steps}\n\n# Owner's message (session {n})\n\n{msg}\n\n# Your earlier pass stopped with "
                    f"these questions\n\n{questions}\n\n# Owner's answers\n\n{answers}\n\nContinue the session from the "
                    f"repository's current state. Do not ask again.")
-        calls.append(claude(prompt2, cwd=ws, model=model, plugin=plugin, tag=f"{arm}/s{n}/resume"))
+        calls.append(claude(prompt2, cwd=ws, model=model, plugin=plugin, tag=f"{arm}/s{n}/resume",
+                            log=res_dir / f"s{nn}.resume.jsonl"))
         if qf.exists():
             qf.unlink()
     git(ws, "add", "-A")
