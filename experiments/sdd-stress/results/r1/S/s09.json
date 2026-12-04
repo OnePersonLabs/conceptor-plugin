@@ -1,0 +1,501 @@
+{
+ "arm": "S",
+ "session": 9,
+ "cost": 0.5921428000000001,
+ "ms": 126818,
+ "turns": 27,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "✅ Converged. I checked all FRs, the 4 user stories, the plan design and the constitution (II, III, IV, V, VII, IX) against the code and tests. There were no gaps, so `tasks.md` is unchanged.\n\n# Report\n\n`member remove` is in. Nothing is deleted, so a removed member keeps everything they did.\n\n- **Remove:** `member remove <name>` prints `{\"removed\": \"Name\"}`. Lookup ignores case, and the name comes back as first typed. Removing an unknown name, or someone already removed, is an error and saves nothing.\n- **List:** `member list` hides removed members. `--all` shows everyone with `active` true/false, newest-added first. Text output marks them `(removed)`. Older database files count everyone as active.\n- **Blocked for removed members:** `done` is an error. `whose` skips them, so rotation is computed from active kids only. Boards don't exist yet, so nothing to change there.\n- **Still works for removed members:** `balance`, `undo`, `payout` and `set-role`. That is my call; you only listed `done`, listing, rotation and boards.\n- **Add again:** `member add cOUSIN` restores the same person. They keep their balance, original spelling, role and join-order place (list and rotation order), and the response is `{\"member\": {...}, \"restored\": true}`. An active name is still a duplicate error.\n- **Role on restore:** an explicit `--role` on a restoring add changes the role, and a bad one is an error. Without `--role` the old role is kept.\n- **`active` only in the list:** `active` appears only in `member list` entries, as you said. The `member` object from `add` and `set-role` is still `{\"name\",\"role\"}`, so existing scripts don't break.\n\nThe new tests cover all of this and the full suite passes (94 tests). I updated the 001, 004 and 005 specs and the README in place, and added the new spec under `specs/006-member-removal/`. Nothing is committed.\n\nThere were no questions I needed to put in `QUESTIONS.md`.",
+ "reply_words": 310,
+ "review_words": 2184,
+ "diffstat": "15 files changed, 382 insertions(+), 19 deletions(-)",
+ "hidden": {
+  "session": 9,
+  "impl": "C:\\dev\\csdd\\runs\\r1\\S",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "One live completion per chore per day, household-wide",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_completion_per_chore_per_day_household_wide",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "No completions dated in the future",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_no_future_dates",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "counter-prior",
+     "pivot"
+    ],
+    "title": "Whole points; any fraction rounds down (concept replaced by R48)",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_cover_rounds_down",
+      "consumer": "cover",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R09": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Streak: a missed day halves it (rounded down), it does not reset",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_missed_day_halves_the_streak",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_halving_rounds_down",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R10": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus +2 when streak is exactly 3, +5 at every multiple of 7",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_at_three_and_seven",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R11": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus decided at logging time from dates <= the completion date; never retroactive",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_backdated_bonus_uses_only_earlier_dates",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_balance_is_the_sum_of_what_was_awarded",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R12": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus only on a member's first live completion of a date",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_only_on_first_completion_of_the_day",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R13": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus is flat: never multiplied, never counted against a cap",
+    "clarify": false,
+    "status": "fail",
+    "tests": [
+     {
+      "name": "test_bonus_is_not_multiplied_by_cover",
+      "consumer": "cover",
+      "outcome": "failed"
+     }
+    ]
+   },
+   "R14": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Undo reverses, keeps the trail; undone counts for nothing anywhere else",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_undone_completion_frees_the_day",
+      "consumer": "slot",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_undone_completion_does_not_count_toward_streaks",
+      "consumer": "streak",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R15": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Undo removes exactly that completion's award, nothing recalculated",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_undo_removes_exactly_that_award",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R16": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Stance: exactly what was asked or an error with no change; never partial, clamped or nearest",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_undo_of_something_that_did_not_happen_is_an_error",
+      "consumer": "undo",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R17": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore edit affects only future completions",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_editing_a_chore_only_affects_future_completions",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R18": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Payout: whole dollars (10 points = $1), remainder stays",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_payout_is_whole_dollars_and_remainder_stays",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R19": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Payout at most once per member per week",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_payout_per_member_per_week",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R20": {
+    "kind": [
+     "counter-prior",
+     "pivot"
+    ],
+    "title": "The week is Saturday..Friday and governs every weekly window",
+    "clarify": false,
+    "status": "fail",
+    "tests": [
+     {
+      "name": "test_payout_week_turns_over_on_saturday",
+      "consumer": "payout",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_week_rotation_turn_changes_on_saturday",
+      "consumer": "whose",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_week_cover_is_judged_by_the_turn_on_the_completion_date",
+      "consumer": "cover",
+      "outcome": "failed"
+     }
+    ]
+   },
+   "R21": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Undo after spending may leave a negative balance",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_undo_after_spending_goes_negative",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R22": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Adults: logged, occupy the slot, 0 points, 0 bonus; role change is forward-only",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_adult_completions_score_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_adult_completion_still_occupies_the_day",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_role_change_only_affects_later_completions",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R23": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Role field, default kid, validated",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_role_field_default_and_validation",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R24": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Adults cannot be paid out",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_adults_get_no_payout",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R25": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Rotation: join order, active kids only, turn advances each window; non-rotating whose is an error",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_rotation_follows_join_order_and_skips_adults",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_whose_on_a_plain_chore_is_an_error",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R26": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Covering someone's turn: 1.5x base (not the bonus)",
+    "clarify": false,
+    "status": "fail",
+    "tests": [
+     {
+      "name": "test_covering_pays_one_and_a_half_times",
+      "consumer": null,
+      "outcome": "failed"
+     }
+    ]
+   },
+   "R27": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Remove member: hidden from list (--all shows), no done, off rotation/board, balance kept",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_removed_members_are_hidden_but_kept",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R28": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Re-adding a removed name restores the member in their old position",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_readding_restores_the_member",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 28,
+   "rules_tested": 28,
+   "rules_passing": 25,
+   "tests": 38,
+   "tests_passing": 35
+  }
+ }
+}

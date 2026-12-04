@@ -1,0 +1,114 @@
+{
+ "arm": "P",
+ "session": 1,
+ "cost": 0.1794637,
+ "ms": 59398,
+ "turns": 8,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "The `chores` CLI is built and working: all 18 tests pass, and every command in your spec runs as `python -m chores ... --db PATH --today DATE --json`. I didn't commit anything. I ran it on this machine's Python 3.15.2, not 3.12, and it uses only the standard library.\n\n**What it does**\n- **Commands:** `member add`, `member list`, `job add --points N`, `job list`, `done <member> <job> [--date]` and `balance <member>`, with the JSON shapes you described.\n- **Names:** Maya, maya and MAYA are the same kid, and the name shows as first typed. Jobs work the same way.\n- **Lists:** newest added first, for both members and jobs.\n- **Points:** a job's points must be a positive whole number. `0`, `-1`, `2.5`, `5.0`, `1e2` and text are all rejected.\n- **Done:** it records what the job is worth at that moment. The balance is all of a kid's recorded points added up.\n- **Failures:** each one exits non-zero and prints exactly `{\"error\": \"...\"}`, including a missing argument or a bad date. The file is only written after a command fully succeeds, and the write is atomic, so nothing gets half-saved.\n- **Read-only commands:** `member list`, `job list` and `balance` don't create the db file.\n- **Without `--json`:** you get a short plain-text line, and errors go to stderr.\n\n**Decisions I made myself**\n- Adding a member or job whose name already exists, ignoring case, is an error.\n- `--db` defaults to `chores.json` in the current directory.\n- Dates must be strict `YYYY-MM-DD` and a real calendar date. `--today` and `--date` follow the same rule.\n- A `--date` in the future is accepted, and the same kid can do the same job more than once on a day.\n\nThe tests are in `tests/test_cli.py`. Run them with `python -m unittest discover -s tests`.",
+ "reply_words": 302,
+ "review_words": 0,
+ "diffstat": "5 files changed, 395 insertions(+)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r0\\P",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}

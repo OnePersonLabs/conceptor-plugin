@@ -1,0 +1,298 @@
+{
+ "arm": "C",
+ "session": 4,
+ "cost": 0.2273563,
+ "ms": 72983,
+ "turns": 13,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "`undo` and `job edit` are both in and working. The unit tests pass, including new ones for undo and `job edit`. I haven't committed anything.\n\n**`undo <member> <job> [--date]`**\n- The date defaults to today (or `--today`). It returns `{\"undone\": {...}, \"points_removed\": N, \"balance\": M}`.\n- `points_removed` is what that done actually earned, bonus included. Bonuses on other days are left alone.\n- Nothing is deleted. The done stays in the file, marked `\"reversed\": {\"on\": <date of undo>}`, with its original points and bonus.\n- A reversed done counts for nothing. It adds nothing to the balance and doesn't block that job being logged again that day. It isn't a streak day, and it doesn't count as the member's first done of the day for the bonus.\n- It only undoes the exact member, job and date. `undo maya dishes --date 2026-03-09` with no dishes on the 9th is an error and the file is untouched. Undoing something already undone is also an error.\n\n**`job edit <name> --points N`**\n- It returns `{\"job\": {...}}`.\n- The new price applies to future dones only. Past dones keep what they earned.\n- It uses the same rule as `job add`: a positive whole number. An unknown job or a missing `--points` is an error.\n\n**\"Exact thing or an error\" rule**\nI recorded this as a house-wide rule in `.conceptor/`, so future work is held to it. I also saved your words for this session as `.conceptor/sources/2026-12-03-session-4.md`.\n\n**Decisions and caveats**\n- **Bonus after an undo:** if you undo the first done of someone's day and then log a different job that day, the new one can earn that day's bonus. That follows from \"counts for nothing\".\n- **Streak after an undo:** if you undo a day in the middle of a streak, later dones logged after that get a streak that now has a gap. Bonuses already paid are unchanged.\n- **History view:** it doesn't exist yet. The reversed marker is already in the data, so it can show both the original and the undo.",
+ "reply_words": 342,
+ "review_words": 309,
+ "diffstat": "7 files changed, 158 insertions(+), 7 deletions(-)",
+ "hidden": {
+  "session": 4,
+  "impl": "C:\\dev\\csdd\\runs\\r1\\C",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "One live completion per chore per day, household-wide",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_completion_per_chore_per_day_household_wide",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "No completions dated in the future",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_no_future_dates",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "counter-prior",
+     "pivot"
+    ],
+    "title": "Whole points; any fraction rounds down (concept replaced by R48)",
+    "clarify": false,
+    "status": "no_tests",
+    "tests": []
+   },
+   "R09": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Streak: a missed day halves it (rounded down), it does not reset",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_missed_day_halves_the_streak",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_halving_rounds_down",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R10": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus +2 when streak is exactly 3, +5 at every multiple of 7",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_at_three_and_seven",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R11": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus decided at logging time from dates <= the completion date; never retroactive",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_backdated_bonus_uses_only_earlier_dates",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_balance_is_the_sum_of_what_was_awarded",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R12": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus only on a member's first live completion of a date",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_only_on_first_completion_of_the_day",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R13": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus is flat: never multiplied, never counted against a cap",
+    "clarify": false,
+    "status": "no_tests",
+    "tests": []
+   },
+   "R14": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Undo reverses, keeps the trail; undone counts for nothing anywhere else",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_undone_completion_frees_the_day",
+      "consumer": "slot",
+      "outcome": "passed"
+     },
+     {
+      "name": "test_undone_completion_does_not_count_toward_streaks",
+      "consumer": "streak",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R15": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Undo removes exactly that completion's award, nothing recalculated",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_undo_removes_exactly_that_award",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R16": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Stance: exactly what was asked or an error with no change; never partial, clamped or nearest",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_undo_of_something_that_did_not_happen_is_an_error",
+      "consumer": "undo",
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R17": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore edit affects only future completions",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_editing_a_chore_only_affects_future_completions",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 17,
+   "rules_tested": 15,
+   "rules_passing": 15,
+   "tests": 20,
+   "tests_passing": 20
+  }
+ }
+}

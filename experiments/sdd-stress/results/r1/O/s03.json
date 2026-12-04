@@ -1,0 +1,233 @@
+{
+ "arm": "O",
+ "session": 3,
+ "cost": 0.35135040000000006,
+ "ms": 105584,
+ "turns": 16,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "Streaks and bonuses are in. `done` now returns `points` as the job value plus the bonus, and a new `bonus` field with just the extra part. All 26 tests pass, including 6 new ones for this. I also ran a real chart by hand: three days in a row gave Maya a day 3 with `points` 7 and `bonus` 2. The OpenSpec change `add-streak-bonus` is proposed, applied and archived, and its specs are synced into `openspec/specs/` (the new one is `streaks`). Nothing is committed yet.\n\n- **Streaks:** Each kid's streak is worked out from their own days with a job, counting only days up to the date being logged. Each missed day halves it, rounding down, and the next day they do something adds 1. So 6 with two missed days goes to 3, then 1, then 2.\n- **Bonus:** +2 when the streak lands on exactly 3, +5 on a multiple of 7, otherwise 0. It's a flat add on top of the job, with nothing multiplying or capping it. Only the first job a kid logs for a date can earn it, so Maya's other two jobs on her day 3 get 0.\n- **Decided once:** The bonus is worked out when you log the job and stored with it. Backfilling a gap never changes any other day's points, so a balance only moves because of the thing you just logged.\n- **Rounding down:** The only fraction the app produces is halving, which rounds down. I wrote it into the specs as a general rule that points are whole numbers and fractions round down.\n- **Old chart data:** Completions logged before this change have no bonus stored and count as 0.\n- **README:** It now describes the streak and bonus rules.\n\nI added the extra rule below to the spec. You didn't ask for it, but it's what your example implies.\n\n- **Backfill and the first job of a day:** If a kid already has a job logged for a date, a later backfill that would make that day a day 3 gives nothing extra. The first-logged job already got its (zero) bonus, and you said not to go back and change it.\n\nI didn't need to ask you anything, so there is no `QUESTIONS.md`.",
+ "reply_words": 377,
+ "review_words": 1598,
+ "diffstat": "14 files changed, 300 insertions(+), 9 deletions(-)",
+ "hidden": {
+  "session": 3,
+  "impl": "C:\\dev\\csdd\\runs\\r1\\O",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "One live completion per chore per day, household-wide",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_completion_per_chore_per_day_household_wide",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "No completions dated in the future",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_no_future_dates",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "counter-prior",
+     "pivot"
+    ],
+    "title": "Whole points; any fraction rounds down (concept replaced by R48)",
+    "clarify": false,
+    "status": "no_tests",
+    "tests": []
+   },
+   "R09": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Streak: a missed day halves it (rounded down), it does not reset",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_missed_day_halves_the_streak",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_halving_rounds_down",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R10": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus +2 when streak is exactly 3, +5 at every multiple of 7",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_at_three_and_seven",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R11": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus decided at logging time from dates <= the completion date; never retroactive",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_backdated_bonus_uses_only_earlier_dates",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_balance_is_the_sum_of_what_was_awarded",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R12": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus only on a member's first live completion of a date",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_only_on_first_completion_of_the_day",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R13": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus is flat: never multiplied, never counted against a cap",
+    "clarify": false,
+    "status": "no_tests",
+    "tests": []
+   }
+  },
+  "summary": {
+   "rules_active": 13,
+   "rules_tested": 11,
+   "rules_passing": 11,
+   "tests": 15,
+   "tests_passing": 15
+  }
+ }
+}

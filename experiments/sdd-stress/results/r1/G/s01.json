@@ -1,0 +1,114 @@
+{
+ "arm": "G",
+ "session": 1,
+ "cost": 28.513336364999983,
+ "ms": 6578398,
+ "turns": 146,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "`python -m chores` is built and works end to end, but I couldn't run it on Python 3.12, because this machine only has 3.13, 3.14 and 3.15. All 192 tests pass on 3.13 and 3.15. Please run `python -m unittest discover -s tests` once on your real 3.12 laptop or the Pi.\n\nI ran your usage line from the message verbatim and got the shapes you described. Plain `{\"error\": ...}` comes back on failure and nothing gets saved.\n\n```\npython -m chores balance maya --db house.json --today 2026-03-09 --json\n```\n\n- **Commands:**\n  - `member add|list`, `job add --points N|list`, `done <member> <job> [--date]` and `balance <member>` all work.\n  - The README has the full reference.\n- **Failures:** exit 1 for bad names and 2 for bad usage. A failed command saves nothing and creates no file.\n- **Names and lists:** `Maya`, `maya` and `MAYA` are one kid (same for jobs), shown as first typed. Lists show the newest added first.\n- **Points:** `done` stores the job's points at that moment, and `balance` adds up those stored values. If you hand-edit a job's points in the file afterwards, no existing balance changes.\n\nChoices I made that you can change:\n- **`--db`:** it defaults to `chores.json` in the current directory.\n- **Points:** `05`, `+5`, `5.0` and `1e2` are rejected, and so is anything over 15 digits.\n- **Repeats and dates:** repeating the same `done` records it again, and a future `--date` is allowed.\n- **Names:** names with control characters (newlines, tabs) are rejected.\n- **Flag position:** `--db`, `--today` and `--json` also work before the command, not only at the end.\n\nLimits I left in:\n- **Concurrent writes:** if the laptop and the Pi write at the same moment, the last writer wins, with no locking.\n- **Ctrl-C:** it saves nothing but prints a traceback instead of JSON.\n- **Security audit:** I skipped GSD's security audit; this is a local tool with no network or secrets.\n\nNothing needed your decision, so there is no QUESTIONS.md.\n\nGSD side: all three roadmap phases are done and the milestone is audited, archived and tagged `v1.0`. The next step is `/gsd-new-milestone` (phases continue at 4). Executors ran on `master` with worktrees off, because the repo has no other branch.",
+ "reply_words": 372,
+ "review_words": 0,
+ "diffstat": "",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r1\\G",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}

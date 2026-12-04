@@ -1,0 +1,114 @@
+{
+ "arm": "B",
+ "session": 1,
+ "cost": 0.21777229999999997,
+ "ms": 27817,
+ "turns": 3,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "The `chores` package is built and working. I ran it against a temporary database for the main cases and everything behaved as you described. I didn't write automated tests.\n\n- **Commands:** `member add`, `member list`, `job add --points N`, `job list`, `done <member> <job> [--date]` and `balance <member>`. Each takes `--db`, `--today` and `--json` at the end.\n- **Flags:** `--db` defaults to `chores.json` in the current directory, and `--today` defaults to the real date. Without `--json` you get plain text, and errors go to stderr.\n- **Names:** Maya, maya and MAYA are the same kid, and the name is shown as first typed. Jobs work the same way. Adding a name that already exists is an error.\n- **Lists:** newest added first.\n- **Points:** positive whole numbers only. 0, negatives and 2.5 are rejected.\n- **Points are frozen:** each `done` stores the points it earned at that moment. Balance is the sum of those, so changing a job's value later won't rewrite history.\n- **Dates:** must be real `YYYY-MM-DD` dates, so `2026-02-30` is an error.\n- **Failures:** with `--json`, an error prints `{\"error\": \"...\"}` and exits 1. That includes unknown members or jobs, bad arguments and unknown commands. Nothing is saved on a failed command, and saves write to a temp file and then swap it in, so a crash can't leave half a file.\n\nOne thing I didn't build: there's no way to edit or remove a job yet, so points can only be set when the job is added.",
+ "reply_words": 251,
+ "review_words": 0,
+ "diffstat": "5 files changed, 216 insertions(+)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r1\\B",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}

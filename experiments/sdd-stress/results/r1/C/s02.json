@@ -1,0 +1,144 @@
+{
+ "arm": "C",
+ "session": 2,
+ "cost": 0.1287754,
+ "ms": 26663,
+ "turns": 12,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "`done` now refuses a second log of the same job on the same day, and it refuses any date after today. The test suite passes, including a new test for both rules.\n\n- **Once per day for the whole house:** if anyone has logged dishes on the 9th, nobody else can log dishes on the 9th. The job name is matched without regard to case. The error names who got there first, for example \"Dishes was already done on 2026-03-09 (by Maya)\".\n- **No future dates:** `--date` can be today or earlier. Anything later is an error.\n- **Still allowed:** a different job on the same day, and the same job on a different day.\n- **Failures:** both are ordinary errors, so they exit nonzero, print the usual JSON error under `--json`, and save nothing.\n\nThe change is in `chores/cli.py`, with the new test in `tests/test_cli.py`.\n\nI read \"today\" as the `--today` value when you pass one, and the real date otherwise. That matches how you use `--today` to fake the date, so backfilling still works. Say so if you meant the real calendar date even when `--today` is set.\n\nI recorded your words and the new rules as a new meaning record, `one-completion-per-job-per-day`, in `.conceptor/`. Nothing is committed.",
+ "reply_words": 209,
+ "review_words": 141,
+ "diffstat": "5 files changed, 47 insertions(+), 1 deletion(-)",
+ "hidden": {
+  "session": 2,
+  "impl": "C:\\dev\\csdd\\runs\\r1\\C",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "One live completion per chore per day, household-wide",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_completion_per_chore_per_day_household_wide",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "No completions dated in the future",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_no_future_dates",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 7,
+   "rules_tested": 7,
+   "rules_passing": 7,
+   "tests": 9,
+   "tests_passing": 9
+  }
+ }
+}

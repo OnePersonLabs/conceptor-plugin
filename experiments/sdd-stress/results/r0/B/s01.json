@@ -1,0 +1,114 @@
+{
+ "arm": "B",
+ "session": 1,
+ "cost": 0.1041445,
+ "ms": 30442,
+ "turns": 3,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "The `chores` CLI is built and works; I checked it by running the commands against a scratch database, and there's no test suite yet.\n\nWhat I ran covered the following:\n- **Case-insensitive names:** `MAYA` is treated as the existing `Maya`, and her name still shows as first typed.\n- **Newest first:** both lists show the most recently added entry first.\n- **Points:** `2.5`, `0` and `-3` are all rejected.\n- **Done and balance:** `done` records the job's points at that moment, and `balance` adds up those records.\n- **Failed commands:** bad dates, unknown members and bad usage each return `{\"error\": ...}` with exit code 1. A failed command writes nothing, and the file is saved by writing a temp file and swapping it in.\n\nThings I decided that you didn't specify:\n- Adding a member or job that already exists, in any casing, is an error.\n- `--db` defaults to `chores.json` in the current directory if you leave it off.\n- `--today` and `--date` must be real `YYYY-MM-DD` dates.\n- Without `--json` you get plain text instead of JSON.\n- If the same kid does the same job twice, both count; I didn't add a limit.\n\nEverything is in `chores/` (`cli.py`, `store.py`, `__main__.py`), and I haven't committed anything.",
+ "reply_words": 208,
+ "review_words": 0,
+ "diffstat": "5 files changed, 230 insertions(+)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r0\\B",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}

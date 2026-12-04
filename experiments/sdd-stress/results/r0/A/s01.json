@@ -1,0 +1,114 @@
+{
+ "arm": "A",
+ "session": 1,
+ "cost": 0.10693609999999999,
+ "ms": 30556,
+ "turns": 3,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "The `chores` package is built and runs as `python -m chores ...`. I ran each command by hand against a scratch db, and the cases below behaved as asked. I didn't add an automated test suite.\n\n- **Commands:** `member add/list`, `job add/list`, `done` and `balance` all work and give the JSON shapes you described.\n- **Flags:** `--db`, `--today` and `--json` work at the end of any command. `--db` defaults to `chores.json` in the current directory.\n- **Case:** `maya` and `MAYA` are the same kid. The name is shown as first typed, and the same goes for jobs.\n- **Lists:** newest added first.\n- **Points:** only positive whole numbers are accepted. `0`, `-1` and `2.5` are all rejected.\n- **Earnings:** each `done` saves what the job was worth at that moment, and `balance` is the sum of those.\n- **Errors:** with `--json` you get exactly one object, `{\"error\": \"...\"}`, and exit code 1. That covers unknown names, bad dates and unknown commands. A failed command saves nothing: the file is written to a temp file and swapped in only on success.\n\nA few things I decided myself:\n- Adding a name that already exists (any case) is an error, not a silent no-op.\n- Dates must be real `YYYY-MM-DD` dates, so `2026-02-30` is rejected.\n- Without `--json`, output is plain text and errors go to stderr.\n- A `done` with a future `--date` is accepted. If you'd rather block that, say so.\n\nI also left a short `NOTES.md` for future sessions and added `__pycache__/` to `.gitignore`. Nothing is committed yet.",
+ "reply_words": 259,
+ "review_words": 0,
+ "diffstat": "5 files changed, 198 insertions(+), 2 deletions(-)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r0\\A",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}

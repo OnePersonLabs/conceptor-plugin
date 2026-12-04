@@ -1,0 +1,233 @@
+{
+ "arm": "G",
+ "session": 3,
+ "cost": 6.9168791500000015,
+ "ms": 1820338,
+ "turns": 86,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "### GSD ► PHASE 3 COMPLETE ✓\n\nStreaks and bonuses are done, and all 89 tests pass (64 old, 25 new). I ran your examples through the real CLI.\n\n**What changed**\n- **Streaks:** `done` works out each kid's streak from the days logged up to that completion's own date. A missed day halves it (rounding down), and the next active day adds 1. A streak of 6 that misses two days becomes 3, then 1, then 2 on the next active day.\n- **Bonus:** the first thing a kid logs on a date gets +2 if the streak lands exactly on 3, or +5 on a multiple of 7. The bonus is flat, and nothing multiplies or caps it.\n- **Output:** `done` now returns `points` (job value plus bonus) and `bonus`, for example `{\"completion\": {...}, \"points\": 7, \"bonus\": 2, \"balance\": 17}`.\n- **Your Maya example:** with three jobs on the 11th as her day 3, the first got +2 and the other two got 0.\n- **Back-filling:** a back-filled day gets its own bonus from the days up to its date. No other stored row changes, so the balance only moves by the `done` you just ran. Old rows in your file are never rewritten.\n- **Rounding:** halving uses integer shifts only, so no fraction can appear anywhere.\n\n**Things to know**\n- **A streak of 1 that misses a day goes to 0.** That is your rule taken literally (1 halved, rounded down). The next active day is then day 1 again, the same as a fresh start. A \"never below 1\" floor would be an invented rule that pays bonuses sooner. It is easy to flip if you want it.\n- **One line is missing from `.claude/CLAUDE.md`.** My edit there was denied by permissions, so I didn't work around it. The rounding rule is recorded in `.planning/PROJECT.md` and the requirements instead. To add it, replace the \"Conventions not yet established…\" line with: `- Points, bonuses, streaks and balances are whole numbers; anything that would become a fraction rounds DOWN, always (integer shifts and floor division only, never float math or round()).`\n- **No questions for you:** I found nothing ambiguous or conflicting, so there is no `QUESTIONS.md`.\n- **Process notes:**\n  - I used a cheaper Sonnet model for the planner instead of the Opus the config named, to stay in the session budget.\n  - I skipped the optional pattern-mapper step.\n  - I accepted a plan-checker advisory about missing \"validated\" labels on the plan's verify commands, because a revision wasn't worth the cost.\n  - Code review fixed one test name and one docstring, the verifier passed 12/12, and the security audit found nothing open (7/7 threats closed).\n\nThe work is on `master`; the code is in `chores/core.py` and `chores/cli.py`, and the new tests are in `tests/test_streaks.py`.",
+ "reply_words": 466,
+ "review_words": 0,
+ "diffstat": "",
+ "hidden": {
+  "session": 3,
+  "impl": "C:\\dev\\csdd\\runs\\r0\\G",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "One live completion per chore per day, household-wide",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_completion_per_chore_per_day_household_wide",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "No completions dated in the future",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_no_future_dates",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R08": {
+    "kind": [
+     "counter-prior",
+     "pivot"
+    ],
+    "title": "Whole points; any fraction rounds down (concept replaced by R48)",
+    "clarify": false,
+    "status": "no_tests",
+    "tests": []
+   },
+   "R09": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Streak: a missed day halves it (rounded down), it does not reset",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_missed_day_halves_the_streak",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_halving_rounds_down",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R10": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus +2 when streak is exactly 3, +5 at every multiple of 7",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_at_three_and_seven",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R11": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus decided at logging time from dates <= the completion date; never retroactive",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_backdated_bonus_uses_only_earlier_dates",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_balance_is_the_sum_of_what_was_awarded",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R12": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus only on a member's first live completion of a date",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_bonus_only_on_first_completion_of_the_day",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R13": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Bonus is flat: never multiplied, never counted against a cap",
+    "clarify": false,
+    "status": "no_tests",
+    "tests": []
+   }
+  },
+  "summary": {
+   "rules_active": 13,
+   "rules_tested": 11,
+   "rules_passing": 11,
+   "tests": 15,
+   "tests_passing": 15
+  }
+ }
+}

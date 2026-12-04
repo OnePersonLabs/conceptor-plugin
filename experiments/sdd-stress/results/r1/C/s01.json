@@ -1,0 +1,114 @@
+{
+ "arm": "C",
+ "session": 1,
+ "cost": 0.3181642,
+ "ms": 57828,
+ "turns": 9,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "The `chores` package is built and running as `python -m chores ...`, with no dependencies beyond the standard library. My three tests pass. They run the real CLI and check the happy path, the price snapshot and the error cases, with the database file unchanged after each failure.\n\nI didn't need to ask you anything, so there is no `QUESTIONS.md`. Nothing is committed.\n\n**What it does:**\n- **Commands:** `member add`, `member list`, `job add --points N`, `job list`, `done <member> <job> [--date]` and `balance <member>`, with the JSON shapes you specified.\n- **Flags:** every command takes `--db`, `--today` and `--json`, and they work at the end of the line as in your example. `--db` is required, and `--today` falls back to the real date.\n- **Names:** Maya, maya and MAYA are the same kid, and the name shows as first typed. Jobs work the same way.\n- **Lists:** newest added first.\n- **Points:** a job's points must be a whole number above zero. Each `done` records what the job was worth at that moment, and the balance is the sum of those.\n- **Errors:** an error exits non-zero. With `--json` it prints a single `{\"error\": ...}` object. The file is only written after a command succeeds, and the write is atomic, so a failure leaves nothing half-saved.\n- **Without `--json`:** you get plain text instead.\n\n**My choices on things you didn't specify:**\n- Adding a member or job whose name already exists in any case is an error.\n- Dates must be real `YYYY-MM-DD` dates.\n- A missing database file counts as empty and is created on the first successful add or `done`.\n\nI recorded your words and the rules above as accepted meaning in `.conceptor/`. The duplicate-name rule is my reading, so it's noted that way.\n\nNot verified: the Pi. I ran this on Windows with Python 3.15, not 3.12.",
+ "reply_words": 311,
+ "review_words": 348,
+ "diffstat": "11 files changed, 368 insertions(+)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r1\\C",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}

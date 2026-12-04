@@ -1,0 +1,144 @@
+{
+ "arm": "S",
+ "session": 2,
+ "cost": 0.4365982,
+ "ms": 59361,
+ "turns": 25,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "✅ Converged — the implementation satisfies the spec, plan, and tasks (FR-012, FR-014, the new acceptance scenarios and edge cases, and constitution principles II, III and VII were checked). `tasks.md` is unchanged by this pass.\n\nBoth rules are in and working:\n\n- **Once per day:** a job can only be done once per day for the whole house. A second attempt that day, by anyone and with any capitalisation of the job name, is an ordinary error and nothing is saved. A different job on the same day, or the same job on a different day, is fine.\n- **No future dates:** `--date` can be today or any earlier day. Anything later is an error, and \"today\" means `--today` if you pass it, otherwise the clock.\n\nI ran `python -m unittest`: all 21 tests pass. I also ran the commands by hand with `--json`. The second `done` and the future date each exit 1 with `{\"error\": ...}`.\n\nDecisions I made without asking:\n\n- The once-per-day rule only applies to new entries. Any duplicate days already in a database file are left alone.\n- The spec doesn't say which message wins when several problems apply, for example a future date on a job already done. You get one error, and nothing is saved either way.\n\nI changed `chores/cli.py` and `chores/store.py`, and the spec, plan, data model, contract, tasks, README and tests. `spec.md` was updated in place and the old repeat and future-date text is gone. The old test that expected repeats to earn points twice is now the once-per-day test, and one test that logged the same job on the same day now uses an earlier date. Nothing is committed. `QUESTIONS.md` wasn't needed.",
+ "reply_words": 282,
+ "review_words": 555,
+ "diffstat": "9 files changed, 55 insertions(+), 7 deletions(-)",
+ "hidden": {
+  "session": 2,
+  "impl": "C:\\dev\\csdd\\runs\\r1\\S",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R06": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "One live completion per chore per day, household-wide",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_one_completion_per_chore_per_day_household_wide",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R07": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "No completions dated in the future",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_no_future_dates",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 7,
+   "rules_tested": 7,
+   "rules_passing": 7,
+   "tests": 9,
+   "tests_passing": 9
+  }
+ }
+}

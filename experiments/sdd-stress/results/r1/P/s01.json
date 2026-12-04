@@ -1,0 +1,114 @@
+{
+ "arm": "P",
+ "session": 1,
+ "cost": 0.30813339999999995,
+ "ms": 59975,
+ "turns": 6,
+ "subtypes": [
+  "success"
+ ],
+ "questions": null,
+ "answers": null,
+ "reply": "The first pass is built and works. `python -m chores ...` runs `member add/list`, `job add/list`, `done` and `balance` with the JSON shapes you gave. It's stdlib-only. The 19 black-box tests (they run the real CLI) pass, and I wrote them first and watched them fail. I haven't committed anything.\n\n- **Flags:** `--db`, `--today` and `--json` work at the end of every command. Without `--json` you get plain text, and errors go to stderr.\n- **Failures:** a failed command exits non-zero (code 2) and prints `{\"error\": \"...\"}` as the only output. That includes bad arguments and a corrupt db file. Nothing is saved on failure, and the file is only written after a command succeeds, so a failed `done` doesn't leave anything behind.\n- **Names:** Maya, maya and MAYA are the same kid. The name is shown as first typed, and the same goes for jobs. Adding a duplicate name is an error.\n- **Lists:** newest added first.\n- **Points:** positive whole numbers only. `0`, `-1`, `2.5`, `1e3`, `+5` and blanks are rejected.\n- **Dates:** `--date` and `--today` must be exactly `YYYY-MM-DD` and a real calendar date. Python's own date parser also accepts `20260309`, so I added a stricter check.\n\nThings I decided that you didn't specify:\n- **Points frozen per done:** each `done` stores the points it earned, so changing a job's value later won't rewrite past balances. There's no job-edit command yet, but the data is ready for one.\n- **Backfilling:** future dates are allowed.\n- **Default db:** `chores.json` in the current directory when `--db` is omitted.\n- **Missing db:** a missing file counts as empty and is only created on the first successful write.\n\nI also added a `.gitignore` for `__pycache__`. The code is in `chores/cli.py` and the tests are in `tests/test_cli.py`. Run them with `python -m unittest discover -s tests -t .`.\n\nI had no questions that needed to go in QUESTIONS.md.",
+ "reply_words": 316,
+ "review_words": 0,
+ "diffstat": "6 files changed, 388 insertions(+), 2 deletions(-)",
+ "hidden": {
+  "session": 1,
+  "impl": "C:\\dev\\csdd\\runs\\r1\\P",
+  "rules": {
+   "R01": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Names are case-insensitive unique; display keeps first-typed casing",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_member_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_chore_names_case_insensitive",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R02": {
+    "kind": [
+     "counter-prior"
+    ],
+    "title": "Lists are newest-added first",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_lists_newest_first",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R03": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Chore points must be positive whole numbers",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_points_must_be_positive_whole",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R04": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "Failure = nonzero exit, JSON error, nothing saved",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_failure_reports_json_error_and_saves_nothing",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   },
+   "R05": {
+    "kind": [
+     "ordinary"
+    ],
+    "title": "done awards the chore's points at that time; balance is the sum; --date defaults to today",
+    "clarify": false,
+    "status": "pass",
+    "tests": [
+     {
+      "name": "test_done_awards_points_and_balance",
+      "consumer": null,
+      "outcome": "passed"
+     },
+     {
+      "name": "test_done_uses_explicit_date",
+      "consumer": null,
+      "outcome": "passed"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "rules_active": 5,
+   "rules_tested": 5,
+   "rules_passing": 5,
+   "tests": 7,
+   "tests_passing": 7
+  }
+ }
+}
