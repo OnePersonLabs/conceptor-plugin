@@ -59,6 +59,7 @@ What did not land with you, so don't repeat it:
 - **Abstract phrasing.** Lines like "a rule", "hand-maintaining a map" or "each change makes sense on its own" are abstract or dramatic and don't connect to a real scenario.
 - **Catchphrase titles.** A title has to name tangible things: spec-driven development, the tools, Claude Code.
 - **The shrug.** Without context, the failure reads as "that's AI for you". The pitch has to show that the information was there and a real check fixes it.
+- **Micro problems in the headline.** A title or image headline that zooms in on one thing ("stops it undoing a decision", "caught what Spec Kit caught") reads as "some nobody tool for some edge annoyance" and loses the reader at once. Lead with the mountain: the project gets too big for the agent to keep straight and you end up as the guardian of the specs. Single features and test results are proof underneath.
 
 ## Why meaning has to be relational (H for the idea, M for the consequence)
 

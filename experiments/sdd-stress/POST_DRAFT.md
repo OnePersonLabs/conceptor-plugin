@@ -1,12 +1,12 @@
 # Draft: Reddit post (not posted)
 
-Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. Fallback title if the joke lands badly: "Conceptor: spec-driven development in Claude Code where you're not the guardian of the specs".
+Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. Fallback title if the joke lands badly: "A Claude Code plugin for when your project gets too big for the agent to keep straight and you end up as the guardian of the specs".
 
-**Title:** Fellow cynical devs, this Claude Code plugin definitely solves all your problems, for sure this time. Conceptor is spec-driven development where you're not the guardian of the specs: you talk, it keeps what you meant, and the project can explain itself back.
+**Title:** Fellow cynical devs, this Claude Code plugin definitely solves all your problems, for sure this time. Specifically the one where your project gets too big for the agent to keep straight and you end up as the guardian of the specs.
 
 ---
 
-It won't, obviously. But it's the first thing that got me out of being the guardian of my own specs, so here it is. My own plugin, free and MIT, for Claude Code and Codex.
+It won't, obviously. But it's the first thing that got me out of that job, so here it is: Conceptor, my own plugin, free and MIT, for Claude Code and Codex. And if you'd rather not burn tokens on some nobody's plugin, the cheap 80% is one CLAUDE.md line, and it's further down.
 
 **The problem**
 
