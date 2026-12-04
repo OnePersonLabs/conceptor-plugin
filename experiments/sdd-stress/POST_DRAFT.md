@@ -8,11 +8,9 @@ The title is the author's own sentence, used as he said it.
 
 ---
 
-You know how it goes. You're on a roll in a chat, designing something. You make a hundred small calls: yes to that, no to that, actually do it the other way. Then you ask for the spec so far and half of it is gone, because the chat compacted it away and nobody replays every yes and no.
+How many times have you restarted a project because the agent rotted it? Four, for me, on one music app.
 
-Spec tools are supposed to fix that. In practice you get two choices. Burn a pile of tokens and crawl, or watch the specs and the code drift apart unless you review every commit like a hawk. It's the same drudgery with a new name.
-
-Look away for a day and the codebase rots. The agent swears it can rescue it, then spends as long as you let it rewriting the same test fifty times and patching whatever broke last. Meanwhile every decision you made, and why you made it, is buried in old session logs. I restarted my music app four times that way. Then I built the thing that would have prevented it.
+If you've been there, you know the loop. Decisions you made in chat get compacted away. Spec tools trade that for a pile of documents to babysit. Look away for a day and the agent is rewriting the same test fifty times, while everything you decided sits buried in session logs. So I built the thing that would have prevented it.
 
 This is gonna sound a little wild but bear with me (I brought receipts). Imagine your project exists primarily as interrelated concepts, and your code as a rendered image of that conceptual model. Not redrawn from scratch on every change. Think of a UI framework that redraws only the parts whose state changed.
 
@@ -39,7 +37,7 @@ claude plugin install conceptor@conceptor
 
 Does this solve all your problems and feed your cat? Find out in one prompt: paste [TRY_IT.md](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/TRY_IT.md) into Claude Code or Codex in your own project. It replays one real past change where an agent broke something you'd decided, in a throwaway git worktree, and shows you both results side by side.
 
-I wrote this with Claude's help; the numbers come from the transcripts. How many times have you restarted a project because the agent rotted it?
+I wrote this with Claude's help; the numbers come from the transcripts. What's the thing you keep having to re-explain to your agent?
 
 ---
 
