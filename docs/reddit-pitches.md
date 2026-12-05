@@ -89,4 +89,10 @@ The [draft](reddit.md) opens with what the author wanted spec-driven development
 
 An alternative closer to Michael's own joke is “I think I figured out how to build big, complicated shit with coding agents without the whole project slowly disintegrating. Just click the bait. I'm terrible at titles.” The comparison image supplies the SDD context for that one.
 
+Michael also proposed “Conceptor: The Orbital Ion Cannon that solves the biggest failures developing the biggest projects”. Try letting both halves of his Command & Conquer analogy do some work in the title.
+
+> Conceptor gives your coding agent an orbital view of what your project is supposed to be. And an ion cannon for what it’s become.
+
+The view comes from the ideas, relationships and reasons the agent can recover independently of today's code. The joke needs a quick payoff about precision. Change one of those ideas and the agent can trace the consequences, figure out which pieces to rebuild and leave the parts that still make sense alone. The whole point is to spare the project another restart. This is a candidate. Keep the SDD opening available.
+
 Use the [four panels from one project](reddit-comparison.png) with the [full comparison](../experiments/sdd-stress2/comparison.md). A reader checking the image and post together noticed that two runs were easy to miss. The image now says which five it shows and notes the tie with saved messages. The [updated original layout](../experiments/sdd-stress/post/contrast.png) keeps the historical replay and the simulated chat if those are the topics under discussion. The three experiments there answer different questions.
