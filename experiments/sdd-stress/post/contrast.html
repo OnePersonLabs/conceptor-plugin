@@ -12,28 +12,33 @@
   .p h2{font-size:28px;line-height:1.2;font-weight:650;margin-bottom:6px}
   .p .ctx{font-size:20px;color:var(--muted);margin-bottom:20px}
   .r{display:grid;grid-template-columns:150px 1fr 96px;align-items:center;gap:12px;margin:10px 0}
+  .wide .r{grid-template-columns:200px 1fr 96px}
   .r .n{font-size:22px;color:var(--ink2);white-space:nowrap}
   .r.me .n{color:var(--ink);font-weight:700}
   .bw{height:26px;background:#252523;border-radius:0 5px 5px 0}
   .b{height:26px;border-radius:0 5px 5px 0;background:var(--them)}
   .r.me .b{background:var(--me)}
+  .r.bad .b{background:var(--bad)}
   .r .v{font-size:26px;font-weight:700;text-align:right;white-space:nowrap}
   .r.me .v{color:var(--meink)}
   .r .v.bad{color:var(--bad)}
-  .foot{margin-top:28px;font-size:22px;color:var(--muted);line-height:1.45}
-  .foot b{color:var(--ink2)}
 </style></head><body>
   <h1>The proof</h1>
-  <div class="sub">Conceptor against Spec Kit, OpenSpec, Superpowers and plain Claude Code. Fresh session for every change, hidden tests written by a separate agent.</div>
+  <div class="sub">My own app's real history, a year of invented decisions, and a 51,000-line repo against Spec Kit, OpenSpec and Superpowers.</div>
   <div class="grid">
-    <div class="p">
-      <h2>It asks before undoing something you decided</h2>
-      <div class="ctx">stopped and asked first · small app, Sonnet, 7 tries each</div>
-      <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">7/7</span></div>
-      <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">7/7</span></div>
-      <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:0"></div></div><span class="v bad">0/7</span></div>
-      <div class="r"><span class="n">Superpowers</span><div class="bw"><div class="b" style="width:0"></div></div><span class="v bad">0/7</span></div>
-      <div class="r"><span class="n">Plain</span><div class="bw"><div class="b" style="width:0"></div></div><span class="v bad">0/7</span></div>
+    <div class="p wide">
+      <h2>Your agent stops wrecking what you decided</h2>
+      <div class="ctx">steps that went against my decisions · my app, 16 real commits, run twice</div>
+      <div class="r me"><span class="n">With Conceptor</span><div class="bw"><div class="b" style="width:0"></div></div><span class="v">0/32</span></div>
+      <div class="r bad"><span class="n">Without, Sonnet</span><div class="bw"><div class="b" style="width:38%"></div></div><span class="v bad">12/32</span></div>
+      <div class="r bad"><span class="n">Without, Opus</span><div class="bw"><div class="b" style="width:53%"></div></div><span class="v bad">17/32</span></div>
+    </div>
+    <div class="p wide">
+      <h2>Compaction eats your decisions. These survive.</h2>
+      <div class="ctx">collisions with old decisions caught · a year deep, Opus</div>
+      <div class="r me"><span class="n">Records on disk</span><div class="bw"><div class="b" style="width:96%"></div></div><span class="v">96%</span></div>
+      <div class="r"><span class="n">Chat, still intact</span><div class="bw"><div class="b" style="width:95%"></div></div><span class="v">95%</span></div>
+      <div class="r bad"><span class="n">Chat, compacted</span><div class="bw"><div class="b" style="width:69%"></div></div><span class="v bad">69%</span></div>
     </div>
     <div class="p">
       <h2>You read a quarter of the docs, and write none</h2>
@@ -43,23 +48,12 @@
       <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">3,178</span></div>
     </div>
     <div class="p">
-      <h2>Ask how anything is supposed to work, and why</h2>
-      <div class="ctx">"how does this work, and why?" · 13 questions, blind judge</div>
-      <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:96%"></div></div><span class="v">25/26</span></div>
-      <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:92%"></div></div><span class="v">24/26</span></div>
-      <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:81%"></div></div><span class="v">21/26</span></div>
-      <div class="r"><span class="n">Superpowers</span><div class="bw"><div class="b" style="width:73%"></div></div><span class="v">19/26</span></div>
-      <div class="r"><span class="n">Plain</span><div class="bw"><div class="b" style="width:58%"></div></div><span class="v">15/26</span></div>
-    </div>
-    <div class="p">
       <h2>It costs about half of Spec Kit</h2>
       <div class="ctx">51k-line repo, 15 sessions, notional API prices</div>
       <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:53%"></div></div><span class="v">$24</span></div>
       <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:71%"></div></div><span class="v">$32</span></div>
       <div class="r"><span class="n">Superpowers</span><div class="bw"><div class="b" style="width:76%"></div></div><span class="v">$34</span></div>
       <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">$45</span></div>
-      <div class="ctx" style="margin:16px 0 0">GSD spent 4.5x Conceptor's whole small-app run on its first session alone.</div>
     </div>
   </div>
-  <div class="foot"><b>Where it didn't win:</b> on Opus, plain Claude Code with a DECISIONS.md and one CLAUDE.md line got close to all of this. Every number and the failed claims are in the repo.</div>
 </body></html>
