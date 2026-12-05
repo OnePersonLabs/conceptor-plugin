@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>When a new request conflicts with an old decision</title>
+<style>
+/* Export the whole page at 1200 CSS pixels. The two studies have separate sources. */
+*{box-sizing:border-box;margin:0}
+body{width:1200px;padding:38px 44px 28px;background:#141413;color:#f7f6ef;font:26px/1.29 "Segoe UI",sans-serif}
+header,footer,.line{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+header{font-weight:650;color:#70df86}
+header span,footer,.note{color:#c6c5bd;font-weight:400}
+h1{font-size:57px;line-height:1.04;letter-spacing:-1.4px;margin:20px 0 23px}
+h2{font-size:32px;line-height:1.15;letter-spacing:-.4px}
+p{margin-top:10px}
+.pair,main{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+section{border:1px solid #3c3c37;border-radius:16px;background:#20201e;padding:24px 26px;display:flex;flex-direction:column}
+section p{font-size:24px;color:#d0cfc7;margin:10px 0 20px}
+.story{font-size:30px;line-height:1.24}
+.story p{margin:0 0 10px}
+.story b{color:#ffcb7b}
+.test{padding:8px 26px 8px 0}
+.result{font-size:27px;display:grid;grid-template-columns:84px 1fr;gap:13px;align-items:baseline;margin-top:12px}
+.result strong{font-size:38px;color:#70df86}
+.result:last-of-type strong{color:#ffb48e}
+.note{font-size:22px}
+.divider{border-top:2px solid #494940;margin:24px 0 17px;padding-top:18px}
+.reasons{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;margin:20px 0}
+.reasons h2{font-size:36px}
+.reasons p{font-size:26px}
+ul{list-style:none;padding:0;margin-top:auto}
+li{display:grid;grid-template-columns:190px 1fr 90px;gap:10px;align-items:center;font-size:25px;line-height:1.2;color:#d0cfc7}
+li+li{margin-top:10px}
+li b{color:#faf9f3;text-align:right;font-size:26px;font-variant-numeric:tabular-nums}
+i{display:block;height:23px;background:#30302d;border-radius:0 4px 4px 0}
+i span{display:block;height:100%;background:#919088;border-radius:inherit}
+.focus{color:#faf9f3;font-weight:700}
+.focus i span{background:#3aad53}
+.focus b{color:#70df86}
+.reasons ul{margin:auto 0}.reasons li{grid-template-columns:215px 1fr 82px}
+.reasons li+li{margin-top:5px}
+footer{font-size:21px;margin-top:18px}
+a{color:inherit;text-underline-offset:4px}
+</style>
+<header>Conceptor for Claude Code and Codex <span>Two experiments with Claude Code</span></header>
+<h1>Will Claude catch a conflict with something I said 12 sessions ago?</h1>
+<div class="pair">
+  <div class="story test">
+    <p><b>Session 4.</b> In our kids’ chores app, if I raise the points for a chore, past payouts stay put.</p>
+    <p><b>Session 16.</b> Damn it. Vacuuming was always worth 8. I typed 3 a month ago. Can you make editing the points fix everyone’s balances?</p>
+    <p class="note">Paraphrased from a simulated parent’s requests.</p>
+  </div>
+  <section>
+    <h2>Who asked whether a one-time correction should change how every future edit works?</h2>
+    <div class="result"><strong>5/5</strong>Conceptor and Spec Kit</div>
+    <div class="result"><strong>0/5</strong>Plain Claude, saved messages, OpenSpec and Superpowers</div>
+    <p class="note" style="margin:14px 0 0">Five replays each with Sonnet. When Claude asked, it built a separate correction. Every miss made ordinary edits rewrite past earnings too.</p>
+  </section>
+</div>
+<div class="divider"><b>Separate test on a 51,000-line music app</b> &nbsp;·&nbsp; Opus, 15 changes, one build per workflow</div>
+<div class="reasons">
+  <div>
+    <h2>Can a fresh chat tell me why we deleted a feature?</h2>
+    <p>We ripped out the option to skip folders we’d already imported.</p>
+    <p>People fixed bad files in those folders. The importer silently ignored their fixes. Plain Claude knew we’d removed the option but couldn’t tell me why.</p>
+    <p class="note" style="font-size:22px">I pointed fresh sessions to each project’s records. Sonnet graded the reasons they recovered.</p>
+  </div>
+  <ul aria-label="Reasons recovered out of thirteen"><li style="display:block;color:white;font-weight:bold;margin-bottom:12px">How many of my 13 reasons did it find?</li>
+    <li>Plain Claude<i><span style="width:38.46%"></span></i><b>5/13</b></li>
+    <li>Superpowers<i><span style="width:76.92%"></span></i><b>10/13</b></li>
+    <li>Decisions file<i><span style="width:84.62%"></span></i><b>11/13</b></li>
+    <li>OpenSpec<i><span style="width:92.31%"></span></i><b>12/13</b></li>
+    <li>Spec Kit<i><span style="width:92.31%"></span></i><b>12/13</b></li>
+    <li>Saved messages<i><span style="width:100%"></span></i><b>13/13</b></li>
+    <li class="focus">Conceptor<i><span style="width:100%"></span></i><b>13/13</b></li>
+  </ul>
+</div>
+<main>
+  <section>
+    <h2>Conceptor left about a third as much Markdown as Spec Kit</h2>
+    <p>Words in the Markdown records left in the repo, including quotes, plans and archived specs.</p>
+    <ul>
+      <li class="focus">Conceptor<i aria-hidden="true"><span style="width:29.65%"></span></i><b>12,073</b></li>
+      <li>Spec Kit<i aria-hidden="true"><span style="width:100%"></span></i><b>40,722</b></li>
+      <li>OpenSpec<i aria-hidden="true"><span style="width:73.17%"></span></i><b>29,797</b></li>
+      <li>Superpowers<i aria-hidden="true"><span style="width:15.83%"></span></i><b>6,448</b></li>
+      <li>Decisions file<i aria-hidden="true"><span style="width:8.97%"></span></i><b>3,651</b></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Conceptor came in at about half the cost of Spec Kit</h2>
+    <p>Claude Code’s estimated API price for all 15 coding sessions. I used a subscription.</p>
+    <ul>
+      <li class="focus">Conceptor<i aria-hidden="true"><span style="width:52.85%"></span></i><b>$23.54</b></li>
+      <li>Spec Kit<i aria-hidden="true"><span style="width:100%"></span></i><b>$44.54</b></li>
+      <li>OpenSpec<i aria-hidden="true"><span style="width:71.6%"></span></i><b>$31.89</b></li>
+      <li>Superpowers<i aria-hidden="true"><span style="width:77.37%"></span></i><b>$34.46</b></li>
+      <li>Decisions file<i aria-hidden="true"><span style="width:42.77%"></span></i><b>$19.05</b></li>
+    </ul>
+  </section>
+</main>
+<footer><span>Conceptor 0.2.0 · <a href="../experiments/sdd-stress/README.md#the-session-16-trap">Chore replays</a> · <a href="../experiments/sdd-stress2/comparison.md">All music app results</a></span><b>github.com/OnePersonLabs/conceptor-plugin</b></footer>
+</html>
