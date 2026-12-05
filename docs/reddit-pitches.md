@@ -2,7 +2,7 @@
 
 You get months into a project with coding agents. You know far more about what you're building than you did on day one. Yet making a fairly fundamental change now feels practically impossible. You spend days watching the agent repair things that shouldn't even exist anymore. Eventually you're digging through the original chats trying to piece together enough of the design to start the damn thing over. Again.
 
-**Say what you built and what it does for someone else's project in the title.** Try naming the familiar tools it replaces and the job the agent takes over. The reader should be able to picture using it before learning anything about Psychord. Use the restart as the author's reason for building it in the body. For the image, Michael specifically picked the original four data panels and asked for updated results.
+**Give the whole job to the agent in the pitch.** Michael liked the directness of naming spec-driven development. Saying the plugin links decisions to code still made it sound tiny. Lead with how much freedom that buys someone building a large project over months. They can talk, rethink and change direction while the agent takes responsibility for keeping the project coherent. Explain the links in the body. For the image, Michael specifically picked the original four data panels and asked for updated results.
 
 ## Read this before drafting again
 
@@ -77,8 +77,16 @@ Michael said the title about avoiding the “fuck it, start over” stage (`c1b2
 
 The [radio timeline](reddit-radio.png) goes with the earlier draft in `d3473bc`. The [question chart](reddit-evidence.png) shows the two parts of the answer scores. Keep these as previous attempts.
 
+## The direct comparison and its limits
+
+The draft at `34987b1` names Spec Kit and OpenSpec and says what connects a decision in chat to a change in code. The opening gives the reader the payoff of having the agent work out what else a reversal affects. Three simulated readers understood the title in isolation. Two picked it from seven. They wanted to see where the links come from, how they stay current and an actual change. Their reactions tell us what they expected. Michael called it “much closer” and said it still “massively undersells what the thing actually does.” Keep the directness and widen the promise.
+
+He floated “Forget spec driven development,” “Concept projection,” the entropy spirals that kill big projects, “Everything you wanted from SDD, ideal for ADHD,” “I just solved your biggest problems … You're welcome” and “just click the bait because I can't write a title that does this thing justice.” These are directions he proposed. He hasn't endorsed an exact new title. He is willing to sound ambitious and funny. A claim about what he wanted from SDD gives him room to do that. A claim about beating every named tool would need evidence we don't have, especially for GSD.
+
 ## Current pitch, awaiting Michael's read
 
-The [draft](reddit.md) names Spec Kit and OpenSpec and says what connects a decision in chat to a change in code. The opening gives the reader the payoff of having the agent work out what else a reversal affects. Three simulated readers understood the title in isolation. Two picked it from seven. They wanted to see where the links come from, how they stay current and an actual change. Their reactions tell us what they expected. Michael hasn't picked this title.
+The [draft](reddit.md) opens with what the author wanted spec-driven development to be. He can think aloud and change his mind for months while the agent keeps the project straight. The ADHD joke in the first two lines is a proposed way of telling that personal story. Check it against his own sense of humor before publication.
+
+An alternative closer to Michael's own joke is “I think I figured out how to build big, complicated shit with coding agents without the whole project slowly disintegrating. Just click the bait. I'm terrible at titles.” The comparison image supplies the SDD context for that one.
 
 Use the [four panels from one project](reddit-comparison.png) with the [full comparison](../experiments/sdd-stress2/comparison.md). A reader checking the image and post together noticed that two runs were easy to miss. The image now says which five it shows and notes the tie with saved messages. The [updated original layout](../experiments/sdd-stress/post/contrast.png) keeps the historical replay and the simulated chat if those are the topics under discussion. The three experiments there answer different questions.

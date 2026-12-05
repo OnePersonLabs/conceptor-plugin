@@ -1,14 +1,16 @@
-# I built an alternative to Spec Kit and OpenSpec that connects what you decide in chat to the code that has to change
+# I built what I wanted spec-driven development to be. I get to think out loud and change my mind for six months. The coding agent has to keep the whole damn project straight.
 
-Six months into building an app with Claude, I want to be able to change my mind about something we decided in week one, open a fresh chat and have Claude tell *me* what else that's going to screw up.
+I have ADHD. I would very much like to be the least organized person on a fairly large software project.
 
-Including which parts of its own precious handiwork we can now go ahead and delete.
+I'm the only person on the project.
+
+I want to be able to open a fresh chat six months in, change my mind about something we decided in week one and have the agent tell *me* what else that's going to screw up. Including which parts of its own precious handiwork we can now go ahead and delete.
 
 I built [Conceptor](https://github.com/OnePersonLabs/conceptor-plugin), a free, MIT-licensed plugin for Claude Code and Codex. As we talk through the project, the agent keeps a record of what we settle on, why, and what depends on it. It saves my actual words, links related ideas to each other and points to where they show up in the code. When we change something, the agent updates the relevant bits. It's all Markdown in the repo.
 
 I've restarted the same music app several times. At one point the closest thing I had to a decent spec for the next attempt was several months of fucking chat logs.
 
-Yes, I tried spec-driven development. I ended up being the guardian of the specs. I was rather hoping to get out of that job.
+With spec-driven development I still ended up being the guardian of the specs. I was rather hoping to get out of that job.
 
 **The idea is to give the agent a way to reconstruct what the software ought to be, independently of the state the software has gotten itself into.**
 
