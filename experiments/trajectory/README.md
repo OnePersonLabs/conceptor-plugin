@@ -106,7 +106,8 @@ Holding the user's recorded meaning works: giving an agent the accepted meaning 
 4. **One grader, imperfect blinding.** Opus graded everything. Plans were shuffled and unlabelled, but a plan that cites `.conceptor/meaning` or `contextual-learning#challenge-blind` reveals its arm to a careful reader. Grader verdicts are not perfectly stable (the T07 re-grade).
 5. **C1's process layer was not exercised headless.** See above. The tables show Sonnet following the `plan-change` skill's reading and design-first behaviour, not the reviewed handoff. The C1F probe is six cases and one run.
 6. **Psychord only, 33 concept files.** Everything here is one project at a scale where grep over the meaning works. The thesis' claim about scale, a `view` selecting a small set from many, is untested. Haiku was run on single changes only.
-7. **Isolation.** Each call used empty settings and an arm workspace as its working directory, but the agents had file-read tools and C1 had `Bash(node:*)`; nothing prevented an arm from reading outside its workspace. I found no evidence that it did.
+7. **The record the chain turns on was written on the day of the test.** The user gave the Nov 4 direction on Nov 4. The 16 chained steps are the drift that followed on Nov 6 to 8. Psychord had a `.conceptor` store throughout, and the direction was not in it: it was recorded on Dec 3 (`c4ad6ac`, `7e68691`), minutes before this test was registered, by the agent preparing the test. The chain result is therefore a counterfactual: what the agent does when that direction is on record. It does not show that the record would have been made at the time, and in the real project it was not.
+8. **Isolation.** Each call used empty settings and an arm workspace as its working directory, but the agents had file-read tools and C1 had `Bash(node:*)`; nothing prevented an arm from reading outside its workspace. I found no evidence that it did.
 
 ## Model calls and cost
 
