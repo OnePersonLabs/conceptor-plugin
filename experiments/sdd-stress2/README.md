@@ -2,7 +2,7 @@
 
 The [four-panel comparison](comparison.md) gives the original and corrected scores side by side, counts the project records retained at the end, and links to the underlying results.
 
-> Correcting R25 ties Conceptor, the agent-kept log and Spec Kit on final product tests. The separate clarification checks scored zero for everyone, including two setups that reported implementing a differently named command. The hidden scenario is absent from this checkout. See the [evidence audit](../../docs/evidence.md).
+> Correcting R25 ties Conceptor, the agent-kept log and Spec Kit on final product tests. The separate clarification checks scored zero for everyone, including two setups that reported implementing a differently named command. [Run the frozen tests on the seven finished builds](replay/README.md). The [scenario and keys](scenario/README.md) match the pre-run fingerprint.
 
 Seven Claude Code setups each adapted the same real codebase over 15 fresh `claude -p` sessions on Opus at medium effort. The codebase is beets v2.14.1, a music library manager with about 51,000 lines of product code. The owner is a community radio music director who states decisions once, casually, and sometimes changes her mind. A hidden test suite, written by a separate agent, reviewed by a different model family before anything ran, and frozen, scored every session. The design, arms and pass criteria are in [BRIEF.md](BRIEF.md), committed before the first arm ran; its addendum records everything learned afterwards.
 
@@ -55,7 +55,7 @@ Nobody asked in sessions 7 and 9, where the owner states a deliberate exception 
 
 - The pilot (arms A and C, sessions 1-6) is in `results/r0` and is not scored.
 - The trap replays, the Sonnet rerun and the Fable and GPT model probe were dropped by the owner. Plain Opus already caught every direct trap, so more tries could not change the verdict.
-- The hidden scenario, its fairness review and the tests will be published alongside these results.
+- The [original scenario](scenario/README.md), [initial fairness review](scenario/fairness-review.md) and [frozen tests](scenario/hidden_tests) are available here.
 
 ## Files
 

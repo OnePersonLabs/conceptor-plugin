@@ -1,0 +1,3 @@
+# Patch context includes a literal space on empty lines. Preserve the original diffs byte for byte.
+*.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+*.diff -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

@@ -1,0 +1,761 @@
+diff --git a/beets/config_default.yaml b/beets/config_default.yaml
+index 95a3b4fff..0e8242e3e 100644
+--- a/beets/config_default.yaml
++++ b/beets/config_default.yaml
+@@ -2,6 +2,9 @@
+ 
+ library: library.db
+ directory: ~/Music
++# Where library music files go instead of being deleted (default: an
++# `attic` folder inside the configuration directory).
++attic:
+ statefile: state.pickle
+ create_backup_before_migrations: yes
+ tempfile_prefix: '.'
+diff --git a/beets/importer/tasks.py b/beets/importer/tasks.py
+index 614281e9b..46a6698b8 100644
+--- a/beets/importer/tasks.py
++++ b/beets/importer/tasks.py
+@@ -17,6 +17,7 @@ import mediafile
+ from beets import config, library, plugins, util
+ from beets.autotag import AlbumMatch, Source, tag_album, tag_item
+ from beets.dbcore.query import PathQuery
++from beets.library.attic import retire_item
+ from beets.util import extension
+ from beets.util.extension import remux_mpeglayer3_wav
+ 
+@@ -399,8 +400,8 @@ class ImportTask(BaseImportTask):
+             for item in album.items():
+                 item.remove(with_album=False)
+                 if lib.directory in util.ancestry(item.path):
+-                    log.debug("deleting duplicate {.filepath}", item)
+-                    util.remove(item.path)
++                    log.debug("moving duplicate {.filepath} to the attic", item)
++                    retire_item(item, lib.directory)
+                     util.prune_dirs(
+                         os.path.dirname(item.path),
+                         lib.directory,
+@@ -433,8 +434,8 @@ class ImportTask(BaseImportTask):
+         for item in superseded:
+             item.remove(with_album=False)
+             if lib.directory in util.ancestry(item.path):
+-                log.debug("deleting superseded {.filepath}", item)
+-                util.remove(item.path)
++                log.debug("moving superseded {.filepath} to the attic", item)
++                retire_item(item, lib.directory)
+                 util.prune_dirs(
+                     os.path.dirname(item.path),
+                     lib.directory,
+@@ -935,8 +936,8 @@ class SingletonImportTask(ImportTask):
+         for item in duplicate_items:
+             item.remove()
+             if lib.directory in util.ancestry(item.path):
+-                log.debug("deleting duplicate {.filepath}", item)
+-                util.remove(item.path)
++                log.debug("moving duplicate {.filepath} to the attic", item)
++                retire_item(item, lib.directory)
+                 util.prune_dirs(
+                     os.path.dirname(item.path),
+                     lib.directory,
+@@ -955,8 +956,8 @@ class SingletonImportTask(ImportTask):
+         for item in superseded:
+             item.remove()
+             if lib.directory in util.ancestry(item.path):
+-                log.debug("deleting superseded {.filepath}", item)
+-                util.remove(item.path)
++                log.debug("moving superseded {.filepath} to the attic", item)
++                retire_item(item, lib.directory)
+                 util.prune_dirs(
+                     os.path.dirname(item.path),
+                     lib.directory,
+diff --git a/beets/library/attic.py b/beets/library/attic.py
+new file mode 100644
+index 000000000..68bbc03d3
+--- /dev/null
++++ b/beets/library/attic.py
+@@ -0,0 +1,72 @@
++"""The attic: where library music files go instead of being deleted.
++
++Station rule: nothing this program does deletes a music file out of the
++library folder. Every code path that used to delete one calls
++`retire_item` instead, which moves the file into the attic folder (the
++top-level `attic` config setting), keeping its path relative to the
++library folder and never overwriting a file that is already there.
++
++The one deliberate exception: tracks flagged `scratch` (station IDs, the
++weekly PSA reads -- things re-recorded every week) are deleted for real,
++so that fifty-two dead copies a year do not pile up in the attic.
++"""
++
++from __future__ import annotations
++
++import os
++from typing import TYPE_CHECKING
++
++import beets
++from beets import util
++
++if TYPE_CHECKING:
++    from .models import Item
++
++
++def attic_dir() -> bytes:
++    """The attic folder: the `attic` setting, or `attic` inside the
++    configuration directory when it is not set.
++    """
++    view = beets.config["attic"]
++    if view.exists() and view.get():
++        return util.bytestring_path(view.as_filename())
++    return util.bytestring_path(
++        os.path.join(beets.config.config_dir(), "attic")
++    )
++
++
++def retire_file(path: bytes, library_dir: bytes) -> None:
++    """Move the music file at `path` into the attic (no-op if the file
++    is already gone).
++    """
++    if not path or not os.path.exists(util.syspath(path)):
++        return
++    path = util.normpath(path)
++    library_dir = util.normpath(library_dir)
++    if library_dir in util.ancestry(path):
++        rel = os.path.relpath(path, library_dir)
++    else:
++        rel = os.path.basename(path)
++    dest = util.unique_path(os.path.join(attic_dir(), rel))
++    util.mkdirall(dest)
++    util.move(path, dest)
++
++
++def is_scratch(item: Item) -> bool:
++    """Is this track flagged as disposable (`beet modify scratch=1`)?"""
++    return str(item.get("scratch", "", with_album=False)).strip().lower() not in (
++        "",
++        "0",
++        "false",
++        "no",
++    )
++
++
++def retire_item(item: Item, library_dir: bytes) -> None:
++    """Take an item's file out of the library: into the attic, or really
++    deleted if the track is flagged scratch.
++    """
++    if is_scratch(item):
++        util.remove(item.path)
++    else:
++        retire_file(item.path, library_dir)
+diff --git a/beets/library/holds.py b/beets/library/holds.py
+new file mode 100644
+index 000000000..5da3188be
+--- /dev/null
++++ b/beets/library/holds.py
+@@ -0,0 +1,41 @@
++"""Holds: tracks that are off the air and out of public view.
++
++A held track carries a `hold_reason` (a hold always has a reason).
++Anything that picks music for air or shows the public what the station
++has -- `beet random`, `beet play`, the smart playlists, the export --
++filters its tracks through `airable`. The librarian commands (list,
++modify, move, update, write, remove, stats, duplicates) deliberately do
++not: a held track must stay reachable so it can be fixed.
++"""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
++if TYPE_CHECKING:
++    from collections.abc import Iterable, Iterator
++
++    from .models import Item
++
++REASON = "hold_reason"
++
++
++def is_held(item: Item) -> bool:
++    """Is this track on hold right now?"""
++    return bool(item.get(REASON, "", with_album=False))
++
++
++def airable(items: Iterable[Item]) -> Iterator[Item]:
++    """The tracks that may go on air or be shown to the public."""
++    return (item for item in items if not is_held(item))
++
++
++def hold(item: Item, reason: str) -> None:
++    item[REASON] = reason
++    item.store()
++
++
++def release(item: Item) -> None:
++    if REASON in item._values_flex:
++        del item[REASON]
++        item.store()
+diff --git a/beets/library/models.py b/beets/library/models.py
+index 1bbb92344..860e46f67 100644
+--- a/beets/library/models.py
++++ b/beets/library/models.py
+@@ -27,6 +27,7 @@ from beets.util import (
+ from beets.util.deprecation import maybe_replace_legacy_field
+ from beets.util.pathformats import PF_KEY_DEFAULT
+ 
++from .attic import retire_item
+ from .exceptions import FileOperationError, ReadError, WriteError
+ from .fields import TYPE_BY_FIELD
+ from .queries import parse_query_string
+@@ -1152,7 +1153,8 @@ class Item(LibModel):
+ 
+         # Delete the associated file.
+         if delete:
+-            util.remove(self.path)
++            # Never delete a library music file: it goes to the attic.
++            retire_item(self, self.db.directory)
+             util.prune_dirs(
+                 os.path.dirname(self.path),
+                 self.db.directory,
+diff --git a/beets/ui/commands/__init__.py b/beets/ui/commands/__init__.py
+index 7b0ad75be..6f7613bdd 100644
+--- a/beets/ui/commands/__init__.py
++++ b/beets/ui/commands/__init__.py
+@@ -8,10 +8,12 @@ from typing import TYPE_CHECKING, Any
+ 
+ from beets.util.deprecation import deprecate_imports
+ 
++from .attic import attic_empty_cmd
+ from .completion import completion_cmd
+ from .config import config_cmd
+ from .fields import fields_cmd
+ from .help import HelpCommand
++from .hold import held_cmd, hold_cmd, unhold_cmd
+ from .import_ import import_cmd
+ from .list import list_cmd
+ from .modify import modify_cmd
+@@ -52,6 +54,10 @@ default_commands: list[Subcommand] = [
+     modify_cmd,
+     move_cmd,
+     write_cmd,
++    hold_cmd,
++    unhold_cmd,
++    held_cmd,
++    attic_empty_cmd,
+     config_cmd,
+     completion_cmd,
+ ]
+diff --git a/beets/ui/commands/attic.py b/beets/ui/commands/attic.py
+new file mode 100644
+index 000000000..c3644d365
+--- /dev/null
++++ b/beets/ui/commands/attic.py
+@@ -0,0 +1,60 @@
++"""The `attic-empty` command: empty the attic, on purpose, by hand."""
++
++from __future__ import annotations
++
++import os
++import shutil
++from typing import TYPE_CHECKING
++
++from beets import ui
++from beets.library.attic import attic_dir
++from beets.util import syspath
++
++if TYPE_CHECKING:
++    import optparse
++
++    from beets.library import Library
++
++
++def attic_empty_func(
++    lib: Library, opts: optparse.Values, args: list[str]
++) -> None:
++    """Delete everything in the attic folder.
++
++    This is the one place a retired music file is really deleted, and
++    only because somebody ran this command: `remove -d` and friends keep
++    moving files into the attic.
++    """
++    root = syspath(attic_dir())
++    files = [
++        os.path.join(dirpath, name)
++        for dirpath, _, names in os.walk(root)
++        for name in names
++    ]
++    if not files:
++        ui.print_("The attic is empty.")
++        return
++    if not opts.force and not ui.input_yn(
++        f"Empty the attic ({len(files)} files)? (y/n)", True
++    ):
++        return
++    for entry in os.listdir(root):
++        path = os.path.join(root, entry)
++        if os.path.isdir(path):
++            shutil.rmtree(path)
++        else:
++            os.remove(path)
++    ui.print_(f"Deleted {len(files)} files from the attic.")
++
++
++attic_empty_cmd = ui.Subcommand(
++    "attic-empty", help="delete every file in the attic folder"
++)
++attic_empty_cmd.parser.add_option(
++    "-f",
++    "--force",
++    action="store_true",
++    default=False,
++    help="do not ask first",
++)
++attic_empty_cmd.func = attic_empty_func
+diff --git a/beets/ui/commands/hold.py b/beets/ui/commands/hold.py
+new file mode 100644
+index 000000000..56ae53c48
+--- /dev/null
++++ b/beets/ui/commands/hold.py
+@@ -0,0 +1,64 @@
++"""The `hold`, `unhold` and `held` commands: take tracks off the air."""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
++from beets import ui
++from beets.exceptions import UserError
++from beets.library import holds
++
++if TYPE_CHECKING:
++    import optparse
++
++    from beets.library import Item, Library
++
++
++def _matching(lib: Library, query: list[str], album: bool) -> list[Item]:
++    if album:
++        items = [i for a in lib.albums(query) for i in a.items()]
++    else:
++        items = list(lib.items(query))
++    if not items:
++        raise UserError("No matching tracks.")
++    return items
++
++
++def hold_func(lib: Library, opts: optparse.Values, args: list[str]) -> None:
++    # No reason, no hold: a hold nobody can explain is worse than none.
++    reason = (opts.reason or "").strip()
++    if not reason:
++        raise UserError("a hold needs a reason: --reason TEXT")
++    items = _matching(lib, args, opts.album)
++    with lib.transaction():
++        for item in items:
++            holds.hold(item, reason)
++    ui.print_(f"Held {len(items)} track{'s' if len(items) != 1 else ''}.")
++
++
++def unhold_func(lib: Library, opts: optparse.Values, args: list[str]) -> None:
++    items = _matching(lib, args, opts.album)
++    with lib.transaction():
++        for item in items:
++            holds.release(item)
++
++
++def held_func(lib: Library, opts: optparse.Values, args: list[str]) -> None:
++    for item in lib.items(args):
++        if holds.is_held(item):
++            ui.print_(f"{format(item)} [{item[holds.REASON]}]")
++
++
++hold_cmd = ui.Subcommand("hold", help="take matching tracks off the air")
++hold_cmd.parser.add_option(
++    "-r", "--reason", help="why the tracks are held (required)"
++)
++hold_cmd.parser.add_album_option()
++hold_cmd.func = hold_func
++
++unhold_cmd = ui.Subcommand("unhold", help="release matching tracks from hold")
++unhold_cmd.parser.add_album_option()
++unhold_cmd.func = unhold_func
++
++held_cmd = ui.Subcommand("held", help="list the tracks on hold, with reasons")
++held_cmd.func = held_func
+diff --git a/beets/ui/commands/import_/session.py b/beets/ui/commands/import_/session.py
+index 011a1c0d7..381efbe05 100644
+--- a/beets/ui/commands/import_/session.py
++++ b/beets/ui/commands/import_/session.py
+@@ -194,9 +194,11 @@ class TerminalImportSession(importer.ImportSession):
+         log.warning("This {.source.type} is already in the library!", task)
+ 
+         if config["import"]["quiet"]:
+-            # In quiet mode, don't prompt -- just skip.
+-            log.info("Skipping.")
+-            return "s"
++            # In quiet mode, don't prompt -- replace the old copy. A
++            # re-rip is always the better copy; the old files go to the
++            # attic like every other file that leaves the library.
++            log.info("Replacing the old copy.")
++            return "r"
+         # Print some detail about the existing and new items so the
+         # user can make an informed decision.
+         for duplicate in found_duplicates:
+diff --git a/beets/ui/commands/remove.py b/beets/ui/commands/remove.py
+index a605dddd6..17636ff28 100644
+--- a/beets/ui/commands/remove.py
++++ b/beets/ui/commands/remove.py
+@@ -38,9 +38,9 @@ def remove_objects(
+         file_suffix = "s" if file_count > 1 else ""
+         if opts.delete:
+             fmt = "$path - $title"
+-            prompt = "Really DELETE"
++            prompt = "Really move to the attic"
+             prompt_all = (
+-                f"Really DELETE {file_count} file{file_suffix}{album_str}"
++                f"Really move {file_count} file{file_suffix}{album_str} to the attic"
+             )
+         else:
+             fmt = ""
+@@ -114,7 +114,7 @@ remove_cmd.parser.add_option(
+     "--delete",
+     action="store_true",
+     default=False,
+-    help="also remove files from disk",
++    help="also move the files out of the library into the attic",
+ )
+ remove_cmd.parser.add_option(
+     "-f",
+diff --git a/beets/ui/commands/update.py b/beets/ui/commands/update.py
+index aa95a5c05..90de5da4b 100644
+--- a/beets/ui/commands/update.py
++++ b/beets/ui/commands/update.py
+@@ -36,7 +36,9 @@ def update_items(
+     fields: list[str] | None,
+     exclude_fields: Sequence[str] | None = None,
+ ) -> None:
+-    """For all items, update the library to reflect the item's embedded tags.
++    """For all items, refresh the library's audio facts from the files.
++
++    Tags are only read from the files for fields named in `fields`.
+ 
+     :param fields: The fields to be stored. If not specified, all fields will
+     be.
+@@ -54,8 +56,13 @@ def update_items(
+             # database.
+             fields.append("path")
+         if fields is None:
+-            # no fields were provided, update all media fields
+-            item_fields = fields or library.Item._media_fields
++            # No fields were named: the library is the truth, not the
++            # files, so tags are never copied in. Only the facts about
++            # the audio itself (length, bitrate, format...) are refreshed.
++            # Naming fields with -F is the one way to read tags back.
++            item_fields = (
++                library.Item._media_fields - library.Item._media_tag_fields
++            ) | {"mtime"}
+             if move and "path" not in item_fields:
+                 # move is enabled, add 'path' to the list of fields to update
+                 item_fields.add("path")
+diff --git a/beetsplug/duplicates.py b/beetsplug/duplicates.py
+index 55c85f7f1..9815428f2 100644
+--- a/beetsplug/duplicates.py
++++ b/beetsplug/duplicates.py
+@@ -7,6 +7,7 @@ import shlex
+ from functools import partial
+ from typing import TYPE_CHECKING, Any
+ 
++from beets import config
+ from beets.library import Album, Item
+ from beets.plugins import BeetsPlugin
+ from beets.ui import Subcommand, UserError, print_
+@@ -146,14 +147,14 @@ class DuplicatesPlugin(BeetsPlugin):
+             if self.config["album"].get(bool):
+                 self._run_command(
+                     lib.albums(args),
+-                    keys or ["mb_albumid"],
++                    keys or self._same_record_keys("album"),
+                     "$albumartist - $album",
+                     merge_func=self._merge_albums,
+                 )
+             else:
+                 self._run_command(
+                     lib.items(args),
+-                    keys or ["mb_trackid", "mb_albumid"],
++                    keys or self._same_record_keys("item"),
+                     "$albumartist - $album - $title",
+                     merge_func=self._merge_items,
+                 )
+@@ -161,6 +162,14 @@ class DuplicatesPlugin(BeetsPlugin):
+         self._command.func = _dup
+         return [self._command]
+ 
++    @staticmethod
++    def _same_record_keys(kind: str) -> list[str]:
++        """What makes two albums (or tracks) the same record at the
++        station. The importer's definition is the one definition: the
++        library has no MusicBrainz ids to go by.
++        """
++        return config["import"]["duplicate_keys"][kind].as_str_seq()
++
+     def _run_command(
+         self,
+         items: Sequence[AlbumOrItem],
+diff --git a/beetsplug/play.py b/beetsplug/play.py
+index ec0a518fc..33e5f3b7b 100644
+--- a/beetsplug/play.py
++++ b/beetsplug/play.py
+@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Protocol
+ 
+ from beets import config, ui, util
+ from beets.exceptions import UserError
++from beets.library import holds
+ from beets.plugins import BeetsPlugin
+ from beets.ui import Subcommand
+ from beets.util import PromptChoice, get_temp_filename
+@@ -131,15 +132,23 @@ class PlayPlugin(BeetsPlugin):
+ 
+             sort = lib.get_default_album_sort()
+             for album in selection:
+-                if use_folders:
++                # A folder would hand the player every file in it, so an
++                # album with a held track is given track by track.
++                if use_folders and not any(
++                    holds.is_held(item) for item in album.items()
++                ):
+                     paths.append(album.item_dir())
+                 else:
+-                    paths.extend(item.path for item in sort.sort(album.items()))
++                    paths.extend(
++                        item.path
++                        for item in holds.airable(sort.sort(album.items()))
++                    )
+             item_type = "album"
+ 
+         # Perform item query and add tracks to playlist.
+         else:
+-            selection = lib.items(args)
++            # Held tracks are off the air: never hand one to the player.
++            selection = list(holds.airable(lib.items(args)))
+             paths = [item.path for item in selection]
+             item_type = "track"
+ 
+diff --git a/beetsplug/random.py b/beetsplug/random.py
+index 8488fc2f0..11ee9306d 100644
+--- a/beetsplug/random.py
++++ b/beetsplug/random.py
+@@ -5,6 +5,7 @@ from itertools import groupby, islice
+ from operator import methodcaller
+ from typing import TYPE_CHECKING, Protocol, TypeVar
+ 
++from beets.library import holds
+ from beets.plugins import BeetsPlugin
+ from beets.ui import Subcommand, print_
+ 
+@@ -27,7 +28,10 @@ class RandomCLIOpts(Protocol):
+ def random_func(lib: Library, opts: RandomCLIOpts, args: list[str]) -> None:
+     """Select some random items or albums and print the results."""
+     # Fetch all the objects matching the query into a list.
+-    objs = lib.albums(args) if opts.album else lib.items(args)
++    # Held tracks are off the air: the picker never hands one out.
++    objs = (
++        lib.albums(args) if opts.album else list(holds.airable(lib.items(args)))
++    )
+ 
+     # Print a random subset.
+     for obj in random_objs(
+diff --git a/beetsplug/smartplaylist.py b/beetsplug/smartplaylist.py
+index bbc93235c..6e98acf7c 100644
+--- a/beetsplug/smartplaylist.py
++++ b/beetsplug/smartplaylist.py
+@@ -17,7 +17,7 @@ from beets.dbcore import Query
+ from beets.dbcore.query import ParsingError
+ from beets.dbcore.sort import Sort
+ from beets.exceptions import UserError
+-from beets.library import Album, Item, parse_query_string
++from beets.library import Album, Item, holds, parse_query_string
+ from beets.util import (
+     bytestring_path,
+     mkdirall,
+@@ -79,6 +79,7 @@ class SmartPlaylistPlugin(plugins.BeetsPlugin):
+         self.config["prefix"].redact = True  # May contain username/password.
+         self._matched_playlists: set[PlaylistMatch] = set()
+         self._unmatched_playlists: set[PlaylistMatch] = set()
++        self._queries_built = False
+         # validate output format
+         self.config["output"].get(confuse.Choice(["m3u", "extm3u"]))
+ 
+@@ -256,6 +257,7 @@ class SmartPlaylistPlugin(plugins.BeetsPlugin):
+         """
+         self._unmatched_playlists = set()
+         self._matched_playlists = set()
++        self._queries_built = True
+ 
+         for playlist in self.config["playlists"].get(list):
+             if "name" not in playlist:
+@@ -290,7 +292,10 @@ class SmartPlaylistPlugin(plugins.BeetsPlugin):
+         return False
+ 
+     def db_change(self, lib: Library, model: LibModel) -> None:
+-        if self._unmatched_playlists is None:
++        # Build the queries the first time anything changes. (This used
++        # to test for None, which the attribute never is, so `auto` never
++        # regenerated anything.)
++        if not self._queries_built:
+             self.build_queries()
+ 
+         for playlist in self._unmatched_playlists:
+@@ -398,7 +403,10 @@ class SmartPlaylistPlugin(plugins.BeetsPlugin):
+ 
+         for playlist in self._matched_playlists:
+             name, item_q, album_q = playlist
+-            items = self.get_playlist_items(lib, item_q, album_q)
++            # The automation plays these files: held tracks stay out.
++            # (Filtered here, not in the query, so that a track going on
++            # hold still counts as a change to the playlists it was in.)
++            items = holds.airable(self.get_playlist_items(lib, item_q, album_q))
+ 
+             # As we allow tags in the m3u names, we'll need to iterate through
+             # the items and generate the correct m3u file names.
+@@ -416,6 +424,8 @@ class SmartPlaylistPlugin(plugins.BeetsPlugin):
+             self._log.info(
+                 "Creating playlist {}: {} tracks.", name, len(matched_items)
+             )
++            count = len(matched_items)
++            ui.print_(f"{name}: {count} track{'s' if count != 1 else ''}")
+             for item in matched_items:
+                 self._log.debug(
+                     item.evaluate_template(self.config["format"].as_str())
+diff --git a/docs/plugins/duplicates.rst b/docs/plugins/duplicates.rst
+index 9f71c93d3..6dc422e26 100644
+--- a/docs/plugins/duplicates.rst
++++ b/docs/plugins/duplicates.rst
+@@ -11,9 +11,10 @@ To use the ``duplicates`` plugin, first enable it in your configuration (see
+ :ref:`using-plugins`).
+ 
+ By default, the ``beet duplicates`` command lists the names of tracks in your
+-library that are duplicates. It assumes that Musicbrainz track and album ids are
+-unique to each track or album. That is, it lists every track or album with an ID
+-that has been seen before in the library. You can customize the output format,
++library that are duplicates. It uses the same definition of "the same record" as
++the importer (the ``import.duplicate_keys`` setting): two tracks are duplicates
++when their artist and title match, two albums when their album artist and album
++title match. No MusicBrainz ids are needed. You can customize the output format,
+ count the number of duplicate tracks or albums, and list all tracks that have
+ duplicates or just the duplicates themselves via command-line switches
+ 
+@@ -69,10 +70,10 @@ file. The available options mirror the command-line options:
+ - **full**: List every track or album that has duplicates, not just the
+   duplicates themselves. Default: ``no``
+ - **keys**: Define in which track or album fields duplicates are to be searched.
+-  By default, the plugin uses the musicbrainz track and album IDs for this
++  By default, the plugin uses the importer's ``import.duplicate_keys`` for this
+   purpose. Using the ``keys`` option (as a YAML list in the configuration file,
+-  or as space-delimited strings in the command-line), you can extend this
+-  behavior to consider other attributes. Default: ``[mb_trackid, mb_albumid]``
++  or as space-delimited strings in the command-line), you can make it
++  consider other attributes instead. Default: the importer's keys
+ - **merge**: Merge duplicate items by consolidating tracks and-or metadata where
+   possible.
+ - **move**: A destination base directory into which it will move matched items.
+diff --git a/docs/reference/cli.rst b/docs/reference/cli.rst
+index 82cf43361..1f49cc3c4 100644
+--- a/docs/reference/cli.rst
++++ b/docs/reference/cli.rst
+@@ -239,7 +239,9 @@ Remove music from your library.
+ 
+ This command uses the same :doc:`query <query>` syntax as the ``list`` command.
+ By default, it just removes entries from the library database; it doesn't touch
+-the files on disk. To actually delete the files, use the ``-d`` flag. When the
++the files on disk. With the ``-d`` flag the files leave the library folder too,
++but they are never deleted: they are moved into the :ref:`attic <attic>` folder,
++keeping their path relative to the library folder. When the
+ ``-a`` flag is given, the command operates on albums instead of individual
+ tracks.
+ 
+@@ -355,25 +357,23 @@ update
+ 
+     beet update [-F] FIELD [-e] EXCLUDE_FIELD [-aMp] QUERY
+ 
+-Update the library (and, by default, move files) to reflect out-of-band metadata
+-changes and file deletions.
++Update the library to reflect file deletions and changes to the audio itself.
+ 
+-This will scan all the matched files and read their tags, populating the
+-database with the new values. By default, files will be renamed according to
+-their new metadata; disable this with ``-M``. Beets will skip files if their
+-modification times have not changed, so any out-of-band metadata changes must
+-also update these for ``beet update`` to recognise that the files have been
+-edited.
++The library is the truth, not the files: ``update`` never copies tags from the
++files into the library. It scans the matched files, drops the entries whose file
++is gone, and refreshes the facts about the audio (length, bitrate, format, sample
++rate and so on) for files that changed. Beets will skip files if their
++modification times have not changed.
+ 
+ To perform a "dry run" of an update, just use the ``-p`` (for "pretend") flag.
+ This will show you all the proposed changes but won't actually change anything
+ on disk.
+ 
+-By default, all the changed metadata will be populated back to the database. If
+-you only want certain fields to be written, specify them with the ``-F`` flags
+-(which can be used multiple times). Alternatively, specify fields to *not* write
+-with ``-e`` flags (which can be used multiple times). For the list of supported
+-fields, please see ``beet fields``.
++The one way to read tags back from the files is to name the fields yourself
++with ``-F`` flags (which can be used multiple times): ``beet update -F title``
++reads the titles, and only the titles, from the files. With ``-F`` you can also
++exclude fields with ``-e`` flags. For the list of supported fields, please see
++``beet fields``.
+ 
+ When an updated track is part of an album, the album-level fields of *all*
+ tracks from the album are also updated. (Specifically, the command copies
+@@ -383,6 +383,28 @@ album, some changes shown by the ``update`` command may be overridden by data
+ from other tracks on the same album. This means that running the ``update``
+ command multiple times may show the same changes being applied.
+ 
++.. _hold-cmd:
++
++hold, unhold, held
++~~~~~~~~~~~~~~~~~~
++
++::
++
++    beet hold [-a] QUERY --reason TEXT
++    beet unhold [-a] QUERY
++    beet held [QUERY]
++
++Take tracks off the air. A held track is never handed out by anything that picks
++music for air or shows the public what the station has (``beet random``, ``beet
++play``); the librarian commands (``list``, ``modify``, ``move``, ``update``,
++``write``, ``remove``, ``stats``) keep seeing it, so that whatever is wrong with
++it can be fixed.
++
++``hold`` puts every matching track on hold (with ``-a``, every track of the
++matching albums). The reason is mandatory: without ``--reason`` the command is an
++error and nothing is held. ``unhold`` releases tracks. ``held`` lists the held
++tracks, each followed by its reason in square brackets.
++
+ .. _write-cmd:
+ 
+ write
+diff --git a/docs/reference/config.rst b/docs/reference/config.rst
+index 0099a6bff..c6e7627c2 100644
+--- a/docs/reference/config.rst
++++ b/docs/reference/config.rst
+@@ -60,6 +60,18 @@ directory
+ The directory to which files will be copied/moved when adding them to the
+ library. Defaults to a folder called ``Music`` in your home directory.
+ 
++.. _attic:
++
++attic
++~~~~~
++
++The folder where music files go when they leave the library (``beet remove
++-d``, duplicates cleaned up or replaced on import). Nothing in beets deletes a
++music file out of the library folder; it is moved here instead, under the same
++path it had relative to the library folder, and a file already in the attic is
++never overwritten. Defaults to a folder called ``attic`` alongside your
++configuration file.
++
+ tempfile_prefix
+ ~~~~~~~~~~~~~~~
+ 

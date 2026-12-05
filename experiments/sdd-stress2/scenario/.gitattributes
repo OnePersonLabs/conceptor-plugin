@@ -1,0 +1,10 @@
+# Preserve the original bytes used by the recorded fingerprint.
+/ask_questions.md -text whitespace=cr-at-eol
+/base.json -text whitespace=cr-at-eol
+/intent.md -text whitespace=cr-at-eol
+/run_hidden.py -text whitespace=cr-at-eol
+/hidden_tests/** -text whitespace=cr-at-eol
+/sessions/** -text whitespace=cr-at-eol
+# Empty context lines and trailing blank lines are literal input to git apply.
+/reference/*.patch -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+/reference/*.bundle binary

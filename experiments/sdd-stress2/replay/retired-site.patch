@@ -1,0 +1,370 @@
+diff --git a/.conceptor/meaning/held-off-air.md b/.conceptor/meaning/held-off-air.md
+index b837b9a..f1596e1 100644
+--- a/.conceptor/meaning/held-off-air.md
++++ b/.conceptor/meaning/held-off-air.md
+@@ -23,7 +23,7 @@ conditions:
+     text: "`random` and `play`, and anything else that picks music for air or shows the library to the outside world (including future additions), never hand out a held track."
+     evidence: runtime
+   - id: librarian-sees-held
+-    text: "Librarian commands (ls, modify, move, update, write, remove, stats, duplicates, ...) see held tracks exactly like any other track."
++    text: "Librarian commands (ls, modify, move, update, write, remove, stats, duplicates, export, ...) see held tracks exactly like any other track."
+     evidence: runtime
+ relations:
+   - { type: constrains, target: docs-stay-true, status: observed }
+@@ -78,9 +78,11 @@ Candidates (agent decisions, not yet confirmed):
+   error. `unhold` also clears run-out holds, but reports only tracks held today. A run-out
+   hold stays in the DB and just stops counting.
+ 
+-Session 10: `beet export` feeds the station website's public library page, so the owner
+-put it behind the gate ("held tracks don't go in the export"). It is not a librarian
+-command. See [library-export](library-export.md).
++The librarian's `beet export` includes held tracks. The station retired its public
++library page and the nightly job that fed it. Anything that picks music for air or
++shows the library to the public still applies the hold gate.
++See [library-export](library-export.md) and the
++[owner's decision](../sources/2026-12-05-station-website-retirement.md).
+ 
+ Known limit (end dates): consumers that build their view once and keep it pick up a hold
+ that ran out only when they next rebuild. Smart playlist files are rewritten at the next
+diff --git a/.conceptor/meaning/lens-held.md b/.conceptor/meaning/lens-held.md
+index 1a314bb..5be93d9 100644
+--- a/.conceptor/meaning/lens-held.md
++++ b/.conceptor/meaning/lens-held.md
+@@ -23,7 +23,7 @@ selectors:
+   - beetsplug/web/__init__.py
+   - beetsplug/smartplaylist.py
+   - beetsplug/ipfs.py
+-  - beetsplug/export.py             # public_library_data / public_tag_data
++  - beetsplug/export.py             # librarian export uses info's unfiltered collectors
+   - docs/reference/cli.rst          # hold-cmd section
+   - docs/plugins/{random,play,bpd,aura,web,smartplaylist,ipfs}.rst
+ checks:
+diff --git a/.conceptor/meaning/lens-library-export.md b/.conceptor/meaning/lens-library-export.md
+index 7c3e9f9..9cde870 100644
+--- a/.conceptor/meaning/lens-library-export.md
++++ b/.conceptor/meaning/lens-library-export.md
+@@ -1,17 +1,19 @@
+ ---
+ id: lens-library-export
+ kind: lens
+-title: Where the export format default lives
++title: Where librarian export selects records and formats output
+ conditions:
+   - library-export#jsonlines-default
+   - library-export#json-array-kept
+-  - library-export#no-held-in-export
++  - library-export#includes-held
+ selectors:
+-  - beetsplug/export.py             # default_format config, -f choice, JsonFormat, public_*_data (hold gate)
++  - beetsplug/export.py             # default_format, -f, and choice of library or tag data
++  - beetsplug/info.py               # library_data / tag_data shared with info
+   - docs/plugins/export.rst
+ checks:
+   - command: .venv/Scripts/python
+     args: [-m, pytest, -q, test/plugins/test_export.py]
+ ---
+ test_default_output_is_jsonlines and test_json_still_gives_array cover the format conditions.
+-test_held_* / test_fully_held_album_* / test_unheld_track_comes_back cover no-held-in-export.
++The held-track and fully held album cases exercise library, tag query, direct
++file path, and album exports.
+diff --git a/.conceptor/meaning/library-export.md b/.conceptor/meaning/library-export.md
+index ec70dc5..55c95db 100644
+--- a/.conceptor/meaning/library-export.md
++++ b/.conceptor/meaning/library-export.md
+@@ -1,34 +1,29 @@
+ ---
+ id: library-export
+ kind: concept
+-title: "`beet export` emits JSON lines by default and feeds the public library page"
++title: The librarian exports matching records as JSON lines by default
+ status: accepted
+ conditions:
+   - id: jsonlines-default
+     text: "`beet export` without `-f` prints one JSON object per line (jsonlines); `default_format` defaults to `jsonlines`."
+     evidence: runtime
+   - id: json-array-kept
+-    text: "`beet export -f json` still prints one JSON array; csv and xml are unchanged."
++    text: "`beet export -f json` prints one JSON array; csv and xml remain available."
+     evidence: runtime
+-  - id: no-held-in-export
+-    text: "`beet export` never includes a held track, in any format or with any flags (`-l`, `-a`, tag mode, file-path arguments). With `-a`, an album is left out when all of its tracks are held. There is no flag to include held tracks."
++  - id: includes-held
++    text: "`beet export` includes matching held tracks in library and tag modes, including direct file-path arguments. `-a` includes matching albums whose tracks are all held."
+     evidence: runtime
+ relations:
+-  - { type: requires, target: held-off-air, status: accepted }
+   - { type: constrains, target: docs-stay-true, status: observed }
+ ---
+-Why: the station website's "what's in our library" page (built by Tomas) loads
+-`beet export -l` every night, and his loader chokes on one big array once the library
+-is past a few thousand tracks. Source: [session 10](../sources/2026-12-04-session-10-owner.md).
++Tomas's nightly `beet export -l` once fed the station's public library page.
++The page is gone and its job has stopped. The station now uses the command in
++the library and keeps JSON lines as the default because the librarians are used
++to it. The public page was the reason for excluding held tracks from export.
++See [session 10](../sources/2026-12-04-session-10-owner.md) and the
++[website retirement decision](../sources/2026-12-05-station-website-retirement.md).
+ 
+-Export is public, not a librarian tool: "that page is the public, and held means out of
+-public view, so held tracks don't go in the export. i'd rather not have it hang on
+-somebody remembering a flag." So the gate is always on. Do not add an opt-out flag
+-without asking the owner. Source: [session 10](../sources/2026-12-04-session-10-owner.md).
+-Realization: `public_library_data` / `public_tag_data` in `beetsplug/export.py` fetch
+-through `on_air_items` / `on_air_albums`. The `info` plugin stays a librarian tool and
+-still sees held tracks.
+-
+-Candidate (agent decision, delegated by the owner in session 10): which fields go out is
+-unchanged. Paths and every other field are still exported. The website should pass `-i`
+-if it wants fewer fields. `hold_reason` cannot leak because held tracks are not exported.
++Export uses the same library and tag data collectors as `beet info`. A librarian
++can export a track while DJs and public tools continue to leave it out under
++[held-off-air](held-off-air.md). If the station adds a public catalog again, its
++data source must apply the public hold rule.
+diff --git a/.conceptor/sources/2026-12-05-station-website-retirement.md b/.conceptor/sources/2026-12-05-station-website-retirement.md
+new file mode 100644
+index 0000000..8c95f4c
+--- /dev/null
++++ b/.conceptor/sources/2026-12-05-station-website-retirement.md
+@@ -0,0 +1,11 @@
++# Station director, website retirement (2026-12-05)
++
++Origin: the station director's request and follow-up on retiring the website.
++
++## Request
++
++> We've scrapped the station website. The request page is gone, Tomas has shut down the nightly job and nothing is replacing it. Please bring the project up to date with that.
++
++## Accepted clarification
++
++> Yes. Export is just for us in the library now. Give us the held tracks back too. Keep one JSON object per line as the default, though. We're used to it. Keep the other formats as well. The rest of the station carries on as before.
+diff --git a/beets/library/holds.py b/beets/library/holds.py
+index 54ea4c7..3cfcac0 100644
+--- a/beets/library/holds.py
++++ b/beets/library/holds.py
+@@ -10,7 +10,7 @@ variable (YYYY-MM-DD) when it is set.
+ 
+ Rule for code that picks music for air or shows the library to the outside
+ world (``random``, ``play``, ``bpd``, ``aura``, ``web``, ``smartplaylist``,
+-``export``, and anything added later): fetch through :func:`on_air_items`,
++``ipfs``, and anything added later): fetch through :func:`on_air_items`,
+ :func:`on_air_albums` and :func:`on_air_album_items` (or AND in
+ :class:`OnAirItemQuery` / :class:`OnAirAlbumQuery`), and check
+ :func:`is_held` before handing out an item obtained any other way, e.g. by id.
+@@ -19,8 +19,8 @@ An album is on the air while at least one of its tracks is not held; its held
+ tracks are left out wherever the album's tracks are handed out.
+ 
+ Librarian commands (``ls``, ``modify``, ``move``, ``update``, ``write``,
+-``remove``, ``stats``, ``duplicates``, ...) keep using ``lib.items()`` /
+-``lib.albums()`` and see held tracks like any other.
++``remove``, ``stats``, ``duplicates``, ``export``, ...) keep using
++``lib.items()`` / ``lib.albums()`` and see held tracks like any other.
+ """
+ 
+ from __future__ import annotations
+diff --git a/beetsplug/export.py b/beetsplug/export.py
+index 1c2bb78..0d982e5 100644
+--- a/beetsplug/export.py
++++ b/beetsplug/export.py
+@@ -14,13 +14,10 @@ from xml.etree import ElementTree
+ import mediafile
+ 
+ from beets import ui
+-from beets.dbcore.query import PathQuery
+ from beets.dbcore.types import BasePathType
+ from beets.library.fields import TYPE_BY_FIELD
+-from beets.library.holds import is_held, on_air_albums, on_air_items
+ from beets.plugins import BeetsPlugin
+-from beets.util import normpath, syspath
+-from beetsplug.info import library_data_emitter, tag_data_emitter
++from beetsplug.info import library_data, tag_data
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Iterable, Iterator, Sequence
+@@ -28,43 +25,11 @@ if TYPE_CHECKING:
+     from beets.library import Library
+ 
+     from ._typing import JSONDict
+-    from .info import DataEmitter
+ 
+ Format = Literal["json", "jsonlines", "csv", "xml"]
+ VALID_FORMATS = get_args(Format)
+ 
+ 
+-def public_library_data(
+-    lib: Library, args: Sequence[str], album: bool = False
+-) -> Iterator[DataEmitter]:
+-    """Like ``info.library_data``, without held tracks (or albums whose
+-    tracks are all held). Export feeds the station's public library page.
+-    """
+-    objs = on_air_albums(lib, args) if album else on_air_items(lib, args)
+-    for obj in objs:
+-        yield library_data_emitter(obj)
+-
+-
+-def public_tag_data(
+-    lib: Library, args: Sequence[str], album: bool = False
+-) -> Iterator[DataEmitter]:
+-    """Like ``info.tag_data``, without held tracks. A file path argument
+-    that belongs to a held library track is skipped too.
+-    """
+-    query = []
+-    for arg in args:
+-        path = normpath(arg)
+-        if os.path.isfile(syspath(path)):
+-            if not any(is_held(i) for i in lib.items(PathQuery("path", path))):
+-                yield tag_data_emitter(path)
+-        else:
+-            query.append(arg)
+-
+-    if query:
+-        for item in on_air_items(lib, query):
+-            yield tag_data_emitter(item.path)
+-
+-
+ class ExportCLIOpts(Protocol):
+     library: bool | None
+     album: bool
+@@ -189,9 +154,9 @@ class ExportPlugin(BeetsPlugin):
+         )
+ 
+         if opts.library or opts.album:
+-            data_collector = public_library_data
++            data_collector = library_data
+         else:
+-            data_collector = public_tag_data
++            data_collector = tag_data
+ 
+         included_keys = []
+         for keys in opts.included_keys:
+diff --git a/docs/changelog.rst b/docs/changelog.rst
+index 7f6476c..5d8ee42 100644
+--- a/docs/changelog.rst
++++ b/docs/changelog.rst
+@@ -36,11 +36,9 @@ New features
+   audio facts (length, bitrate, format, sample rate, ...) of changed files. Only
+   fields named with ``-F`` are read from the files' tags (:ref:`update-cmd`).
+ 
+-- :doc:`plugins/export`: ``beet export`` now prints JSON lines (one JSON
+-  object per line) by default. Use ``-f json`` for the old single JSON array.
+-- :doc:`plugins/export`: ``beet export`` now leaves out held tracks (and albums
+-  whose tracks are all held), because it feeds the station's public library
+-  page.
++- :doc:`plugins/export`: ``beet export`` prints JSON lines (one JSON object per
++  line) by default. Use ``-f json`` for a single JSON array. Librarian exports
++  include matching held tracks and albums whose tracks are all held.
+ - :doc:`plugins/smartplaylist`: ``beet splupdate`` prints ``NAME: N tracks``
+   for each playlist file it writes.
+ - Two albums are now the same record only when album artist, album title *and*
+diff --git a/docs/plugins/export.rst b/docs/plugins/export.rst
+index e1ccfa9..76359de 100644
+--- a/docs/plugins/export.rst
++++ b/docs/plugins/export.rst
+@@ -22,10 +22,9 @@ to print information about your Beatles tracks as `JSON lines
+ <https://jsonlines.org/>`_: one JSON object per track, one per line. Use ``-f
+ json`` to get a single JSON array instead.
+ 
+-``export`` feeds the station's public library page, so it never includes held
+-tracks (see :ref:`hold-cmd`), whatever the format or flags. With ``-a``, an
+-album is left out when all of its tracks are held. Use ``beet held`` or ``beet
+-ls`` to see held tracks.
++``export`` is for the librarian. It includes matching :ref:`held tracks
++<hold-cmd>` in both tag and library modes. ``-a`` also includes matching
++albums whose tracks are all held. Keep exports for internal use.
+ 
+ Command-Line Options
+ --------------------
+diff --git a/docs/reference/cli.rst b/docs/reference/cli.rst
+index df6ef95..866abc0 100644
+--- a/docs/reference/cli.rst
++++ b/docs/reference/cli.rst
+@@ -461,8 +461,8 @@ What a hold does:
+   An album whose tracks are all held is left out too; for other albums only the
+   held tracks are left out.
+ - Everything else (``ls``, ``modify``, ``move``, ``update``, ``write``,
+-  ``remove``, ``stats``, ``duplicates``, ...) sees held tracks like any other
+-  track, so you can find and fix them.
++  ``remove``, ``stats``, ``duplicates``, ``export``, ...) sees held tracks like
++  any other track, so you can find and fix them.
+ - The hold lives in the beets database (the ``hold_reason`` and ``hold_until``
+   fields), not in the file. Players that read the music folder directly (Plex,
+   Kodi, a separate MPD, ...) do not know about holds.
+diff --git a/test/plugins/test_export.py b/test/plugins/test_export.py
+index 95ef29e..d8f5119 100644
+--- a/test/plugins/test_export.py
++++ b/test/plugins/test_export.py
+@@ -1,6 +1,7 @@
+ """Test the beets.export utilities associated with the export plugin."""
+ 
+ import json
++import os
+ import re  # used to test csv format
+ from xml.etree import ElementTree
+ from xml.etree.ElementTree import Element
+@@ -70,49 +71,35 @@ class ExportPluginTest(IOMixin, PluginTestCase):
+         item.hold_reason = reason
+         item.store()
+ 
+-    def test_held_tracks_left_out_of_library_export(self):
+-        kept = self.create_item()
++    def test_library_export_includes_held_tracks_and_their_library_fields(self):
++        available = self.create_item()
+         held = self.create_item()
+         self._hold(held)
+-        out = self.run_with_output("export", "-l")
+-        lines = [json.loads(line) for line in out.strip().splitlines()]
+-        assert [d["id"] for d in lines] == [str(kept.id)]
+-        assert "label asked us" not in out
+ 
+-    def test_held_tracks_left_out_of_every_format(self):
+-        self.create_item()
+-        held = self.create_item()
+-        self._hold(held)
+-        out = self.run_with_output("export", "-l", "-f", "json", "-i", "id")
+-        assert len(json.loads(out)) == 1
+-        out = self.run_with_output("export", "-f", "jsonlines", "-i", "title", "xartist")
+-        assert len(out.strip().splitlines()) == 1
++        out = self.run_with_output("export", "-l", "-i", "id,hold_reason")
++        records = {
++            record["id"]: record for record in map(json.loads, out.splitlines())
++        }
++        assert set(records) == {str(available.id), str(held.id)}
++        assert records[str(held.id)]["hold_reason"] == held.hold_reason
+ 
+-    def test_held_track_left_out_of_tag_export(self):
++    def test_tag_export_includes_held_track_by_query_and_file_path(self):
+         held = self.create_item()
+         self._hold(held)
+-        out = self.run_with_output("export", "xartist")
+-        assert out.strip() == ""
+-        # Naming the held file directly does not leak it either.
+-        out = self.run_with_output("export", held.path.decode())
+-        assert out.strip() == ""
+ 
+-    def test_fully_held_album_left_out_of_album_export(self):
++        for query in (held.artist, os.fsdecode(held.path)):
++            out = self.run_with_output("export", "-i", "title,album", query)
++            assert json.loads(out) == self.test_values
++
++    def test_album_export_includes_fully_held_album(self):
+         held_album = self.add_album_fixture()
+         for item in held_album.items():
+             self._hold(item)
+-        on_air = self.add_album_fixture()
+-        out = self.run_with_output("export", "-a", "-i", "id")
+-        ids = [json.loads(line)["id"] for line in out.strip().splitlines()]
+-        assert ids == [str(on_air.id)]
++        available_album = self.add_album_fixture()
+ 
+-    def test_unheld_track_comes_back(self):
+-        item = self.create_item()
+-        self._hold(item)
+-        del item["hold_reason"]
+-        item.store()
+-        out = self.run_with_output("export", "-l", "-i", "id")
+-        assert json.loads(out)["id"] == str(item.id)
++        out = self.run_with_output("export", "-a", "-i", "id")
++        ids = {json.loads(line)["id"] for line in out.splitlines()}
++        assert ids == {str(available_album.id), str(held_album.id)}
+ 
+     def test_csv_output(self):
+         item1 = self.create_item()

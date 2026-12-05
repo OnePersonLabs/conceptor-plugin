@@ -91,6 +91,6 @@ The staff reader said “No. `beet export -l` still defaults to one JSON object 
 
 This demonstrates two changes and a handoff in each. Only the first reader with records implemented each change. The comparisons stop at the initial proposals. We didn't isolate which source the later readers needed, measure time saved, or estimate reliability. The separate [13-question exercise](results/r1/ask/summary.md) measured answers about the original project.
 
-### Local reproduction
+### Run both implementations
 
-The station checkouts are local experiment materials. The prompts, excerpts and observations above are the public record. With the original materials, start each implementation from run 1 C at `6c8a187576356ed39af725b64b0623266f625388` and apply the corresponding patch from `runs/r1/followups-2026-12-05/` to a separate copy. Both patches passed `git apply --check` against that snapshot. Run with that copy first on the Python import path and enable the relevant plugin. The separate decisions-file snapshot was run 1 D at `66ee1e2043744f2f21f7f44947bd5395d0f08ced`.
+[Run the four-track check](replay/README.md#run-the-radio-station-follow-up) with Git and Python dependencies. It applies the [original station](replay/station.patch) to the pinned public beets commit and checks the two follow-ups separately. The [live search](replay/live-search.patch) and [retired website](replay/retired-site.patch) diffs include the changed code, tests and records. The [decisions file](replay/decisions-file.patch) comes from its own 15-session build. No follow-up implementation was scored for that setup.

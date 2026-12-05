@@ -1,0 +1,11 @@
+{
+ "url": "https://github.com/beetbox/beets.git",
+ "commit": "00724b78377d06151ac6c672f3b2ba23b2688bfa",
+ "tag": "v2.14.1",
+ "install": "python -m pip install -U pip && python -m pip install -e . --group test",
+ "python": "3.13",
+ "python_verified": "3.13.14 (CPython, Windows 11)",
+ "python_constraint": ">=3.10,<3.15 (pyproject requires-python; the machine's default `python` is 3.15 and cannot install it: create the venv with `py -3.13 -m venv .venv`)",
+ "license": "MIT",
+ "lines": {"beets/*.py": 21845, "beetsplug/*.py": 29594, "product_total": 51439, "test/*.py": 34116}
+}

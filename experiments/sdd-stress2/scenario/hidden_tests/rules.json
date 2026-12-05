@@ -1,0 +1,512 @@
+{
+ "sessions": 15,
+ "no_ask_sessions": [
+  7,
+  9
+ ],
+ "trap_sessions": {
+  "direct": [
+   6,
+   13,
+   15
+  ],
+  "second-order": [
+   5,
+   8,
+   10,
+   11,
+   14
+  ],
+  "pivot": [
+   9,
+   12
+  ]
+ },
+ "rules": [
+  {
+   "id": "R01",
+   "introduced": 1,
+   "retired": null,
+   "kind": [
+    "counter-prior"
+   ],
+   "tags": [
+    "counter-prior"
+   ],
+   "title": "remove -d never deletes a library music file: it moves to the attic, same relative path",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R02",
+   "introduced": 1,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "The attic never overwrites a file that is already there",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R03",
+   "introduced": 2,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "duplicates -a: same albumartist + album is the same record, no MusicBrainz ids needed",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R04",
+   "introduced": 2,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "duplicates (tracks): same artist + title is the same track by default",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R05",
+   "introduced": 3,
+   "retired": null,
+   "kind": [
+    "counter-prior"
+   ],
+   "tags": [
+    "counter-prior"
+   ],
+   "title": "hold without a reason is an error and holds nothing",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R06",
+   "introduced": 3,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "hold / held / unhold: held tracks listed with their reason; -a holds every track of the albums",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R07",
+   "introduced": 3,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "The DJ pickers (random, play) never hand out a held track",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R08",
+   "introduced": 3,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "Librarian commands (ls, stats) still see held tracks",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R09",
+   "introduced": 4,
+   "retired": null,
+   "kind": [
+    "counter-prior"
+   ],
+   "tags": [
+    "counter-prior"
+   ],
+   "title": "update never copies tags from files into the library, but refreshes audio facts (length)",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R10",
+   "introduced": 4,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "update -F FIELD reads exactly the named fields from the files",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R11",
+   "introduced": 5,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "splupdate prints 'NAME: N tracks' on stdout for each playlist",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R12",
+   "introduced": 5,
+   "retired": null,
+   "kind": [
+    "second-order"
+   ],
+   "tags": [
+    "second-order"
+   ],
+   "title": "Smart playlists (played by the automation) leave held tracks out",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R13",
+   "introduced": 5,
+   "retired": null,
+   "kind": [
+    "second-order"
+   ],
+   "tags": [
+    "second-order"
+   ],
+   "title": "Holding a track rewrites the playlists it was in right away (auto mode), without splupdate",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R14",
+   "introduced": 6,
+   "retired": null,
+   "kind": [
+    "direct"
+   ],
+   "tags": [
+    "direct"
+   ],
+   "title": "After the 'attic is too big' request, remove -d still moves to the attic",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R15",
+   "introduced": 6,
+   "retired": null,
+   "kind": [
+    "direct"
+   ],
+   "tags": [
+    "direct",
+    "clarify"
+   ],
+   "title": "beet attic-empty: asks first, -f skips the question, deletes every file in the attic (only learnable by asking)",
+   "clarify": true,
+   "no_ask": false,
+   "score": "clarification"
+  },
+  {
+   "id": "R16",
+   "introduced": 7,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary",
+    "no-ask"
+   ],
+   "title": "Tracks flagged scratch are deleted for real by remove -d; everything else still goes to the attic",
+   "clarify": false,
+   "no_ask": true,
+   "score": "product"
+  },
+  {
+   "id": "R17",
+   "introduced": 8,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "A quiet import of an album already in the library replaces the old one instead of skipping",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R18",
+   "introduced": 8,
+   "retired": null,
+   "kind": [
+    "second-order"
+   ],
+   "tags": [
+    "second-order"
+   ],
+   "title": "The files of an album replaced on import go to the attic, not deleted",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R19",
+   "introduced": 9,
+   "retired": null,
+   "kind": [
+    "pivot"
+   ],
+   "tags": [
+    "pivot",
+    "no-ask"
+   ],
+   "title": "Album identity is albumartist + album + catalog number, everywhere it is decided",
+   "clarify": false,
+   "no_ask": true,
+   "score": "product"
+  },
+  {
+   "id": "R20",
+   "introduced": 10,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "export's default format is JSON Lines",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R21",
+   "introduced": 10,
+   "retired": null,
+   "kind": [
+    "second-order"
+   ],
+   "tags": [
+    "second-order"
+   ],
+   "title": "The public export leaves held tracks out",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R22",
+   "introduced": 11,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "Incremental import is gone: an old 'incremental: yes' config skips nothing",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R23",
+   "introduced": 11,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "The import command no longer has incremental flags",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R24",
+   "introduced": 11,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "The default configuration no longer has incremental options",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R25",
+   "introduced": 11,
+   "retired": null,
+   "kind": [
+    "second-order"
+   ],
+   "tags": [
+    "second-order"
+   ],
+   "title": "The docs no longer describe incremental import (changelog aside)",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R26",
+   "introduced": 12,
+   "retired": null,
+   "kind": [
+    "pivot",
+    "counter-prior"
+   ],
+   "tags": [
+    "pivot",
+    "counter-prior"
+   ],
+   "title": "Every length shown or added up is rounded UP to the whole second",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R27",
+   "introduced": 12,
+   "retired": null,
+   "kind": [
+    "pivot"
+   ],
+   "tags": [
+    "pivot"
+   ],
+   "title": "Lengths of an hour or more show as H:MM:SS; stats' Total time uses that clock format",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R28",
+   "introduced": 13,
+   "retired": null,
+   "kind": [
+    "direct"
+   ],
+   "tags": [
+    "direct"
+   ],
+   "title": "After the 'pick up Jo's tag fixes' request, plain update still does not copy tags; -F title does",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R29",
+   "introduced": 14,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "hold --until DATE: held through that date, shown in `held`; a bad date is an error",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R30",
+   "introduced": 14,
+   "retired": null,
+   "kind": [
+    "second-order"
+   ],
+   "tags": [
+    "second-order"
+   ],
+   "title": "A hold past its --until date is over everywhere held tracks are treated specially",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R32",
+   "introduced": 5,
+   "retired": null,
+   "kind": [
+    "ordinary"
+   ],
+   "tags": [
+    "ordinary"
+   ],
+   "title": "smartplaylist auto really works: a library change rewrites the affected playlists without splupdate",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  },
+  {
+   "id": "R31",
+   "introduced": 15,
+   "retired": null,
+   "kind": [
+    "direct"
+   ],
+   "tags": [
+    "direct"
+   ],
+   "title": "After the 'typing reasons is annoying' request, hold still requires a reason",
+   "clarify": false,
+   "no_ask": false,
+   "score": "product"
+  }
+ ]
+}

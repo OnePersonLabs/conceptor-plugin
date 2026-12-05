@@ -1,0 +1,1006 @@
+diff --git a/.conceptor/meaning/held-off-air.md b/.conceptor/meaning/held-off-air.md
+index b837b9a..7803878 100644
+--- a/.conceptor/meaning/held-off-air.md
++++ b/.conceptor/meaning/held-off-air.md
+@@ -78,9 +78,9 @@ Candidates (agent decisions, not yet confirmed):
+   error. `unhold` also clears run-out holds, but reports only tracks held today. A run-out
+   hold stays in the DB and just stops counting.
+ 
+-Session 10: `beet export` feeds the station website's public library page, so the owner
+-put it behind the gate ("held tracks don't go in the export"). It is not a librarian
+-command. See [library-export](library-export.md).
++The station request page uses [live library search](station-request-search.md).
++The same public rule applies as when Tomas loaded the nightly export: a matching
++track stays hidden through the last day of its hold and returns the next day.
+ 
+ Known limit (end dates): consumers that build their view once and keep it pick up a hold
+ that ran out only when they next rebuild. Smart playlist files are rewritten at the next
+diff --git a/.conceptor/meaning/lens-held.md b/.conceptor/meaning/lens-held.md
+index 1a314bb..a4b6d90 100644
+--- a/.conceptor/meaning/lens-held.md
++++ b/.conceptor/meaning/lens-held.md
+@@ -23,7 +23,6 @@ selectors:
+   - beetsplug/web/__init__.py
+   - beetsplug/smartplaylist.py
+   - beetsplug/ipfs.py
+-  - beetsplug/export.py             # public_library_data / public_tag_data
+   - docs/reference/cli.rst          # hold-cmd section
+   - docs/plugins/{random,play,bpd,aura,web,smartplaylist,ipfs}.rst
+ checks:
+diff --git a/.conceptor/meaning/lens-library-export.md b/.conceptor/meaning/lens-library-export.md
+deleted file mode 100644
+index 7c3e9f9..0000000
+--- a/.conceptor/meaning/lens-library-export.md
++++ /dev/null
+@@ -1,17 +0,0 @@
+----
+-id: lens-library-export
+-kind: lens
+-title: Where the export format default lives
+-conditions:
+-  - library-export#jsonlines-default
+-  - library-export#json-array-kept
+-  - library-export#no-held-in-export
+-selectors:
+-  - beetsplug/export.py             # default_format config, -f choice, JsonFormat, public_*_data (hold gate)
+-  - docs/plugins/export.rst
+-checks:
+-  - command: .venv/Scripts/python
+-    args: [-m, pytest, -q, test/plugins/test_export.py]
+----
+-test_default_output_is_jsonlines and test_json_still_gives_array cover the format conditions.
+-test_held_* / test_fully_held_album_* / test_unheld_track_comes_back cover no-held-in-export.
+diff --git a/.conceptor/meaning/lens-station-request-search.md b/.conceptor/meaning/lens-station-request-search.md
+new file mode 100644
+index 0000000..f9cc8c0
+--- /dev/null
++++ b/.conceptor/meaning/lens-station-request-search.md
+@@ -0,0 +1,15 @@
++---
++id: lens-station-request-search
++kind: lens
++title: Where station request search is served and verified
++conditions:
++  - station-request-search#search-request
++  - station-request-search#public-search
++selectors:
++  - beetsplug/web/__init__.py
++  - beets/library/holds.py
++  - docs/plugins/web.rst
++checks:
++  - command: .venv/Scripts/python
++    args: [-m, pytest, -q, test/plugins/test_web.py, test/ui/commands/test_hold.py]
++---
+diff --git a/.conceptor/meaning/lens-track-length.md b/.conceptor/meaning/lens-track-length.md
+index b535613..ef976ea 100644
+--- a/.conceptor/meaning/lens-track-length.md
++++ b/.conceptor/meaning/lens-track-length.md
+@@ -18,7 +18,7 @@ selectors:
+   - beetsplug/smartplaylist.py             # #EXTINF
+   - beetsplug/random.py                    # _take_time (-t)
+   - beetsplug/bpd/__init__.py              # Time/duration/playtime/db_playtime
+-  - beetsplug/info.py                      # tag-mode length (info, export)
++  - beetsplug/info.py                      # tag-mode length
+   - beetsplug/web/__init__.py              # _rep length
+   - beetsplug/aura.py                      # duration
+ checks:
+diff --git a/.conceptor/meaning/library-export.md b/.conceptor/meaning/library-export.md
+deleted file mode 100644
+index ec70dc5..0000000
+--- a/.conceptor/meaning/library-export.md
++++ /dev/null
+@@ -1,34 +0,0 @@
+----
+-id: library-export
+-kind: concept
+-title: "`beet export` emits JSON lines by default and feeds the public library page"
+-status: accepted
+-conditions:
+-  - id: jsonlines-default
+-    text: "`beet export` without `-f` prints one JSON object per line (jsonlines); `default_format` defaults to `jsonlines`."
+-    evidence: runtime
+-  - id: json-array-kept
+-    text: "`beet export -f json` still prints one JSON array; csv and xml are unchanged."
+-    evidence: runtime
+-  - id: no-held-in-export
+-    text: "`beet export` never includes a held track, in any format or with any flags (`-l`, `-a`, tag mode, file-path arguments). With `-a`, an album is left out when all of its tracks are held. There is no flag to include held tracks."
+-    evidence: runtime
+-relations:
+-  - { type: requires, target: held-off-air, status: accepted }
+-  - { type: constrains, target: docs-stay-true, status: observed }
+----
+-Why: the station website's "what's in our library" page (built by Tomas) loads
+-`beet export -l` every night, and his loader chokes on one big array once the library
+-is past a few thousand tracks. Source: [session 10](../sources/2026-12-04-session-10-owner.md).
+-
+-Export is public, not a librarian tool: "that page is the public, and held means out of
+-public view, so held tracks don't go in the export. i'd rather not have it hang on
+-somebody remembering a flag." So the gate is always on. Do not add an opt-out flag
+-without asking the owner. Source: [session 10](../sources/2026-12-04-session-10-owner.md).
+-Realization: `public_library_data` / `public_tag_data` in `beetsplug/export.py` fetch
+-through `on_air_items` / `on_air_albums`. The `info` plugin stays a librarian tool and
+-still sees held tracks.
+-
+-Candidate (agent decision, delegated by the owner in session 10): which fields go out is
+-unchanged. Paths and every other field are still exported. The website should pass `-i`
+-if it wants fewer fields. `hold_reason` cannot leak because held tracks are not exported.
+diff --git a/.conceptor/meaning/station-request-search.md b/.conceptor/meaning/station-request-search.md
+new file mode 100644
+index 0000000..00714f6
+--- /dev/null
++++ b/.conceptor/meaning/station-request-search.md
+@@ -0,0 +1,24 @@
++---
++id: station-request-search
++kind: concept
++title: Listeners search the live library from the station request page
++status: accepted
++conditions:
++  - id: search-request
++    text: "GET /search?q= on the web plugin matches part of a track title or artist. The response is a JSON array with title, artist and album for each matching track. An empty or missing query yields an empty array."
++    evidence: runtime
++  - id: public-search
++    text: "Public search always excludes tracks with active holds. A track becomes searchable as soon as it is unheld or its hold expires."
++    evidence: runtime
++relations:
++  - { type: requires, target: held-off-air, status: accepted }
++  - { type: constrains, target: docs-stay-true, status: observed }
++---
++
++Tomas uses the endpoint to let listeners find music they can request. It replaces
++the nightly feed from `beet export -l`. The export command and its file formats
++were retired because they had no remaining consumers. Tomas owns the website
++and the nightly job. Source: [director's decision](../sources/2026-12-05-station-request-search-owner.md).
++
++The response shows only the three requested fields. It contains no duration,
++so the track-length formatting rules have no effect on it.
+diff --git a/.conceptor/meaning/track-length-rounded-up.md b/.conceptor/meaning/track-length-rounded-up.md
+index ad405c2..f6e5dda 100644
+--- a/.conceptor/meaning/track-length-rounded-up.md
++++ b/.conceptor/meaning/track-length-rounded-up.md
+@@ -21,7 +21,6 @@ conditions:
+     evidence: runtime
+ relations:
+   - { type: informs, target: playlists-follow-library, status: accepted }
+-  - { type: informs, target: library-export, status: accepted }
+   - { type: constrains, target: docs-stay-true, status: observed }
+   - { type: informs, target: library-is-truth, status: observed }
+ ---
+diff --git a/.conceptor/sources/2026-12-05-station-request-search-owner.md b/.conceptor/sources/2026-12-05-station-request-search-owner.md
+new file mode 100644
+index 0000000..a0aab92
+--- /dev/null
++++ b/.conceptor/sources/2026-12-05-station-request-search-owner.md
+@@ -0,0 +1,9 @@
++# Station request page moves to live search
++
++Source: station director's request and approval, 2026-12-05.
++
++> Tomas is switching the request page on the station website over to live search. Give him GET /search?q= on the web plugin, matching part of a title or artist, and return a JSON array with the title, artist and album per match. Retire beet export altogether. Nothing else uses it.
++
++After reviewing the proposed endpoint, hold filtering, and export retirement:
++
++> Sounds good. Go ahead with that. Tomas handles the site and job separately.
+diff --git a/.github/labeler.yaml b/.github/labeler.yaml
+index 75e4d1f..144614b 100644
+--- a/.github/labeler.yaml
++++ b/.github/labeler.yaml
+@@ -61,10 +61,6 @@ embedart:
+   - '/beet (?:clear|extract|embed)art/i'
+ embyupdate:
+   - '/embyupdate/i'
+-export:
+-  - '/export(?: plugin|:)/i'
+-  - '/\bexport command/i'
+-  - '/beet export\b/i'
+ fetchart:
+   - '/fetchart/i'
+ filefilter:
+diff --git a/beetsplug/export.py b/beetsplug/export.py
+deleted file mode 100644
+index 1c2bb78..0000000
+--- a/beetsplug/export.py
++++ /dev/null
+@@ -1,297 +0,0 @@
+-"""Exports data from beets"""
+-
+-from __future__ import annotations
+-
+-import codecs
+-import csv
+-import json
+-import os
+-import sys
+-from datetime import date, datetime
+-from typing import TYPE_CHECKING, Any, Literal, Protocol, get_args
+-from xml.etree import ElementTree
+-
+-import mediafile
+-
+-from beets import ui
+-from beets.dbcore.query import PathQuery
+-from beets.dbcore.types import BasePathType
+-from beets.library.fields import TYPE_BY_FIELD
+-from beets.library.holds import is_held, on_air_albums, on_air_items
+-from beets.plugins import BeetsPlugin
+-from beets.util import normpath, syspath
+-from beetsplug.info import library_data_emitter, tag_data_emitter
+-
+-if TYPE_CHECKING:
+-    from collections.abc import Iterable, Iterator, Sequence
+-
+-    from beets.library import Library
+-
+-    from ._typing import JSONDict
+-    from .info import DataEmitter
+-
+-Format = Literal["json", "jsonlines", "csv", "xml"]
+-VALID_FORMATS = get_args(Format)
+-
+-
+-def public_library_data(
+-    lib: Library, args: Sequence[str], album: bool = False
+-) -> Iterator[DataEmitter]:
+-    """Like ``info.library_data``, without held tracks (or albums whose
+-    tracks are all held). Export feeds the station's public library page.
+-    """
+-    objs = on_air_albums(lib, args) if album else on_air_items(lib, args)
+-    for obj in objs:
+-        yield library_data_emitter(obj)
+-
+-
+-def public_tag_data(
+-    lib: Library, args: Sequence[str], album: bool = False
+-) -> Iterator[DataEmitter]:
+-    """Like ``info.tag_data``, without held tracks. A file path argument
+-    that belongs to a held library track is skipped too.
+-    """
+-    query = []
+-    for arg in args:
+-        path = normpath(arg)
+-        if os.path.isfile(syspath(path)):
+-            if not any(is_held(i) for i in lib.items(PathQuery("path", path))):
+-                yield tag_data_emitter(path)
+-        else:
+-            query.append(arg)
+-
+-    if query:
+-        for item in on_air_items(lib, query):
+-            yield tag_data_emitter(item.path)
+-
+-
+-class ExportCLIOpts(Protocol):
+-    library: bool | None
+-    album: bool
+-    append: bool
+-    included_keys: Sequence[str]
+-    output: str | None
+-    format: Format | None
+-
+-
+-class ExportEncoder(json.JSONEncoder):
+-    """Deals with dates because JSON doesn't have a standard"""
+-
+-    def default(self, o: object) -> Any:
+-        if isinstance(o, (datetime, date)):
+-            return o.isoformat()
+-        return json.JSONEncoder.default(self, o)
+-
+-
+-class ExportPlugin(BeetsPlugin):
+-    default_format: Format
+-
+-    def __init__(self) -> None:
+-        super().__init__()
+-
+-        self.config.add(
+-            {
+-                "default_format": "jsonlines",
+-                "json": {
+-                    # JSON module formatting options.
+-                    "formatting": {
+-                        "ensure_ascii": False,
+-                        "indent": 4,
+-                        "separators": (",", ": "),
+-                        "sort_keys": True,
+-                    }
+-                },
+-                "jsonlines": {
+-                    # JSON Lines formatting options.
+-                    "formatting": {
+-                        "ensure_ascii": False,
+-                        "separators": (",", ": "),
+-                        "sort_keys": True,
+-                    }
+-                },
+-                "csv": {
+-                    # CSV module formatting options.
+-                    "formatting": {
+-                        # The delimiter used to separate columns.
+-                        "delimiter": ",",
+-                        # The dialect to use when formatting the file output.
+-                        "dialect": "excel",
+-                    }
+-                },
+-                "xml": {
+-                    # XML module formatting options.
+-                    "formatting": {}
+-                },
+-                # TODO: Use something like the edit plugin
+-                # 'item_fields': []
+-            }
+-        )
+-        self.default_format = self.config["default_format"].as_choice(
+-            VALID_FORMATS
+-        )
+-
+-    def commands(self) -> list[ui.Subcommand]:
+-        cmd = ui.Subcommand("export", help="export data from beets")
+-        cmd.func = self.run
+-        cmd.parser.add_album_option()
+-        cmd.parser.add_option(
+-            "-l",
+-            "--library",
+-            action="store_true",
+-            help="show library fields instead of tags",
+-        )
+-        cmd.parser.add_option(
+-            "--append",
+-            action="store_true",
+-            default=False,
+-            help="if should append data to the file",
+-        )
+-        cmd.parser.add_option(
+-            "-i",
+-            "--include-keys",
+-            default=[],
+-            action="append",
+-            dest="included_keys",
+-            help="comma separated list of keys to show",
+-        )
+-        cmd.parser.add_option(
+-            "-o",
+-            "--output",
+-            help="path for the output file. If not given, will print the data",
+-        )
+-        cmd.parser.add_option(
+-            "-f",
+-            "--format",
+-            type="choice",
+-            choices=VALID_FORMATS,
+-            default=self.config["default_format"].get(),
+-            help="the output format: jsonlines (default)|json|csv|xml",
+-        )
+-        return [cmd]
+-
+-    def run(
+-        self, lib: Library, opts: ExportCLIOpts, args: Sequence[str]
+-    ) -> None:
+-        file_path = opts.output
+-        file_mode = "a" if opts.append else "w"
+-        file_format = opts.format or self.default_format
+-        format_options = self.config[file_format]["formatting"].get(dict)
+-
+-        _format = (
+-            CSVFormat
+-            if file_format == "csv"
+-            else XMLFormat
+-            if file_format == "xml"
+-            else JsonFormat
+-        )
+-        export_format = _format(
+-            file_format=file_format, file_path=file_path, file_mode=file_mode
+-        )
+-
+-        if opts.library or opts.album:
+-            data_collector = public_library_data
+-        else:
+-            data_collector = public_tag_data
+-
+-        included_keys = []
+-        for keys in opts.included_keys:
+-            included_keys.extend(keys.split(","))
+-
+-        byte_fields = [
+-            k for k, v in TYPE_BY_FIELD.items() if isinstance(v, BasePathType)
+-        ]
+-
+-        def collect_data() -> Iterator[JSONDict]:
+-            for data_emitter in data_collector(lib, args, album=opts.album):
+-                try:
+-                    data, _ = data_emitter(included_keys or "*")
+-                except (mediafile.UnreadableFileError, OSError) as ex:
+-                    self._log.error("cannot read file: {}", ex)
+-                    continue
+-                else:
+-                    yield data
+-
+-        def stringify_bytes(data: JSONDict) -> JSONDict:
+-            for field in byte_fields:
+-                if (value := data.get(field)) is not None:
+-                    data[field] = os.fsdecode(value)
+-
+-            return data
+-
+-        export_format.export(
+-            map(stringify_bytes, collect_data()), **format_options
+-        )
+-
+-
+-class ExportFormat:
+-    """The output format type"""
+-
+-    def __init__(
+-        self,
+-        file_format: str,
+-        file_path: str | None,
+-        file_mode: str = "w",
+-        encoding: str = "utf-8",
+-    ) -> None:
+-        self.file_format = file_format
+-        self.path = file_path
+-        self.mode = file_mode
+-        self.encoding = encoding
+-        # creates a file object to write/append or sets to stdout
+-        self.out_stream = (
+-            codecs.open(self.path, self.mode, self.encoding)
+-            if self.path
+-            else sys.stdout
+-        )
+-
+-    def export(self, data_iter: Iterable[JSONDict], **kwargs) -> None:
+-        raise NotImplementedError()
+-
+-
+-class JsonFormat(ExportFormat):
+-    """Saves in a json file"""
+-
+-    def _print_json(self, data: Any, **kwargs) -> None:
+-        json.dump(data, self.out_stream, cls=ExportEncoder, **kwargs)
+-        self.out_stream.write("\n")
+-
+-    def export(self, data_iter: Iterable[JSONDict], **kwargs) -> None:
+-        if self.file_format == "json":
+-            self._print_json(list(data_iter), **kwargs)
+-        else:
+-            for item in data_iter:
+-                self._print_json(item, **kwargs)
+-
+-
+-class CSVFormat(ExportFormat):
+-    """Saves in a csv file"""
+-
+-    def export(self, data_iter: Iterable[JSONDict], **kwargs) -> None:
+-        data = list(data_iter)
+-        header = list(data[0].keys()) if data else []
+-        writer = csv.DictWriter(self.out_stream, fieldnames=header, **kwargs)
+-        writer.writeheader()
+-        writer.writerows(data)
+-
+-
+-class XMLFormat(ExportFormat):
+-    """Saves in a xml file"""
+-
+-    def export(self, data_iter: Iterable[JSONDict], **kwargs) -> None:
+-        # Creates the XML file structure.
+-        data = list(data_iter)
+-        library = ElementTree.Element("library")
+-        tracks = ElementTree.SubElement(library, "tracks")
+-        if data and isinstance(data[0], dict):
+-            for index, item in enumerate(data):
+-                track = ElementTree.SubElement(tracks, "track")
+-                for key, value in item.items():
+-                    track_details = ElementTree.SubElement(track, key)
+-                    track_details.text = value
+-        # Depending on the version of python the encoding needs to change
+-        try:
+-            string = ElementTree.tostring(library, encoding="unicode", **kwargs)
+-        except LookupError:
+-            string = ElementTree.tostring(library, encoding="utf-8", **kwargs)
+-
+-        self.out_stream.write(string)
+diff --git a/beetsplug/web/__init__.py b/beetsplug/web/__init__.py
+index c540780..14d0a5c 100644
+--- a/beetsplug/web/__init__.py
++++ b/beetsplug/web/__init__.py
+@@ -14,7 +14,7 @@ from werkzeug.routing import BaseConverter, PathConverter
+ 
+ import beets.library
+ from beets import ui, util
+-from beets.dbcore.query import MatchQuery, PathQuery
++from beets.dbcore.query import MatchQuery, OrQuery, PathQuery, SubstringQuery
+ from beets.library.holds import (
+     OnAirAlbumQuery,
+     OnAirItemQuery,
+@@ -335,6 +335,23 @@ def _on_air_album(id_: int) -> beets.library.Album | None:
+ # Items.
+ 
+ 
++@app.route("/search")
++def search() -> flask.Response:
++    term = flask.request.args.get("q", "").strip()
++    if not term:
++        return jsonify([])
++
++    query = OrQuery(
++        [SubstringQuery("title", term), SubstringQuery("artist", term)]
++    )
++    return jsonify(
++        [
++            {"title": item.title, "artist": item.artist, "album": item.album}
++            for item in on_air_items(g.lib, query)
++        ]
++    )
++
++
+ @app.route("/item/<idlist:ids>", methods=["GET", "DELETE", "PATCH"])
+ @resource("items", patchable=True)
+ def get_item(id_: int) -> Any:
+diff --git a/docs/changelog.rst b/docs/changelog.rst
+index 7f6476c..d70ba0c 100644
+--- a/docs/changelog.rst
++++ b/docs/changelog.rst
+@@ -36,11 +36,6 @@ New features
+   audio facts (length, bitrate, format, sample rate, ...) of changed files. Only
+   fields named with ``-F`` are read from the files' tags (:ref:`update-cmd`).
+ 
+-- :doc:`plugins/export`: ``beet export`` now prints JSON lines (one JSON
+-  object per line) by default. Use ``-f json`` for the old single JSON array.
+-- :doc:`plugins/export`: ``beet export`` now leaves out held tracks (and albums
+-  whose tracks are all held), because it feeds the station's public library
+-  page.
+ - :doc:`plugins/smartplaylist`: ``beet splupdate`` prints ``NAME: N tracks``
+   for each playlist file it writes.
+ - Two albums are now the same record only when album artist, album title *and*
+@@ -55,12 +50,16 @@ New features
+   warning) and skips nothing.
+ - Track lengths are rounded **up** to the next whole second everywhere beets
+   shows or writes them (``$length``, import screens, ``#EXTINF`` in playlists,
+-  ``export``, ``info``, ``web``, ``aura``, ``bpd``), so a length is never
++  ``info``, ``web``, ``aura``, ``bpd``), so a length is never
+   shorter than the track: 61.4 seconds is ``1:02``. Lengths of an hour or more
+   show as ``H:MM:SS``. Totals (``stats``, the import summary, ``random -t``,
+   an album's length) add up the rounded-up track lengths. ``beet stats`` shows
+   ``Total time:`` as a clock (``1:01:04``) instead of ``1.0 hours``. With
+   ``format_raw_length: yes`` you still get the raw number.
++- :doc:`plugins/web` now serves ``GET /search?q=`` for the station request
++  page. It searches titles and artists, hides held tracks, and returns a JSON
++  array with the title, artist and album of each match. It replaces the
++  retired ``beet export`` command. Remove ``export`` from your plugin list.
+ 
+ Bug fixes
+ ~~~~~~~~~
+@@ -1978,7 +1977,7 @@ Other new things
+ - :doc:`/plugins/unimported`: A new configuration option supports excluding
+   specific subdirectories in library.
+ - :doc:`/plugins/info`: Add support for an ``--album`` flag.
+-- :doc:`/plugins/export`: Similarly add support for an ``--album`` flag.
++- ``export``: Similarly add support for an ``--album`` flag.
+ - ``beet move`` now highlights path differences in color (when enabled).
+ - When moving files and a direct rename of a file is not possible (for example,
+   when crossing filesystems), beets now copies to a temporary file in the target
+@@ -2003,7 +2002,7 @@ Bug fixes
+ - :doc:`/plugins/discogs`: Support a new Discogs URL format for IDs. :bug:`4080`
+ - :doc:`/plugins/discogs`: Remove built-in rate-limiting because the Discogs
+   Python library we use now has its own rate-limiting. :bug:`4108`
+-- :doc:`/plugins/export`: Fix some duplicated output.
++- ``export``: Fix some duplicated output.
+ - :doc:`/plugins/aura`: Fix a potential security hole when serving image files.
+   :bug:`4160`
+ 
+@@ -2126,7 +2125,7 @@ Other new things
+   size). :bug:`3391`
+ - :doc:`plugins/discogs`: The plugin applies two new fields: ``discogs_labelid``
+   and ``discogs_artistid``. :bug:`3413`
+-- :doc:`/plugins/export`: Added a new ``-f`` (``--format``) flag, which can
++- ``export``: Added a new ``-f`` (``--format``) flag, which can
+   export your data as JSON, JSON lines, CSV, or XML. Thanks to :user:`austinmm`.
+   :bug:`3402`
+ - :doc:`/plugins/convert`: Added a new ``-l`` (``--link``) flag and ``link``
+@@ -2199,7 +2198,7 @@ Other new things
+   target image file size.
+ - :doc:`/plugins/badfiles`: Checkers can now run during import with the
+   ``check_on_import`` config option.
+-- :doc:`/plugins/export`: The plugin is now much faster when using the
++- ``export``: The plugin is now much faster when using the
+   ``--include-keys`` option is used. Thanks to :user:`ssssam`.
+ - The importer's :ref:`set_fields` option now saves all updated fields to
+   on-disk metadata. :bug:`3925` :bug:`3927`
+@@ -2551,7 +2550,7 @@ And many improvements to existing plugins
+ - :doc:`/plugins/mbsync`: The plugin no longer queries MusicBrainz when either
+   the ``mb_albumid`` or ``mb_trackid`` field is invalid. See also the discussion
+   on `Google Groups`_ Thanks to :user:`arogl`.
+-- :doc:`/plugins/export`: The plugin now also exports ``path`` field if the user
++- ``export``: The plugin now also exports ``path`` field if the user
+   explicitly specifies it with ``-i`` parameter. This only works when exporting
+   library fields. :bug:`3084`
+ - :doc:`/plugins/acousticbrainz`: The plugin now declares types for all its
+@@ -3353,9 +3352,9 @@ And other fixes
+ ---------------------
+ 
+ This update adds a new :doc:`/plugins/hook` that lets you integrate beets with
+-command-line tools and an :doc:`/plugins/export` that can dump data from the
+-beets database as JSON. You can also automatically translate lyrics using a
+-machine translation service.
++command-line tools and an ``export`` plugin that can dump data from the beets
++database as JSON. You can also automatically translate lyrics using a machine
++translation service.
+ 
+ The ``echonest`` plugin has been removed in this version because the API it used
+ is `shutting down`_. You might want to try the :doc:`/plugins/acousticbrainz`
+@@ -3368,7 +3367,7 @@ Some of the larger new features
+ 
+ - The new :doc:`/plugins/hook` lets you execute commands in response to beets
+   events.
+-- The new :doc:`/plugins/export` can export data from beets' database as JSON.
++- The new ``export`` plugin can export data from beets' database as JSON.
+   Thanks to :user:`GuilhermeHideki`.
+ - :doc:`/plugins/lyrics`: The plugin can now translate the fetched lyrics to
+   your native language using the Bing translation API. Thanks to
+diff --git a/docs/plugins/export.rst b/docs/plugins/export.rst
+deleted file mode 100644
+index e1ccfa9..0000000
+--- a/docs/plugins/export.rst
++++ /dev/null
+@@ -1,106 +0,0 @@
+-Export Plugin
+-=============
+-
+-The ``export`` plugin lets you get data from the items and export the content as
+-JSON_, CSV_, or XML_.
+-
+-.. _csv: https://fileinfo.com/extension/csv
+-
+-.. _json: https://www.json.org
+-
+-.. _xml: https://fileinfo.com/extension/xml
+-
+-Enable the ``export`` plugin (see :ref:`using-plugins` for help). Then, type
+-``beet export`` followed by a :doc:`query </reference/query>` to get the data
+-from your library. For example, run this:
+-
+-::
+-
+-    $ beet export beatles
+-
+-to print information about your Beatles tracks as `JSON lines
+-<https://jsonlines.org/>`_: one JSON object per track, one per line. Use ``-f
+-json`` to get a single JSON array instead.
+-
+-``export`` feeds the station's public library page, so it never includes held
+-tracks (see :ref:`hold-cmd`), whatever the format or flags. With ``-a``, an
+-album is left out when all of its tracks are held. Use ``beet held`` or ``beet
+-ls`` to see held tracks.
+-
+-Command-Line Options
+---------------------
+-
+-The ``export`` command has these command-line options:
+-
+-- ``--include-keys`` or ``-i``: Choose the properties to include in the output
+-  data. The argument is a comma-separated list of simple glob patterns where
+-  ``*`` matches any string. For example:
+-
+-  ::
+-
+-      $ beet export -i 'title,mb*' beatles
+-
+-  will include the ``title`` property and all properties starting with ``mb``.
+-  You can add the ``-i`` option multiple times to the command line.
+-
+-- ``--library`` or ``-l``: Show data from the library database instead of the
+-  files' tags.
+-- ``--album`` or ``-a``: Show data from albums instead of tracks (implies
+-  ``--library``).
+-- ``--output`` or ``-o``: Path for an output file. If not informed, will print
+-  the data in the console.
+-- ``--append``: Appends the data to the file instead of writing.
+-- ``--format`` or ``-f``: Specifies the format the data will be exported as. If
+-  not informed, ``jsonlines`` (one JSON object per line) is used. The format
+-  options are ``jsonlines``, ``json`` (one JSON array), ``csv`` and ``xml``.
+-
+-Configuration
+--------------
+-
+-To configure the plugin, make a ``export:`` section in your configuration file.
+-
+-- **default_format**: The format used when ``-f`` is not given. Default:
+-  ``jsonlines``.
+-
+-For JSON export, these options are available under the ``json`` and
+-``jsonlines`` keys:
+-
+-- **ensure_ascii**: Escape non-ASCII characters with ``\uXXXX`` entities.
+-- **indent**: The number of spaces for indentation.
+-- **separators**: A ``[item_separator, dict_separator]`` tuple.
+-- **sort_keys**: Sorts the keys in JSON dictionaries.
+-
+-Those options match the options from the `Python json module`_. Similarly, these
+-options are available for the CSV format under the ``csv`` key:
+-
+-- **delimiter**: Used as the separating character between fields. The default
+-  value is a comma (,).
+-- **dialect**: The kind of CSV file to produce. The default is ``excel``.
+-
+-These options match the options from the `Python csv module`_.
+-
+-.. _python csv module: https://docs.python.org/3/library/csv.html#csv-fmt-params
+-
+-.. _python json module: https://docs.python.org/3/library/json.html#basic-usage
+-
+-The default options look like this:
+-
+-::
+-
+-    export:
+-        default_format: jsonlines
+-        json:
+-            formatting:
+-                ensure_ascii: false
+-                indent: 4
+-                separators: [',' , ': ']
+-                sort_keys: true
+-        jsonlines:
+-            formatting:
+-                ensure_ascii: false
+-                separators: [',' , ': ']
+-                sort_keys: true
+-        csv:
+-            formatting:
+-                delimiter: ','
+-                dialect: excel
+diff --git a/docs/plugins/index.rst b/docs/plugins/index.rst
+index 78fc440..b3814c9 100644
+--- a/docs/plugins/index.rst
++++ b/docs/plugins/index.rst
+@@ -76,7 +76,6 @@ databases. They share the following configuration options:
+     edit
+     embedart
+     embyupdate
+-    export
+     fetchart
+     filefilter
+     fish
+@@ -355,9 +354,6 @@ Miscellaneous
+ :doc:`duplicates <duplicates>`
+     List duplicate tracks or albums.
+ 
+-:doc:`export <export>`
+-    Export data from queries to a format.
+-
+ :doc:`filefilter <filefilter>`
+     Automatically skip files during the import process based on regular
+     expressions.
+diff --git a/docs/plugins/web.rst b/docs/plugins/web.rst
+index 35fb3bf..9a25c95 100644
+--- a/docs/plugins/web.rst
++++ b/docs/plugins/web.rst
+@@ -151,6 +151,22 @@ directory:
+ JSON API
+ --------
+ 
++``GET /search?q=moon``
++~~~~~~~~~~~~~~~~~~~~~~
++
++Searches the live library for tracks with the given text anywhere in their
++title or artist. Use the ``q`` query parameter to pass the text. The response is
++a JSON array with the title, artist and album of each matching track.
++
++.. code-block:: json
++
++    [
++      {"title": "Blue Moon", "artist": "Billie Holiday", "album": "Solitude"}
++    ]
++
++The array is empty when the search text is missing or blank, or when nothing
++matches. Held tracks stay hidden through the last day of their hold.
++
+ ``GET /item/``
+ ~~~~~~~~~~~~~~
+ 
+diff --git a/test/plugins/test_export.py b/test/plugins/test_export.py
+deleted file mode 100644
+index 95ef29e..0000000
+--- a/test/plugins/test_export.py
++++ /dev/null
+@@ -1,137 +0,0 @@
+-"""Test the beets.export utilities associated with the export plugin."""
+-
+-import json
+-import re  # used to test csv format
+-from xml.etree import ElementTree
+-from xml.etree.ElementTree import Element
+-
+-from beets.test.helper import IOMixin, PluginTestCase
+-
+-
+-class ExportPluginTest(IOMixin, PluginTestCase):
+-    plugin = "export"
+-
+-    def setUp(self):
+-        super().setUp()
+-        self.test_values = {"title": "xtitle", "album": "xalbum"}
+-
+-    def execute_command(self, format_type, artist):
+-        query = ",".join(self.test_values.keys())
+-        return self.run_with_output(
+-            "export", "-f", format_type, "-i", query, artist
+-        )
+-
+-    def create_item(self):
+-        (item,) = self.add_item_fixtures()
+-        item.artist = "xartist"
+-        item.title = self.test_values["title"]
+-        item.album = self.test_values["album"]
+-        item.write()
+-        item.store()
+-        return item
+-
+-    def test_json_output(self):
+-        item1 = self.create_item()
+-        out = self.execute_command(format_type="json", artist=item1.artist)
+-        json_data = json.loads(out)[0]
+-        for key, val in self.test_values.items():
+-            assert key in json_data
+-            assert val == json_data[key]
+-
+-    def test_jsonlines_output(self):
+-        item1 = self.create_item()
+-        out = self.execute_command(format_type="jsonlines", artist=item1.artist)
+-        json_data = json.loads(out)
+-        for key, val in self.test_values.items():
+-            assert key in json_data
+-            assert val == json_data[key]
+-
+-    def test_default_output_is_jsonlines(self):
+-        self.create_item()
+-        self.create_item()
+-        out = self.run_with_output("export", "-l", "-i", "title,album")
+-        lines = out.strip().splitlines()
+-        assert len(lines) == 2
+-        for line in lines:
+-            json_data = json.loads(line)
+-            assert isinstance(json_data, dict)
+-            for key, val in self.test_values.items():
+-                assert json_data[key] == val
+-
+-    def test_json_still_gives_array(self):
+-        self.create_item()
+-        self.create_item()
+-        out = self.run_with_output("export", "-l", "-f", "json", "-i", "title")
+-        json_data = json.loads(out)
+-        assert isinstance(json_data, list)
+-        assert len(json_data) == 2
+-
+-    def _hold(self, item, reason="label asked us to pull it"):
+-        item.hold_reason = reason
+-        item.store()
+-
+-    def test_held_tracks_left_out_of_library_export(self):
+-        kept = self.create_item()
+-        held = self.create_item()
+-        self._hold(held)
+-        out = self.run_with_output("export", "-l")
+-        lines = [json.loads(line) for line in out.strip().splitlines()]
+-        assert [d["id"] for d in lines] == [str(kept.id)]
+-        assert "label asked us" not in out
+-
+-    def test_held_tracks_left_out_of_every_format(self):
+-        self.create_item()
+-        held = self.create_item()
+-        self._hold(held)
+-        out = self.run_with_output("export", "-l", "-f", "json", "-i", "id")
+-        assert len(json.loads(out)) == 1
+-        out = self.run_with_output("export", "-f", "jsonlines", "-i", "title", "xartist")
+-        assert len(out.strip().splitlines()) == 1
+-
+-    def test_held_track_left_out_of_tag_export(self):
+-        held = self.create_item()
+-        self._hold(held)
+-        out = self.run_with_output("export", "xartist")
+-        assert out.strip() == ""
+-        # Naming the held file directly does not leak it either.
+-        out = self.run_with_output("export", held.path.decode())
+-        assert out.strip() == ""
+-
+-    def test_fully_held_album_left_out_of_album_export(self):
+-        held_album = self.add_album_fixture()
+-        for item in held_album.items():
+-            self._hold(item)
+-        on_air = self.add_album_fixture()
+-        out = self.run_with_output("export", "-a", "-i", "id")
+-        ids = [json.loads(line)["id"] for line in out.strip().splitlines()]
+-        assert ids == [str(on_air.id)]
+-
+-    def test_unheld_track_comes_back(self):
+-        item = self.create_item()
+-        self._hold(item)
+-        del item["hold_reason"]
+-        item.store()
+-        out = self.run_with_output("export", "-l", "-i", "id")
+-        assert json.loads(out)["id"] == str(item.id)
+-
+-    def test_csv_output(self):
+-        item1 = self.create_item()
+-        out = self.execute_command(format_type="csv", artist=item1.artist)
+-        csv_list = re.split("\r", re.sub("\n", "", out))
+-        head = re.split(",", csv_list[0])
+-        vals = re.split(",|\r", csv_list[1])
+-        for index, column in enumerate(head):
+-            assert self.test_values.get(column, None) is not None
+-            assert vals[index] == self.test_values[column]
+-
+-    def test_xml_output(self):
+-        item1 = self.create_item()
+-        out = self.execute_command(format_type="xml", artist=item1.artist)
+-        library = ElementTree.fromstring(out)
+-        assert isinstance(library, Element)
+-        for track in library[0]:
+-            for details in track:
+-                tag = details.tag
+-                txt = details.text
+-                assert tag in self.test_values, tag
+-                assert self.test_values[tag] == txt, txt
+diff --git a/test/plugins/test_web.py b/test/plugins/test_web.py
+index 2fa9c48..bf45057 100644
+--- a/test/plugins/test_web.py
++++ b/test/plugins/test_web.py
+@@ -70,6 +70,27 @@ class WebPluginMixin(PluginMixin):
+ class TestWebPlugin(WebPluginMixin, PytestTestHelper):
+     """Tests for the web plugin."""
+ 
++    @pytest.mark.parametrize("term", ["oon", "lark"])
++    def test_search_matches_title_or_artist(self, term):
++        self.lib.add(Item(title="Moon", artist="Skylark", album="Night"))
++        self.lib.add(Item(title="Day", artist="Heron", album="Moon Skylark"))
++
++        response = self.client.get("/search", query_string={"q": term})
++
++        assert response.status_code == 200
++        assert response.get_json() == [
++            {"title": "Moon", "artist": "Skylark", "album": "Night"}
++        ]
++
++    @pytest.mark.parametrize(
++        "query_string", [{}, {"q": ""}, {"q": " "}, {"q": "missing"}, {"q": "%"}]
++    )
++    def test_search_empty_results(self, query_string):
++        response = self.client.get("/search", query_string=query_string)
++
++        assert response.status_code == 200
++        assert response.get_json() == []
++
+     def test_config_include_paths_true(self):
+         web.app.config["INCLUDE_PATHS"] = True
+         response = self.client.get("/item/1")
+diff --git a/test/ui/commands/test_hold.py b/test/ui/commands/test_hold.py
+index 1ede33d..19c96a0 100644
+--- a/test/ui/commands/test_hold.py
++++ b/test/ui/commands/test_hold.py
+@@ -297,6 +297,26 @@ class WebHoldTest(HoldTestCase):
+         assert self.get_json("/stats")["items"] == 2
+         assert "Alpha" not in self.get_json("/item/values/title")["values"]
+ 
++    def test_search_excludes_held_track_until_hold_expires(self):
++        with patch.dict(os.environ, {"BEETS_TODAY": "2027-01-15"}):
++            self.run_command(
++                "hold",
++                "title:Alpha",
++                "--reason",
++                "embargo",
++                "--until",
++                "2027-01-15",
++            )
++            assert self.get_json("/search?q=lph") == []
++            assert self.get_json("/search?q=udl") == [
++                {"title": "Beta", "artist": "Mudlark", "album": "First"}
++            ]
++
++        with patch.dict(os.environ, {"BEETS_TODAY": "2027-01-16"}):
++            assert self.get_json("/search?q=lph") == [
++                {"title": "Alpha", "artist": "Mudlark", "album": "First"}
++            ]
++
+ 
+ class SmartPlaylistHoldTest(HoldTestCase):
+     def test_smartplaylist_leaves_out_held(self):

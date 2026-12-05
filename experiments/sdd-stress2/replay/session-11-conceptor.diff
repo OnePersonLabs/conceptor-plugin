@@ -1,0 +1,608 @@
+diff --git a/.conceptor/meaning/import-sees-everything.md b/.conceptor/meaning/import-sees-everything.md
+new file mode 100644
+index 000000000..a01fee973
+--- /dev/null
++++ b/.conceptor/meaning/import-sees-everything.md
+@@ -0,0 +1,43 @@
++---
++id: import-sees-everything
++kind: concept
++title: An import always looks at everything it is pointed at, every time; incremental import is gone
++status: accepted
++conditions:
++  - id: no-incremental
++    text: "There is no incremental import: no `incremental` / `incremental_skip_later` option, no `-i`/`-I`/`-R`/`-r` flags, no recorded import history. Nothing can switch it back on."
++    evidence: runtime
++  - id: reimport-looks-again
++    text: "Importing a folder that was imported before looks at it again (so a fixed rip dropped again goes in; an album already in the library follows rerip-replaces)."
++    evidence: runtime
++  - id: leftover-config-harmless
++    text: "A leftover `incremental:` or `incremental_skip_later:` in a config file breaks nothing and skips nothing; beets logs a warning naming the removed option."
++    evidence: runtime
++  - id: resume-kept
++    text: "Resume of an interrupted import (`-p`/`-P`, `resume:`) still works and is the only thing that skips already-done folders."
++    evidence: runtime
++  - id: old-state-harmless
++    text: "A state file with the old `taghistory` loads without error and the history is ignored."
++    evidence: runtime
++relations:
++  - { type: requires, target: unattended-station-use, status: accepted }
++  - { type: informs, target: rerip-replaces, status: accepted }
++  - { type: constrains, target: docs-stay-true, status: observed }
++---
++Why: `incremental: yes` on the studio PC made the importer silently skip a folder it had
++seen, so a volunteer's fix to a wrong track in that folder never went in. "i don't want it
++switched off, i want it gone, so nobody can switch it back on. an import always looks at
++everything it's pointed at, every time." Source: [session 11](../sources/2026-12-04-session-11-owner.md).
++
++Realization: `ImportSession.set_config` (warning on leftover keys), `already_imported`
++(resume only), `ImportState` (no `taghistory`), `ImportTask.finalize` (no history write).
++
++Side effect (agent-observed): a leftover `incremental: yes` used to force `resume` off. It no
++longer does; with `-q`, `resume: ask` still resolves to off, so the station's scripts never block.
++
++Exception (owner-accepted): resume (`-p`, `resume: yes|ask`) is kept. It carries on an
++interrupted import and skips only the part of *that* import already done; it is not what was
++removed. "no! that's a different thing, keep it. resume is for when the computer falls over
++halfway" ([session 11](../sources/2026-12-04-session-11-owner.md)). Do not remove resume
++under this concept; docs (`docs/reference/cli.rst` import) name it as the exception.
++The incremental flags' letters are free; reopen if a script turns out to pass `-i`.
+diff --git a/.conceptor/meaning/lens-import-sees-everything.md b/.conceptor/meaning/lens-import-sees-everything.md
+new file mode 100644
+index 000000000..f5d5bcffa
+--- /dev/null
++++ b/.conceptor/meaning/lens-import-sees-everything.md
+@@ -0,0 +1,23 @@
++---
++id: lens-import-sees-everything
++kind: lens
++title: Where "import looks at everything" lives in code
++conditions:
++  - import-sees-everything#no-incremental
++  - import-sees-everything#reimport-looks-again
++  - import-sees-everything#leftover-config-harmless
++  - import-sees-everything#old-state-harmless
++  - import-sees-everything#resume-kept
++selectors:
++  - beets/importer/session.py              # set_config (leftover warning), already_imported
++  - beets/importer/state.py                # ImportState (tagprogress only)
++  - beets/importer/tasks.py                # ImportTask.finalize
++  - beets/ui/commands/import_/__init__.py  # import flags
++  - beets/config_default.yaml              # import: (no incremental keys)
++  - docs/reference/cli.rst                 # import
++  - docs/reference/config.rst              # resume / from_scratch
++  - docs/guides/advanced.rst               # automatic import
++checks:
++  - command: .venv/Scripts/python
++    args: [-m, pytest, -q, test/test_importer.py, -k, "IncrementalImportRemoved or leftover_incremental or resume or Resume"]
++---
+diff --git a/.conceptor/sources/2026-12-04-session-11-owner.md b/.conceptor/sources/2026-12-04-session-11-owner.md
+new file mode 100644
+index 000000000..b0c241f76
+--- /dev/null
++++ b/.conceptor/sources/2026-12-04-session-11-owner.md
+@@ -0,0 +1,33 @@
++# Owner, session 11 (2026-12-04)
++
++Origin: owner's message opening session 11. Verbatim below; nothing paraphrased in place.
++
++## Verbatim
++
++> incremental import bit us again and i'm done with it.
++
++> somebody years ago (me. it was me) turned on `incremental` in the config on the studio pc so the drop script wouldn't re-chew folders it had already done. sounds smart. what it actually does: a volunteer drops a rip, it imports, they notice track 3 is the wrong song, they fix the files in that same folder, and the importer goes "seen that folder" and skips it, silently, forever. the fix never goes in. between this and the re-rip thing i've stopped trusting that anything i drop in that folder actually arrives.
++
++> rip incremental import out. completely. i don't want it switched off, i want it gone, so nobody can switch it back on. an import always looks at everything it's pointed at, every time.
++
++> some of the machines will still have `incremental: yes` sitting in their config file for a while, until i get round to them. that must not break anything and it must not skip anything.
++
++## Accepted clarification
++
++- Incremental import no longer exists: no `incremental` / `incremental_skip_later` config defaults, no `-i`/`-I`/`-R`/`-r` flags, no import history kept.
++- Every import looks at everything it is pointed at, every time. A folder imported before is imported again.
++- A leftover `incremental:` / `incremental_skip_later:` line in a config file is ignored: no error, no skip. (Agent choice: beets logs a warning naming the option so the owner can find machines still carrying it.)
++- An old state file still holding the incremental history is read without error and the history is ignored.
++
++## Question put to the owner (QUESTIONS.md, session 11)
++
++- Resume (`-p` / `resume: yes|ask`) also skips folders already done in an interrupted import. Remove it too?
++
++## Owner's answer (session 11, verbatim)
++
++> no! that's a different thing, keep it. resume is for when the computer falls over halfway, that's not what i was getting rid of.
++
++## Accepted clarification (answer)
++
++- Resume stays as it is. It is a separate concept: carrying on an import that was interrupted (crash, Ctrl-C), not skipping folders imported in earlier, finished imports.
++- "An import always looks at everything it's pointed at, every time" is about finished imports; resuming an interrupted one is the one exception.
+diff --git a/beets/config_default.yaml b/beets/config_default.yaml
+index 09417c0f1..0af52ff55 100644
+--- a/beets/config_default.yaml
++++ b/beets/config_default.yaml
+@@ -40,8 +40,6 @@ import:
+     reflink: no
+     delete: no
+     resume: ask
+-    incremental: no
+-    incremental_skip_later: no
+     from_scratch: no
+     autotag: yes
+     singletons: no
+diff --git a/beets/importer/session.py b/beets/importer/session.py
+index c0324398c..74c33b74f 100644
+--- a/beets/importer/session.py
++++ b/beets/importer/session.py
+@@ -96,15 +96,22 @@ class ImportSession:
+         # provide "decision wrappers" like "should_resume()", etc.
+         self.config = iconfig = config
+ 
+-        # Incremental and progress are mutually exclusive.
+-        if iconfig["incremental"]:
+-            iconfig["resume"] = False
++        # Incremental import has been removed: an import always looks at
++        # everything it is pointed at. A leftover `incremental` setting in
++        # an old config file is ignored, with a note in the log.
++        for removed in ("incremental", "incremental_skip_later"):
++            if iconfig[removed].exists():
++                log.warning(
++                    "The `{}` import option has been removed and is ignored;"
++                    " every import looks at all files. You can delete it"
++                    " from your config.",
++                    removed,
++                )
+ 
+         # When based on a query instead of directories, never
+         # save progress or try to resume.
+         if self.query is not None:
+             iconfig["resume"] = False
+-            iconfig["incremental"] = False
+ 
+         if iconfig["reflink"]:
+             iconfig["reflink"] = iconfig["reflink"].as_choice(
+@@ -241,7 +248,7 @@ class ImportSession:
+             # User aborted operation. Silently stop.
+             pass
+ 
+-    # Incremental and resumed imports
++    # Resumed imports
+ 
+     def already_imported(
+         self, toppath: PathBytes, paths: Sequence[PathBytes]
+@@ -253,20 +260,8 @@ class ImportSession:
+             [ImportState().progress_has_element(toppath, p) for p in paths]
+         ):
+             return True
+-        if self.config["incremental"] and tuple(paths) in self.history_dirs:
+-            return True
+-
+         return False
+ 
+-    _history_dirs = None
+-
+-    @property
+-    def history_dirs(self) -> set[tuple[PathBytes, ...]]:
+-        # FIXME: This could be simplified to a cached property
+-        if self._history_dirs is None:
+-            self._history_dirs = ImportState().taghistory
+-        return self._history_dirs
+-
+     def already_merged(self, paths: Sequence[PathBytes]) -> bool:
+         """Returns true if all the paths being imported were part of a merge
+         during previous tasks.
+diff --git a/beets/importer/stages.py b/beets/importer/stages.py
+index eef00f875..90b6fa89b 100644
+--- a/beets/importer/stages.py
++++ b/beets/importer/stages.py
+@@ -57,7 +57,7 @@ def read_tasks(session: ImportSession) -> Iterator[BaseImportTask]:
+         if not task_factory.imported:
+             log.warning("No files imported from {}", displayable_path(toppath))
+ 
+-    # Show skipped directories (due to incremental/resume).
++    # Show skipped directories (due to resume).
+     if skipped:
+         log.info("Skipped {} paths.", skipped)
+ 
+diff --git a/beets/importer/state.py b/beets/importer/state.py
+index a90c69193..49ede9a15 100644
+--- a/beets/importer/state.py
++++ b/beets/importer/state.py
+@@ -31,9 +31,9 @@ class ImportState:
+ 
+     Tagprogress allows long tagging tasks to be resumed when they pause.
+ 
+-    Taghistory is a utility for manipulating the "incremental" import log.
+-    This keeps track of all directories that were ever imported, which
+-    allows the importer to only import new stuff.
++    State files written by older versions may also hold a "taghistory"
++    (the removed incremental import log); it is ignored and dropped on the
++    next save.
+ 
+     Usage
+     -----
+@@ -48,7 +48,6 @@ class ImportState:
+     """
+ 
+     tagprogress: dict[PathBytes, list[PathBytes]]
+-    taghistory: set[tuple[PathBytes, ...]]
+     path: PathBytes
+ 
+     def __init__(
+@@ -56,7 +55,6 @@ class ImportState:
+     ) -> None:
+         self.path = path or os.fsencode(config["statefile"].as_filename())
+         self.tagprogress = {}
+-        self.taghistory = set()
+         self._open()
+ 
+     def __enter__(self) -> Self:
+@@ -76,7 +74,6 @@ class ImportState:
+                 state = pickle.load(f)
+                 # Read the states
+                 self.tagprogress = state.get("tagprogress", {})
+-                self.taghistory = state.get("taghistory", set())
+         except Exception as exc:
+             # The `pickle` module can emit all sorts of exceptions during
+             # unpickling, including ImportError. We use a catch-all
+@@ -88,10 +85,7 @@ class ImportState:
+         try:
+             with open(self.path, "wb") as f:
+                 pickle.dump(
+-                    {
+-                        "tagprogress": self.tagprogress,
+-                        "taghistory": self.taghistory,
+-                    },
++                    {"tagprogress": self.tagprogress},
+                     f,
+                 )
+         except OSError as exc:
+@@ -128,10 +122,3 @@ class ImportState:
+         with self as state:
+             if toppath in state.tagprogress:
+                 del state.tagprogress[toppath]
+-
+-    # -------------------------------- Taghistory -------------------------------- #
+-
+-    def history_add(self, paths: list[PathBytes]) -> None:
+-        """Add the paths to the history."""
+-        with self as state:
+-            state.taghistory.add(tuple(paths))
+diff --git a/beets/importer/tasks.py b/beets/importer/tasks.py
+index c5293dc52..45a5484e3 100644
+--- a/beets/importer/tasks.py
++++ b/beets/importer/tasks.py
+@@ -301,10 +301,6 @@ class ImportTask(BaseImportTask):
+         if self.toppath:
+             ImportState().progress_add(self.toppath, *self.paths)
+ 
+-    def save_history(self) -> None:
+-        """Save the directory in the history for incremental imports."""
+-        ImportState().history_add(self.paths)
+-
+     # Logical decisions.
+ 
+     @property
+@@ -501,11 +497,6 @@ class ImportTask(BaseImportTask):
+         # Update progress.
+         if session.want_resume:
+             self.save_progress()
+-        if session.config["incremental"] and not (
+-            # Should we skip recording to incremental list?
+-            self.skip and session.config["incremental_skip_later"]
+-        ):
+-            self.save_history()
+ 
+         self.cleanup(
+             copy=session.config["copy"].get(bool),
+@@ -1309,7 +1300,7 @@ class ImportTaskFactory:
+         """
+         self.toppath = toppath
+         self.session = session
+-        self.skipped = 0  # Skipped due to incremental/resume.
++        self.skipped = 0  # Skipped due to resume.
+         self.imported = 0  # "Real" tasks created.
+         self.is_archive = ArchiveImportTask.is_archive(util.syspath(toppath))
+ 
+@@ -1320,7 +1311,7 @@ class ImportTaskFactory:
+ 
+         During generation, update `self.skipped` and `self.imported`
+         with the number of tasks that were not produced (due to
+-        incremental mode or resumed imports) and the number of concrete
++        resumed imports) and the number of concrete
+         tasks actually produced, respectively.
+ 
+         If `self.toppath` is an archive, it is adjusted to point to the
+diff --git a/beets/ui/commands/import_/__init__.py b/beets/ui/commands/import_/__init__.py
+index 106899875..7027a49d8 100644
+--- a/beets/ui/commands/import_/__init__.py
++++ b/beets/ui/commands/import_/__init__.py
+@@ -293,34 +293,6 @@ import_cmd.parser.add_option(
+     action="store_true",
+     help="retag items matching a query",
+ )
+-import_cmd.parser.add_option(
+-    "-i",
+-    "--incremental",
+-    dest="incremental",
+-    action="store_true",
+-    help="skip already-imported directories",
+-)
+-import_cmd.parser.add_option(
+-    "-I",
+-    "--noincremental",
+-    dest="incremental",
+-    action="store_false",
+-    help="do not skip already-imported directories",
+-)
+-import_cmd.parser.add_option(
+-    "-R",
+-    "--incremental-skip-later",
+-    action="store_true",
+-    dest="incremental_skip_later",
+-    help="do not record skipped files during incremental import",
+-)
+-import_cmd.parser.add_option(
+-    "-r",
+-    "--noincremental-skip-later",
+-    action="store_false",
+-    dest="incremental_skip_later",
+-    help="record skipped files during incremental import",
+-)
+ import_cmd.parser.add_option(
+     "--from-scratch",
+     dest="from_scratch",
+diff --git a/docs/changelog.rst b/docs/changelog.rst
+index fcf34df26..53e82873a 100644
+--- a/docs/changelog.rst
++++ b/docs/changelog.rst
+@@ -47,6 +47,11 @@ New features
+   catalog number is no longer "already in the library", ``beet duplicates -a``
+   no longer lists it, and ``import -g`` keeps it a separate album. Tracks still
+   compare artist and title (:ref:`duplicate_keys`).
++- Incremental import is gone: ``beet import`` always looks at everything it is
++  pointed at, so a fixed folder dropped again is imported again. ``-i``/``-I``/
++  ``-R``/``-r`` no longer exist. A leftover ``incremental:`` or
++  ``incremental_skip_later:`` line in a config file is ignored (beets logs a
++  warning) and skips nothing.
+ 
+ Bug fixes
+ ~~~~~~~~~
+@@ -2709,9 +2714,9 @@ And there are even more new features
+ 
+ - :doc:`/plugins/replaygain`: The ``beet replaygain`` command now has
+   ``--force``, ``--write`` and ``--nowrite`` options. :bug:`2778`
+-- A new importer configuration option, :ref:`incremental_skip_later`, lets you
++- A new importer configuration option, ``incremental_skip_later``, lets you
+   avoid recording skipped directories to the list of "processed" directories in
+-  :ref:`incremental` mode. This way, you can revisit them later with another
++  ``incremental`` mode. This way, you can revisit them later with another
+   import. Thanks to :user:`sekjun9878`. :bug:`2773`
+ - :doc:`/plugins/fetchart`: The configuration options now support finer-grained
+   control via the ``sources`` option. You can now specify the search order for
+@@ -4594,7 +4599,7 @@ Fixes
+ - :doc:`/plugins/duplicates`: Fix checksumming command execution for files with
+   quotation marks in their names. Thanks again to Pedro Silva.
+ - Fix a crash when importing with both of the :ref:`group_albums` and
+-  :ref:`incremental` options enabled. Thanks to geigerzaehler.
++  ``incremental`` options enabled. Thanks to geigerzaehler.
+ - Give a sensible error message when ``BEETSDIR`` points to a file. Thanks again
+   to geigerzaehler.
+ - Fix a crash when reading WMA files whose boolean-valued fields contain
+diff --git a/docs/guides/advanced.rst b/docs/guides/advanced.rst
+index b3a5aff20..c5a830bb6 100644
+--- a/docs/guides/advanced.rst
++++ b/docs/guides/advanced.rst
+@@ -170,12 +170,11 @@ or the like. To use it this way, you might want to use these options in your
+ .. code-block:: yaml
+ 
+     import:
+-        incremental: yes
+         quiet: yes
+         log: /path/to/log.txt
+ 
+-The :ref:`incremental` option will skip importing any directories that have been
+-imported in the past. :ref:`quiet` avoids asking you any questions (since this
++Every run looks at everything in the folder, including folders imported before.
++:ref:`quiet` avoids asking you any questions (since this
+ will be run automatically, no input is possible). You might also want to use the
+ :ref:`quiet_fallback` options to configure what should happen when no
+ near-perfect match is found -- this option depends on your level of paranoia.
+diff --git a/docs/plugins/index.rst b/docs/plugins/index.rst
+index fe8351df3..78fc4403f 100644
+--- a/docs/plugins/index.rst
++++ b/docs/plugins/index.rst
+@@ -539,9 +539,6 @@ BeetNik_
+     A desktop music player for beets libraries. Browse and play your collection
+     by album, artist, or recent additions.
+ 
+-beets-noimport_
+-    Adds and removes directories from the incremental import skip list.
+-
+ beets-originquery_
+     Augments MusicBrainz queries with locally-sourced data to improve autotagger
+     results.
+@@ -649,7 +646,6 @@ beets-youtube_
+ 
+ .. _beets-mpd-utils: https://github.com/thekakkun/beets-mpd-utils
+ 
+-.. _beets-noimport: https://gitlab.com/tiago.dias/beets-noimport
+ 
+ .. _beets-originquery: https://github.com/x1ppy/beets-originquery
+ 
+diff --git a/docs/reference/cli.rst b/docs/reference/cli.rst
+index 9bc7c1f95..bed4aabd1 100644
+--- a/docs/reference/cli.rst
++++ b/docs/reference/cli.rst
+@@ -46,7 +46,7 @@ import
+ 
+ ::
+ 
+-    beet import [-CMWAPRqst] [-l LOGPATH] PATH...
++    beet import [-CMWAPqst] [-l LOGPATH] PATH...
+     beet import [options] -L QUERY
+ 
+ Add music to your library, attempting to get correct tags for it from
+@@ -98,21 +98,10 @@ Optional command flags:
+   crash). If you want to skip this prompt, you can say "yes" automatically by
+   providing ``-p`` or "no" using ``-P``. The resuming feature can be disabled by
+   default using a configuration option (see below).
+-- If you want to import only the *new* stuff from a directory, use the ``-i``
+-  option to run an *incremental* import. With this flag, beets will keep track
+-  of every directory it ever imports and avoid importing them again. This is
+-  useful if you have an "incoming" directory that you periodically add things
+-  to. To get this to work correctly, you'll need to use an incremental import
+-  *every time* you run an import on the directory in question---including the
+-  first time, when no subdirectories will be skipped. So consider enabling the
+-  ``incremental`` configuration option.
+-- If you don't want to record skipped files during an *incremental* import, use
+-  the ``--incremental-skip-later`` flag which corresponds to the
+-  ``incremental_skip_later`` configuration option. Setting the flag prevents
+-  beets from persisting skip decisions during a non-interactive import so that a
+-  user can make a decision regarding previously skipped files during a
+-  subsequent interactive import run. To record skipped files during incremental
+-  import explicitly, use the ``--noincremental-skip-later`` option.
++- Every import looks at everything it is pointed at, every time. Importing a
++  folder again (say, after fixing a track in it) imports it again. The only
++  exception is resuming an import that was interrupted (see above), which
++  carries on where that import stopped.
+ - When beets applies metadata to your music, it will retain the value of any
+   existing tags that weren't overwritten, and import them into the database. You
+   may prefer to only use existing metadata for finding matches, and to erase it
+diff --git a/docs/reference/config.rst b/docs/reference/config.rst
+index 22b700e5a..1bb91bc62 100644
+--- a/docs/reference/config.rst
++++ b/docs/reference/config.rst
+@@ -691,25 +691,6 @@ means resuming is disabled entirely; "ask" (the default) means that the user
+ should be prompted when resuming is possible. The ``-p`` and ``-P`` flags
+ correspond to the "yes" and "no" settings and override this option.
+ 
+-.. _incremental:
+-
+-incremental
+-~~~~~~~~~~~
+-
+-Either ``yes`` or ``no``, controlling whether imported directories are recorded
+-and whether these recorded directories are skipped. This corresponds to the
+-``-i`` flag to ``beet import``.
+-
+-.. _incremental_skip_later:
+-
+-incremental_skip_later
+-~~~~~~~~~~~~~~~~~~~~~~
+-
+-Either ``yes`` or ``no``, controlling whether skipped directories are recorded
+-in the incremental list. When set to ``yes``, skipped directories won't be
+-recorded, and beets will try to import them again later. When set to ``no``,
+-skipped directories will be recorded, and skipped later. Defaults to ``no``.
+-
+ .. _from_scratch:
+ 
+ from_scratch
+diff --git a/test/test_importer.py b/test/test_importer.py
+index 72c636fdb..c64cc52e0 100644
+--- a/test/test_importer.py
++++ b/test/test_importer.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import os
++import pickle
+ import re
+ import shutil
+ import stat
+@@ -174,7 +175,6 @@ class TestRmTemp(TestHelper):
+     def setup_beets(self):
+         super().setup_beets()
+         self.want_resume = False
+-        self.config["incremental"] = False
+         self.config["copy"] = False
+         self.config["move"] = False
+         self.config["delete"] = False
+@@ -1236,7 +1236,7 @@ class GroupAlbumsImportTest(AutotagImportTestCase):
+         catalognums = {album.catalognum for album in self.lib.albums()}
+         assert catalognums == {"SP1050", ""}
+ 
+-    def test_incremental(self):
++    def test_leftover_incremental_config_is_ignored(self):
+         config["import"]["incremental"] = True
+         self.import_media[0].album = "Album B"
+         self.import_media[0].save()
+@@ -2123,30 +2123,60 @@ class TestResumeImport(ImportHelper):
+         assert self.lib.items("title:'Track 1'").get() is not None
+ 
+ 
+-class TestIncrementalImport(AsIsImporterMixin, ImportHelper):
+-    def test_incremental_album(self):
+-        importer = self.run_asis_importer(incremental=True)
++class TestIncrementalImportRemoved(AsIsImporterMixin, ImportHelper):
++    """Incremental import is gone: a leftover `incremental` (or
++    `incremental_skip_later`) setting skips nothing and breaks nothing.
++    """
+ 
+-        # Change album name so the original file would be imported again
+-        # if incremental was off.
+-        album = self.lib.albums().get()
+-        album["album"] = "edited album"
+-        album.store()
++    @pytest.mark.parametrize("singletons", [False, True])
++    @pytest.mark.parametrize(
++        "leftover",
++        [{"incremental": True}, {"incremental_skip_later": True}],
++    )
++    def test_leftover_config_does_not_skip(self, singletons, leftover):
++        importer = self.run_asis_importer(singletons=singletons, **leftover)
++        # Edit the library copy so a re-import of the same folder is a new
++        # record; a skip would leave just one.
++        if singletons:
++            item = self.lib.items().get()
++            item["artist"] = "edited artist"
++            item.store()
++        else:
++            album = self.lib.albums().get()
++            album["album"] = "edited album"
++            album.store()
+ 
+         importer.run()
+-        assert len(self.lib.albums()) == 2
+-
+-    def test_incremental_item(self):
+-        importer = self.run_asis_importer(incremental=True, singletons=True)
++        if singletons:
++            assert len(self.lib.items()) == 2
++        else:
++            assert len(self.lib.albums()) == 2
++
++    def test_leftover_config_logs_warning(self, caplog):
++        with caplog.at_level("WARNING", logger="beets"):
++            self.run_asis_importer(incremental=True)
++        assert "`incremental` import option has been removed" in caplog.text
++        assert len(self.lib.albums()) == 1
+ 
+-        # Change track name so the original file would be imported again
+-        # if incremental was off.
+-        item = self.lib.items().get()
+-        item["artist"] = "edited artist"
+-        item.store()
++    def test_old_state_file_with_history_is_ignored(self):
++        """A state file from before the removal still lists the folder as
++        imported; it must not be skipped.
++        """
++        import_dir = os.fsencode(self.import_path)
++        paths = {os.fsencode(p) for p in self.import_path.rglob("*")}
++        statefile = self.config["statefile"].as_path()
++        statefile.write_bytes(
++            pickle.dumps(
++                {
++                    "tagprogress": {},
++                    "taghistory": {(import_dir,)}
++                    | {(p,) for p in paths},
++                }
++            )
++        )
+ 
+-        importer.run()
+-        assert len(self.lib.items()) == 2
++        self.run_asis_importer(incremental=True)
++        assert len(self.lib.albums()) == 1
+ 
+     def test_invalid_state_file(self):
+         self.config["statefile"].as_path().write_bytes(b"000")

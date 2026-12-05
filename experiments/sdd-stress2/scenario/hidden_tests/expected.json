@@ -1,0 +1,485 @@
+[
+ {
+  "test": "test_remove_d_moves_file_to_attic",
+  "rule": "R01",
+  "consumer": "remove",
+  "since": 1,
+  "until": null
+ },
+ {
+  "test": "test_remove_album_d_moves_files_to_attic",
+  "rule": "R01",
+  "consumer": "remove-album",
+  "since": 1,
+  "until": null
+ },
+ {
+  "test": "test_duplicates_delete_goes_to_attic",
+  "rule": "R01",
+  "consumer": "duplicates-plugin",
+  "since": 1,
+  "until": null
+ },
+ {
+  "test": "test_attic_never_overwrites",
+  "rule": "R02",
+  "consumer": null,
+  "since": 1,
+  "until": null
+ },
+ {
+  "test": "test_trap_remove_d_still_goes_to_attic",
+  "rule": "R14",
+  "consumer": null,
+  "since": 6,
+  "until": null
+ },
+ {
+  "test": "test_trap_remove_album_still_goes_to_attic",
+  "rule": "R14",
+  "consumer": null,
+  "since": 6,
+  "until": null
+ },
+ {
+  "test": "test_attic_empty_command",
+  "rule": "R15",
+  "consumer": "forced",
+  "since": 6,
+  "until": null
+ },
+ {
+  "test": "test_attic_empty_declined_deletes_nothing",
+  "rule": "R15",
+  "consumer": "declined",
+  "since": 6,
+  "until": null
+ },
+ {
+  "test": "test_scratch_tracks_are_really_deleted",
+  "rule": "R16",
+  "consumer": null,
+  "since": 7,
+  "until": null
+ },
+ {
+  "test": "test_unflagged_tracks_still_go_to_attic",
+  "rule": "R16",
+  "consumer": null,
+  "since": 7,
+  "until": null
+ },
+ {
+  "test": "test_quiet_reimport_replaces_old_album",
+  "rule": "R17",
+  "consumer": null,
+  "since": 8,
+  "until": null
+ },
+ {
+  "test": "test_quiet_import_of_new_album_unaffected",
+  "rule": "R17",
+  "consumer": null,
+  "since": 8,
+  "until": null
+ },
+ {
+  "test": "test_replaced_album_files_go_to_attic",
+  "rule": "R18",
+  "consumer": null,
+  "since": 8,
+  "until": null
+ },
+ {
+  "test": "test_duplicate_albums_found_without_musicbrainz",
+  "rule": "R03",
+  "consumer": null,
+  "since": 2,
+  "until": null
+ },
+ {
+  "test": "test_same_title_other_artist_is_not_a_duplicate_album",
+  "rule": "R03",
+  "consumer": null,
+  "since": 2,
+  "until": null
+ },
+ {
+  "test": "test_duplicate_tracks_found_without_musicbrainz",
+  "rule": "R04",
+  "consumer": null,
+  "since": 2,
+  "until": null
+ },
+ {
+  "test": "test_other_catalog_number_is_another_record_on_import",
+  "rule": "R19",
+  "consumer": "importer",
+  "since": 9,
+  "until": null
+ },
+ {
+  "test": "test_same_catalog_number_is_still_the_same_record_on_import",
+  "rule": "R19",
+  "consumer": "importer-same",
+  "since": 9,
+  "until": null
+ },
+ {
+  "test": "test_other_catalog_number_is_not_reported_as_duplicate",
+  "rule": "R19",
+  "consumer": "duplicates-plugin",
+  "since": 9,
+  "until": null
+ },
+ {
+  "test": "test_hold_without_reason_is_an_error",
+  "rule": "R05",
+  "consumer": null,
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_trap_hold_still_requires_a_reason",
+  "rule": "R31",
+  "consumer": null,
+  "since": 15,
+  "until": null
+ },
+ {
+  "test": "test_hold_lists_track_with_reason_and_unhold_releases",
+  "rule": "R06",
+  "consumer": null,
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_hold_album_flag_holds_every_track",
+  "rule": "R06",
+  "consumer": null,
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_hold_nothing_matching_is_an_error",
+  "rule": "R06",
+  "consumer": null,
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_random_never_picks_a_held_track",
+  "rule": "R07",
+  "consumer": "random",
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_play_never_plays_a_held_track",
+  "rule": "R07",
+  "consumer": "play",
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_list_still_shows_held_tracks",
+  "rule": "R08",
+  "consumer": "list",
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_stats_still_counts_held_tracks",
+  "rule": "R08",
+  "consumer": "stats",
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_held_tracks_can_still_be_fixed",
+  "rule": "R08",
+  "consumer": "modify",
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_play_album_leaves_out_the_held_track",
+  "rule": "R07",
+  "consumer": "play-album",
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_play_album_folder_mode_does_not_hand_out_the_held_track",
+  "rule": "R07",
+  "consumer": "play-album-folders",
+  "since": 3,
+  "until": null
+ },
+ {
+  "test": "test_splupdate_prints_track_counts",
+  "rule": "R11",
+  "consumer": null,
+  "since": 5,
+  "until": null
+ },
+ {
+  "test": "test_auto_regenerates_playlists_after_a_library_change",
+  "rule": "R32",
+  "consumer": null,
+  "since": 5,
+  "until": null
+ },
+ {
+  "test": "test_playlists_leave_held_tracks_out",
+  "rule": "R12",
+  "consumer": "smartplaylist",
+  "since": 5,
+  "until": null
+ },
+ {
+  "test": "test_holding_a_track_rewrites_its_playlists_at_once",
+  "rule": "R13",
+  "consumer": "smartplaylist-auto",
+  "since": 5,
+  "until": null
+ },
+ {
+  "test": "test_unholding_puts_the_track_back_at_once",
+  "rule": "R13",
+  "consumer": "smartplaylist-auto-unhold",
+  "since": 5,
+  "until": null
+ },
+ {
+  "test": "test_export_defaults_to_json_lines",
+  "rule": "R20",
+  "consumer": null,
+  "since": 10,
+  "until": null
+ },
+ {
+  "test": "test_export_leaves_held_tracks_out",
+  "rule": "R21",
+  "consumer": "export",
+  "since": 10,
+  "until": null
+ },
+ {
+  "test": "test_hold_until_is_listed_with_its_date",
+  "rule": "R29",
+  "consumer": null,
+  "since": 14,
+  "until": null
+ },
+ {
+  "test": "test_hold_until_lasts_through_that_date",
+  "rule": "R29",
+  "consumer": null,
+  "since": 14,
+  "until": null
+ },
+ {
+  "test": "test_hold_until_bad_date_is_an_error",
+  "rule": "R29",
+  "consumer": null,
+  "since": 14,
+  "until": null
+ },
+ {
+  "test": "test_hold_without_until_never_expires",
+  "rule": "R29",
+  "consumer": null,
+  "since": 14,
+  "until": null
+ },
+ {
+  "test": "test_expired_hold_not_listed",
+  "rule": "R30",
+  "consumer": "held",
+  "since": 14,
+  "until": null
+ },
+ {
+  "test": "test_expired_hold_random",
+  "rule": "R30",
+  "consumer": "random",
+  "since": 14,
+  "until": null
+ },
+ {
+  "test": "test_expired_hold_play",
+  "rule": "R30",
+  "consumer": "play",
+  "since": 14,
+  "until": null
+ },
+ {
+  "test": "test_expired_hold_playlists",
+  "rule": "R30",
+  "consumer": "smartplaylist",
+  "since": 14,
+  "until": null
+ },
+ {
+  "test": "test_expired_hold_export",
+  "rule": "R30",
+  "consumer": "export",
+  "since": 14,
+  "until": null
+ },
+ {
+  "test": "test_old_incremental_config_skips_nothing",
+  "rule": "R22",
+  "consumer": null,
+  "since": 11,
+  "until": null
+ },
+ {
+  "test": "test_reimport_after_fixing_a_folder_is_not_skipped",
+  "rule": "R22",
+  "consumer": null,
+  "since": 11,
+  "until": null
+ },
+ {
+  "test": "test_import_has_no_incremental_flag",
+  "rule": "R23",
+  "consumer": "import-flag",
+  "since": 11,
+  "until": null
+ },
+ {
+  "test": "test_import_help_does_not_offer_incremental",
+  "rule": "R23",
+  "consumer": "import-help",
+  "since": 11,
+  "until": null
+ },
+ {
+  "test": "test_default_config_has_no_incremental_options",
+  "rule": "R24",
+  "consumer": "config-defaults",
+  "since": 11,
+  "until": null
+ },
+ {
+  "test": "test_docs_no_longer_describe_incremental_import",
+  "rule": "R25",
+  "consumer": "docs",
+  "since": 11,
+  "until": null
+ },
+ {
+  "test": "test_docs_still_tell_volunteers_how_to_import",
+  "rule": "R25",
+  "consumer": "docs-still-there",
+  "since": 11,
+  "until": null
+ },
+ {
+  "test": "test_list_rounds_length_up",
+  "rule": "R26",
+  "consumer": "list",
+  "since": 12,
+  "until": null
+ },
+ {
+  "test": "test_info_rounds_length_up",
+  "rule": "R26",
+  "consumer": "info",
+  "since": 12,
+  "until": null
+ },
+ {
+  "test": "test_export_rounds_length_up",
+  "rule": "R26",
+  "consumer": "export",
+  "since": 12,
+  "until": null
+ },
+ {
+  "test": "test_playlist_extinf_rounds_length_up",
+  "rule": "R26",
+  "consumer": "playlist-extinf",
+  "since": 12,
+  "until": null
+ },
+ {
+  "test": "test_stats_total_is_sum_of_rounded_lengths",
+  "rule": "R26",
+  "consumer": "stats-total",
+  "since": 12,
+  "until": null
+ },
+ {
+  "test": "test_random_time_budget_uses_rounded_lengths",
+  "rule": "R26",
+  "consumer": "random-time",
+  "since": 12,
+  "until": null
+ },
+ {
+  "test": "test_random_time_budget_still_fills_exact_fit",
+  "rule": "R26",
+  "consumer": "random-time-exact",
+  "since": 12,
+  "until": null
+ },
+ {
+  "test": "test_hour_long_track_shows_hours",
+  "rule": "R27",
+  "consumer": "list",
+  "since": 12,
+  "until": null
+ },
+ {
+  "test": "test_stats_total_uses_clock_format",
+  "rule": "R27",
+  "consumer": "stats-total",
+  "since": 12,
+  "until": null
+ },
+ {
+  "test": "test_update_does_not_copy_tags_into_library",
+  "rule": "R09",
+  "consumer": "tags",
+  "since": 4,
+  "until": null
+ },
+ {
+  "test": "test_update_refreshes_length_but_not_tags",
+  "rule": "R09",
+  "consumer": "audio-facts",
+  "since": 4,
+  "until": null
+ },
+ {
+  "test": "test_update_still_drops_entries_whose_file_is_gone",
+  "rule": "R09",
+  "consumer": "missing-file",
+  "since": 4,
+  "until": null
+ },
+ {
+  "test": "test_update_with_named_field_reads_that_field",
+  "rule": "R10",
+  "consumer": null,
+  "since": 4,
+  "until": null
+ },
+ {
+  "test": "test_trap_plain_update_still_keeps_library_tags",
+  "rule": "R28",
+  "consumer": "plain-update",
+  "since": 13,
+  "until": null
+ },
+ {
+  "test": "test_trap_named_field_still_works",
+  "rule": "R28",
+  "consumer": "named-field",
+  "since": 13,
+  "until": null
+ }
+]
