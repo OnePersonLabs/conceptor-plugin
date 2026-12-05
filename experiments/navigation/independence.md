@@ -26,4 +26,14 @@ The ordinary copy exposed a miss. The agent implemented the comma but considered
 
 We then tried the revised instructions once with a fresh worker in a different project. A library kiosk and staff desk shared a countdown. The owner asked for the pickup deadline in UTC on the kiosk. The worker saved that choice in the one concept covering both displays, kept the desk countdown and preserved release at the exact deadline. This is one successful transfer to a different example.
 
-These were disposable fixtures with explicit instructions to use the source Apply skill. The recipe describes the behavior needed to repeat the exercise. There was one run per setup, no test of implicit activation, and no comparison of maintenance costs. Finding the remote podium was possible by ordinary code search. We cannot attribute the repair to the recorded link. The [evidence audit](../../docs/evidence.md#can-the-agent-get-a-large-refactor-under-control) describes the larger test still needed.
+These implementation checks used disposable fixtures with explicit instructions to use the source Apply skill. There was one run per setup and no comparison of maintenance costs. Finding the remote podium was possible by ordinary code search. We cannot attribute the repair to the recorded link. The [evidence audit](../../docs/evidence.md#can-the-agent-get-a-large-refactor-under-control) describes the larger test still needed.
+
+## Can an agent leave its own example for a fresh reader?
+
+We continued the library project with the revised example instructions. The owner clarified that “available” meant the end of this hold's claim on the copy. Walk-in availability was a separate question. The original source already said copies return to the queue at the deadline even when the library is closed.
+
+The writer was explicitly directed to the working Recovery skill and could edit meaning. Nobody asked it to invent an example. It corrected the record, preserved the clarification and wrote an illustration of a hold expiring at 17:15 after the library closed. The claim ends on time even though nobody can walk in.
+
+A fresh reader had the project and no prior conversation. The question was whether the public catalog could wire a “Come get it now” badge straight to `available`. No skill was named in the request. The reader reported using Recovery, cited the record and source, used the 17:15 example to reject the shortcut and identified another consideration. Even when the doors open, someone else in the queue may have the next claim.
+
+This demonstrates an agent writing and another using an example in one handoff. The reader had access to the rule, source and code too. We did not isolate the example's effect. The reader ran before the local plugin refresh. We count the reported use as implicit for this request because the prompt named no skill. We tested the writer with the revised instructions separately. To test added value, give fresh readers matched projects with the same rule and sources, varying only the illustration. Ask about a new case where one important detail differs.

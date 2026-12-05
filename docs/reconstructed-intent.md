@@ -6,7 +6,7 @@ Sources: your own messages in 114 Projector/Conceptor Codex sessions (Sep-Nov 20
 
 ## Reconstruction, explicitly endorsed December 4, 2026
 
-The owner singled out this wording and asked to preserve it.
+The owner singled out this wording and asked to preserve it. Conceptor now keeps the [governing idea and examples](../.conceptor/meaning/reconstruction.md) and [why the agent should supply examples itself](../.conceptor/meaning/teaching-examples.md) in its own project records.
 
 > Your idea gives the agent a way to reconstruct what the software ought to be, independently of the state the software has gotten itself into.
 

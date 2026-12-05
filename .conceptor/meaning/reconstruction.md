@@ -1,0 +1,28 @@
+---
+id: reconstruction
+kind: concept
+title: Reconstruct what the software ought to be even when the implementation has drifted
+status: accepted
+conditions:
+  - id: independent-basis
+    text: A fresh agent can reason from accepted purposes, relationships and constraints independently of the current design.
+  - id: changed-premise
+    text: A new requirement can reopen an earlier choice before the two have any connection in code.
+---
+
+The [owner's highway example](../sources/2026-12-04-reconstruction.md#how-a-mistake-becomes-a-requirement-by-accident) explains the danger. An agent plants a tree in the road. The next agent sees it there and concludes that driving into trees must be a design requirement.
+
+In software, one guess can appear to have four independent witnesses. An agent writes the code, tests its own interpretation, documents it and puts the same interpretation in a concept record. All four agree. Trace the requirement back to the decision behind it. Reconstruct the behavior from the affected perspectives, then decide what to keep, replace or remove together. Repeatedly rewriting tests to accommodate local fixes is a reason to reconsider the design.
+
+## A game mechanic can reopen a storage decision before any code exists
+
+In the [owner's hypothetical](../sources/2026-12-04-storage.md), the project chose a storage service months ago. Today people are discussing a game mechanic. Nobody mentions storage. There may be no link between them anywhere in the records. Even a perfect record of the original reasoning could omit a need nobody had yet imagined.
+
+The following agent illustrations spell out two different reasons to revisit the choice.
+
+- **The old choice can no longer deliver the promise.** Two players trade unique items. A crash must leave both transfers complete or neither complete. Check whether the design can guarantee that across the two owners. A service that can only update one owner at a time may require a different design.
+- **The old choice still works.** Suppose it was economical because each turn wrote one small value. The new mechanic needs thousands of separately billed writes per turn. Even if every write is correct, reconsider the economics.
+
+In either case, bring the consequence into the discussion while the mechanic is still negotiable. Check the actual guarantees, costs and alternatives before proposing a change. If a trade fits in one atomic update and the cost assumption holds, neither example by itself gives a reason to migrate.
+
+This is why [examples](teaching-examples.md) belong beside the idea. A bare instruction to “check for conflicts” can easily miss the second case.

@@ -27,6 +27,8 @@ A project uses Conceptor when `.conceptor/` exists at its repository root:
 
 A decision can live in the text of a concept. Suppose changing how a race time looks on a scoreboard must leave the winners alone. Record why. The timer decides ties to the millisecond, even when the screen rounds to tenths. A future agent can check that every podium still uses the timer, leave the scoring rule alone and catch a new podium that accidentally reads the screen.
 
+Sometimes the agent only understands an idea after a long conversation. While it still has that context, Conceptor asks it to leave the next reader a short example of what they might otherwise get wrong. The agent can invent the example and label it as an illustration. See [Conceptor's own storage example](.conceptor/meaning/reconstruction.md#a-game-mechanic-can-reopen-a-storage-decision-before-any-code-exists). A new feature can make an old choice worth revisiting even when everything still works.
+
 [The meaning store](plugins/conceptor/references/meaning.md) describes the format. Keep task status, plans and evidence logs in your tracker and Git.
 
 ## Skills
@@ -37,7 +39,7 @@ A decision can live in the text of a concept. Suppose changing how a race time l
 | `$conceptor:judge-change` | Classify a plan or a finished diff as rewording, realization, evolution or break, with a one-line-per-relation meaning diff. |
 | `$conceptor:plan-change` | Plan the clean path from meaning, judge it, and surface any meaning change for you to decide. Authorizes no edits. |
 | `$conceptor:apply-change` | Judge the request, implement through real consumers, judge the result, and record any meaning change you asked for. |
-| `$conceptor:reconcile-and-learn` | Record an accepted decision: your words into `sources/`, then the owning concept, relations and Lenses. |
+| `$conceptor:reconcile-and-learn` | Preserve decisions, sources, relationships and examples that make the reasoning clear to a fresh reader. |
 
 In Claude Code, invoke them as `/conceptor:name`. When meaning changes, the agent summarizes the changed promises and who depends on them. You can review those decisions before digging into the implementation.
 

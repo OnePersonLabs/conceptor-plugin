@@ -50,6 +50,16 @@ A reward-only change can stop at that condition once the isolation is checked. A
 
 Link a requirement to the owner's words. Label a contingent implementation fact **observed** even inside an accepted record, and point to what supports it. For example, “Today both screens read the same filter” can help locate a fix. It gives no instruction to keep sharing that filter. Leave an unsupported inference tentative. Omit one-off search misses and lists of unrelated pairs.
 
+### Which examples are worth keeping?
+
+Ask what a capable agent reading the rule alone could still get wrong. While you understand the distinction, find **or invent** a short example that makes it obvious. Do this even when the user supplied no example and made no new decision. Keep it if it exposes a consequential mistake, a surprising connection, an exception or a reason to reconsider a choice. Skip examples that merely repeat the rule.
+
+Put the case beside the concept it explains. Include the detail that changes the answer and what the agent should notice because of it. A second example can help when changing one detail reverses the answer. Use words someone approaching from the other side might search for. Link or improve an existing example when it already does the job. Reread the passage without relying on the chat. Could a fresh reader now explain the distinction and apply it to a different case? If the rule itself is misleading, fix the explanation too.
+
+Preserve the origin. For a user's example, link a dated verbatim excerpt in `sources/`. Identify observations and agent illustrations as such. A hypothetical can explain an accepted requirement or expose an open question. It cannot settle that question. Keep incidental details out of the requirements. Revisit the explanation when the decision changes.
+
+For instance, “assessment ignores rewards” leaves room for a mistake. Two games might award different points **and show different hints**. The second change alters the evidence available about the player's ability. A useful example makes that distinction recoverable without the original conversation.
+
 ### Where meaning is expressed
 
 **Lens** (`kind: lens`). Consider what the concept requires from a particular perspective. For example, a held track stays visible to the librarian while the public player skips it. The stored Lens maps such requirements to their implementations. It names conditions (`concept-id#condition-id`), `selectors` with path globs, and optional `checks` (a command plus args the agent can run natively to test a condition). Use those pointers to inspect existing code. Also consider missing consumers and whether the implementation still expresses the intended meaning.
