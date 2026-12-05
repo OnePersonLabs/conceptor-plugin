@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conceptor and the old recordings a refactor had to account for</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; font-family: Arial, sans-serif; color: #162a39; background: #fcf9f0 }
+  main { width: 100vw; height: 100vw; display: flex; flex-direction: column }
+  header { background: #132c3d; color: #fcf9f0; padding: 3.8vw 6vw 4vw }
+  .line { display: flex; align-items: center; justify-content: space-between }
+  .label { font: bold 2.25vw/1.15 Consolas, monospace; letter-spacing: .045em; text-transform: uppercase }
+  header .label { color: #b8d5df }
+  h1 { margin: 3vw 0 0; font: bold 6.45vw/1.02 Arial, sans-serif; letter-spacing: -.042em }
+  em { color: #ffe36b; font-style: normal }
+  article { padding: 3.3vw 6vw 0; flex: 1 }
+  p { margin: 0 }
+  article > .label { color: #475f6c }
+  h2 { font-size: 5.1vw; letter-spacing: -.035em; margin: .75vw 0 1.45vw }
+  .question { font: 4vw/1.12 Georgia, serif; letter-spacing: -.02em }
+  .fork { width: 100%; height: 5vw; display: block; margin-top: 1vw }
+  section { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw }
+  section div { border-top: .65vw solid; padding: 1.7vw 1.6vw 2vw 2vw }
+  .present { background: #e2efe8; color: #125142 }
+  .absent { background: #fae7d9; color: #863317 }
+  section p { margin-top: 1vw; font-size: 3.52vw; line-height: 1.12; letter-spacing: -.018em; color: #172c38 }
+  .result { font-size: 3.55vw; line-height: 1.15; letter-spacing: -.02em; margin-top: 2.6vw }
+  footer { border-top: .17vw solid #8d9c9e; margin: 0 6vw; padding: 1.6vw 0 2.3vw; font-size: 2.4vw }
+  a { color: inherit; text-decoration: none }
+</style>
+<main>
+  <header>
+    <div class="line label"><span>Conceptor</span><span>Claude Code &amp; Codex</span></div>
+    <h1>I want my coding agent to be<br>the one going <em>“Oh shit, that<br>also means…”</em></h1>
+  </header>
+  <article>
+    <p class="label">From a 153-file refactor of my music app</p>
+    <h2>Make the built-in game optional.</h2>
+    <p class="question">What happens when someone opens an old<br>performance they saved with that game?</p>
+    <svg class="fork" viewBox="0 0 880 61" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M440 0V25 M212 60V35Q212 25 222 25H658Q668 25 668 35V60" fill="none" stroke="#415664" stroke-width="3"/>
+      <circle cx="440" cy="25" r="6" fill="#415664"/>
+    </svg>
+    <section>
+      <div class="present"><span class="label">Game installed</span><p>Open the performance and keep editing.</p></div>
+      <div class="absent"><span class="label">Game missing</span><p>Recover the raw data. Editing needs the game.</p></div>
+    </section>
+    <p class="result">We changed the save format so each file can tell the app which features it needs.</p>
+  </article>
+  <footer class="line"><span>Planned with Conceptor</span><a href="https://github.com/OnePersonLabs/conceptor-plugin">OnePersonLabs/conceptor-plugin</a></footer>
+</main>
+</html>

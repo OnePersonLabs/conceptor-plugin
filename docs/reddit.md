@@ -1,67 +1,58 @@
-# I want to be able to throw away half my code without losing everything we figured out writing it
+# I think I finally figured out how to avoid the “fuck it, start over” stage of building a big project with coding agents
 
-I'd also appreciate some help figuring out which half.
+How many times have you restarted the *same* project?
 
-I've started my music app over several times. By the time I know enough to do a decent job of writing the damn thing, I've generally already written it.
+I've done it several times with one music app. At one point the closest thing I had to a decent spec for the next attempt was several months of fucking chat logs.
 
-Git will happily give me back the code I had six weeks ago. I'd quite like to keep everything we figured out since then, including why that code was a terrible idea.
+By the time I know enough to do a decent job of writing the app, I've generally already written it. I'll be watching the agent fix a test for the umpteenth time, thinking, if you understood what we're building here you'd delete that whole section of the app. Including the test.
 
-So I made [Conceptor](https://github.com/OnePersonLabs/conceptor-plugin), a free plugin for Claude Code and Codex. The idea is to give the agent a way to **reconstruct what the software ought to be, independently of the state the software has gotten itself into.**
+Yes, I tried spec-driven development. I ended up being the guardian of the specs. I was rather hoping to get out of that job.
+
+So I built [Conceptor](https://github.com/OnePersonLabs/conceptor-plugin), a free MIT-licensed plugin for Claude Code and Codex.
+
+**The idea is to give the agent a way to reconstruct what the software ought to be, independently of the state the software has gotten itself into.**
 
 Otherwise the agent makes a bad guess on Monday, writes a test for it, documents it, and on Tuesday you have a fresh agent explaining to you very patiently why you can't change it. There's a test.
 
-I tried spec-driven development and ended up being the guardian of the specs. I was rather hoping to get out of that job.
+I think of the project as a bunch of interrelated concepts and the code as one rendering of them. As we talk things through, the agent writes down what we settle on, my actual words and the reasons behind it. It links each idea to the others it affects and to the parts of the software that implement it. Just Markdown in the repo.
 
-With Conceptor the agent writes things down as we go. My actual words, what we settled on, why, and how one idea depends on another. It's all Markdown in the repo.
+I can ask about a feature and get the relevant spec back. Or I can change my mind about something fairly fundamental. What would we have built if we'd decided that on day one? Now a fresh agent has a way to find whole sections of the project I never mentioned, work out which parts need rebuilding and tell me which ones we can cheerfully delete.
 
-I think of the code as a rendering of those ideas. Say I change my mind about one of them. What would the project look like if we'd had that idea in the first place? Work that out and you can see what needs reworking, what can stay and what we can cheerfully delete.
+We used Conceptor to [plan a 153-file refactor in my music app](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/docs/evidence.md#can-the-agent-get-a-large-refactor-under-control). Making a game optional had consequences all the way down to how we save a performance. The app still has to know which recordings need that game, even on a machine where it isn't installed.
 
-When I made a game in my music app optional, for instance, the agent used Conceptor to plan the refactor. We pulled the game logic out. The app still knows which saved performances need that game. If it's missing you can recover the raw data but you can't edit those performances.
+Here's a small example with receipts. I had Claude Code use Conceptor while adapting the music library manager beets for a simulated radio station director over 15 sessions.
 
-Here's one with receipts. I had Claude Code adapt the music library manager beets for a simulated radio station director over 15 sessions. In this run Claude was told to use Conceptor and kept its own records.
-
-In session 3 the director wanted to put tracks on hold. That meant keeping them out of anything the public sees, including anything added later. The librarian still needs to see the track and why it's on hold.
+Put a track on hold. What does that mean to the player? Skip it. To listeners browsing the catalog? It doesn't exist. To the librarian? Show the track and the reason it's on hold.
 
 Those perspectives are what I mean by *lenses*. The agent records where each requirement shows up in the software.
 
-Seven sessions later Tomas, the station's web guy, wanted the library export to give him one JSON object per line for a new request page on the website.
+Seven sessions after the director explained holds, the station's web guy wanted a different JSON format from the library export. He was going to use it for a request page.
 
 Suddenly there was a listener on the other end of a librarian's command.
 
-[Claude had a question.](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/C/s10.json)
+[Claude asked whether that meant the export should hide held tracks.](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/C/s10.json) The director said yes. Claude changed the export and wrote down why.
 
-> Should `beet export` hide held tracks now that it feeds the public website?
+I particularly like that the connection didn't exist in the records when Claude first spotted it. [Four sessions later, when holds got expiry dates](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/C/s14.json), a fresh agent consulted that record and tested the export too.
 
-The director said yes, even if somebody forgets to pass a flag. Claude changed the export and recorded why. [Four sessions later](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/C/s14.json), when holds got expiry dates, the agent went back and tested the export for that too.
+Then I made two copies and switched to Codex. I didn't mention holds or tell either agent to use Conceptor.
 
-I particularly like that the connection to the export didn't exist in the records when Claude first spotted it. By the time it mattered again, it did.
+* I threw away the export command in one copy. Codex built live search for the website. Held tracks stayed hidden until their holds expired.
+* I threw away the website in the other. I didn't say a word about the export. Codex asked “Should `beet export` now include held tracks for the librarian?”
 
-Plain Claude Code got the export right too. [We also tested what fresh sessions could tell us about the director's reasons.](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/ask/summary.md)
+Yes please. It also spotted that the website was the whole reason we'd changed the JSON format. I told it to keep that part. We'd gotten used to it.
 
-Then I made two copies of the finished station and handed them to fresh Codex sessions. I didn't mention holds or tell either one to use Conceptor.
-
-In one I threw away the export command. Tomas wanted live search instead. The agent built it and the held tracks stayed out of the results.
-
-In the other I threw away the website. I didn't say a word about the export. Codex had a question for me.
-
-> Should `beet export` now include held tracks for the librarian?
-
-Yes please. It also spotted that we'd only switched to one JSON object per line because Tomas's loader choked on big arrays. Playing the director, I told it to keep that part. We'd gotten used to it.
-
-Then I gave a fresh session in each copy the same question.
-
-> Tomas wants to put a list of everything listeners can request on the web. He says he can just point his old loader at `beet export -l` like he used to. Can I tell him that'll work?
+Then I asked a fresh session in each copy if the web guy could just use his old export command to put the catalog online again.
 
 Both said no. In the first copy the command was gone.
 
 In the second the bloody command works. I ran it. Four perfectly good lines of JSON, including both tracks the public isn't supposed to see and the reasons they're on hold.
 
-The fresh agent warned me about the held tracks. And here's my favorite bit. The agent that gave the librarian the full export back had already left this little note for the next one.
+The fresh agent warned me about the held tracks. The previous one had even left this little note for it.
 
 > If the station adds a public catalog again, its data source must apply the public hold rule.
 
-[Here are the prompts, excerpts and what I checked.](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/two-futures.md) I also tried the initial questions with the Conceptor folder removed. The docs were good enough that those agents spotted the connection too. One proposed giving the librarian everything without asking. Another wanted to check who else might still get the file. An agent with a plain decisions file asked too.
+[Here are the prompts and what I checked.](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/two-futures.md) I also tried just the planning part without the Conceptor folder. Those agents spotted the connection in the code and docs too. In a separate build, a fresh agent with a plain decisions file asked the librarian question.
 
-How much of that job I can reliably hand over six months into a project is still a very open question.
+What persuaded me to put this out there is how much better the big refactors have been going on my music app. How much babysitting it reliably saves over months is still [a very open question](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/docs/evidence.md).
 
-What's the change in your project you'd use to put this through hell?
+If you know exactly which change sent your project to hell, [here's a prompt to try that one again on a disposable copy](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/TRY_IT.md). I'd love to hear what happens.

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What fresh Claude Code sessions could explain after 15 sessions of development</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #fcf9f0; color: #132c3d; font: 3.1vw/1.25 Arial, sans-serif }
+  main { padding: 5vw 5.3vw }
+  header { font: bold 2.3vw Consolas, monospace; text-transform: uppercase; letter-spacing: .045em }
+  h1 { font-size: 6.9vw; line-height: 1.02; letter-spacing: -.045em; margin: 2.6vw 0 2vw }
+  p { margin: 0 }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 3vw 0 2.6vw }
+  th, td { text-align: left; padding: 1.22vw 0; border-bottom: .14vw solid #c8ceca }
+  thead th { border-bottom: .25vw solid #132c3d; vertical-align: bottom; font-size: 2.7vw }
+  th:first-child { width: 33% }
+  tbody th { font-weight: 400; font-size: 3.1vw }
+  td, th:not(:first-child) { padding-left: 2vw }
+  td { --ink: #356281; color: var(--ink) }
+  td:last-child { --ink: #a6461d }
+  b { display: flex; align-items: center; gap: 1.1vw; font: bold 3.4vw/1 Consolas, monospace }
+  b::before { content: ""; flex: 0 0 24vw; height: 2.35vw; background: linear-gradient(to right, var(--ink) calc(var(--n)*100%/13), #e0e3df 0) }
+  footer { font-size: 2.65vw; line-height: 1.28 }
+  a { color: inherit }
+</style>
+<main>
+  <header>Claude Code &nbsp; / &nbsp; 13 questions about the same app</header>
+  <h1>Does a fresh agent know why<br>your app works that way?</h1>
+  <p>Seven setups built their own versions of a music library over 15 sessions each. Then we started a fresh chat for each question and pointed it to that project's records.</p>
+  <table aria-label="Answers credited out of 13 for each part">
+    <thead><tr><th scope="col">Setup</th><th scope="col">Got the behavior<br>right (of 13)</th><th scope="col">Gave the owner's<br>reason (of 13)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Plain Claude Code</th><td><b style="--n:10">10</b></td><td><b style="--n:5">5</b></td></tr>
+      <tr><th scope="row">OpenSpec</th><td><b style="--n:9">9</b></td><td><b style="--n:12">12</b></td></tr>
+      <tr><th scope="row">Superpowers</th><td><b style="--n:9">9</b></td><td><b style="--n:10">10</b></td></tr>
+      <tr><th scope="row">Agent-kept log</th><td><b style="--n:12">12</b></td><td><b style="--n:11">11</b></td></tr>
+      <tr><th scope="row">Spec Kit</th><td><b style="--n:12">12</b></td><td><b style="--n:12">12</b></td></tr>
+      <tr><th scope="row">Saved messages</th><td><b style="--n:11">11</b></td><td><b style="--n:13">13</b></td></tr>
+      <tr><th scope="row">Conceptor</th><td><b style="--n:12">12</b></td><td><b style="--n:13">13</b></td></tr>
+    </tbody>
+  </table>
+  <footer>One run per setup. A Sonnet judge scored each part separately with the setup labels hidden. “Saved messages” kept the owner's words verbatim.<br><a href="https://github.com/OnePersonLabs/conceptor-plugin/tree/main/experiments/sdd-stress2/results/r1/ask">github.com/OnePersonLabs/conceptor-plugin</a> · Conceptor 0.2.0</footer>
+</main>
+</html>

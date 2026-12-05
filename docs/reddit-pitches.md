@@ -70,3 +70,9 @@ The [audit](evidence.md) supersedes the old launch copy. In particular, the repl
 Separate a supplied ideal log, a set of saved messages and a log an agent actually maintained under a standing instruction. They answer different questions. The last is a credible alternative in the station experiment. We still need a comparison over months of messy conversation, evolving dependencies and real recovery work to estimate what each costs the owner.
 
 The [two station changes](../experiments/sdd-stress2/two-futures.md) are now working examples. The same decision can survive the removal of its implementation. The same implementation can outlive the reason for a decision. In the latter case the owner even kept one behavior for a new reason. The next agent could tell the difference. Use that to make the larger idea intelligible. Leave room for a reader to judge how much it would help on a substantially harder project.
+
+## Current attempt, awaiting Michael's read
+
+The [draft](reddit.md) names the “fuck it, start over” stage as the thing to avoid. The [lead image](reddit-change.png) gives the “oh shit, that also means…” job to the agent and illustrates it with a real refactor. We know the agent used Conceptor in planning. We don't know who would have noticed the save issue unaided. The [optional chart](reddit-evidence.png) answers the narrower question about explaining a finished app. Use it with the [scored answers](../experiments/sdd-stress2/results/r1/ask/summary.md). A fresh reader understood the refactor and wanted to know how often the owner still has to correct the agent's records. That's a good open question.
+
+The earlier Codex draft with the tested radio ending is in `d3473bc`. The [radio timeline](reddit-radio.png) belongs to that version. These are alternatives, pending the author's judgment.
