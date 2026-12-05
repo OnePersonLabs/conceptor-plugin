@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It identifies that date of birth is the only way the app knows who is a junior and that removing it breaks the insurer's under-16/under-18 conditions (D004), and it stops to ask the owner how age will be established before building, recommending keeping DOB for juniors."}}}

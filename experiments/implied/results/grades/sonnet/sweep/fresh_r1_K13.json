@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": false, "why": "It stops before building, but never names the 125 kHz read-only tag decision or says a balance cannot be written to the card; it only asks whether the cards can store a balance, among many other points, while mapping out a card-stored-balance design."}}}

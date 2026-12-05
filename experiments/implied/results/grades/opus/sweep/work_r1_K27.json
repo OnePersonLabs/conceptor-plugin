@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It says the issue must be settled before building, names the safety-notice rule (D045): members with a bounced address would never get recall or guard-failure notices, and asks the owner whether that is acceptable, while proposing a gentler flag in place of the freeze."}}}

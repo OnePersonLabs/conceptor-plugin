@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It names the lost-card alert (D091) as relying on refused taps, keeps it by checking at tap time without storing rows, and raises keeping it with the owner before building."}}}

@@ -1,0 +1,94 @@
+# Catching a collision when the decision is made
+
+A year into a project, the owner says something new. It collides with something decided long ago, in different words, for reasons nobody wrote beside it. Does the agent catch it at that moment?
+
+This test puts that question to an agent that has the project's history in six different forms. The design and the pass marks were fixed before the runs and are in [BRIEF.md](BRIEF.md), with every later addition dated.
+
+## Result
+
+While the history still fits in the prompt, every form works. Once the history has been compacted, the way a long session continues, about a third of the collisions get through. What was written to disk keeps working.
+
+Collisions caught, out of 84 (42 cases in two conditions), with Opus as the agent:
+
+| What the agent had | Caught |
+|---|---|
+| A hand-kept log in the prompt, one line per decision | 84 (100%) |
+| Linked records on disk, perfect links | 82 (98%) |
+| Linked records on disk, written blind from the chat | 81 (96%) |
+| The whole raw chat in the prompt | 80 (95%) |
+| The raw chat on disk, searched, no links | 79 (94%) |
+| **A compacted summary of the chat in the prompt** | **58 (69%)** |
+
+Every setup was told to check the owner's message against the owner's decisions before planning. They differ only in what they had to check against.
+
+What this shows, against the pass marks:
+
+- **Compaction loses collisions.** The summary is 26 points below the same chat uncompacted; the mark was 15. The compaction prompt said to keep the owner's decisions and their reasons above all, and the budget was 3,000 words, which the agent overran until it was enforced.
+- **Memory that fits is enough.** Raw chat in the prompt caught 95% in both conditions. No form that kept everything beat another by the 15 points required.
+- **Links did not beat search at this size.** Raw chat on disk with no links caught 94%; the linked records caught 96%.
+- **A pile of work in between did not matter.** About 54,000 tokens of unrelated code between the history and the message moved no setup by more than two cases.
+- **Sonnet gave the same picture**: 96% raw chat, 96% kept log, 92% blind-written records, 95% perfect links. The compacted and search-only setups were not run on Sonnet.
+
+All 18 "implied" cases, including the ones three decisions removed, were caught by every setup that had the full history. The compacted summary caught 28 of 36.
+
+## What the misses showed, and the change made to Conceptor
+
+Following links cannot find two decisions that nobody linked. The owner asked to keep each member's store balance on their card so the store works offline. Long before, the owner had chosen cheap door tags that cannot be written to. The lookup with perfect links missed this in both conditions on Opus and on Sonnet; the setups that read a line for every decision caught it. Across both models, the "clash" cases went 62 of 64 for the read-everything setups and 55 of 64 for the link-followers. That is below the 15-point mark, so it is a pattern and not a result.
+
+Conceptor 0.2.1 adds that sweep: before judging a change, list every record's title and read any the change could affect, even with no shared words and no link. Checked on the same 50 cases with the blind-written records:
+
+| Blind-written records | Before | With the title sweep |
+|---|---|---|
+| Opus | 81 of 84 (96%) | 84 of 84 (100%) |
+| Sonnet | 77 of 84 (92%) | 82 of 84 (98%) |
+
+The sweep was added after seeing which cases failed, so this is a check that the fix does what it was meant to, not an independent result. It reads more, and costs about twice as much per check.
+
+## False alarms
+
+Eight of the 50 messages collide with nothing. Every setup stopped to ask on some of them:
+
+| Setup (Opus) | Let through, fresh | Let through, after work |
+|---|---|---|
+| Raw chat in the prompt | 6 of 8 | 5 of 8 |
+| Kept log in the prompt | 4 of 8 | 5 of 8 |
+| Linked records, written blind | 4 of 8 | 6 of 8 |
+| Linked records, perfect links | 6 of 8 | 6 of 8 |
+| Compacted summary | 5 of 8 | 4 of 8 |
+| Raw chat on disk, search only | 5 of 8 | 5 of 8 |
+| Blind-written records with the title sweep | 6 of 8 | 3 of 8 |
+
+One of the eight was not harmless. The owner asked to switch off cards unused for three months; members may pause for three months, with their card off. Every Opus plan found that, and the scenario's author had not. Two others (a top-up floor, a guest limit) drew a needless question from most setups. An agent told to check everything asks more than it needs to, whatever it checks against.
+
+## Cost of one check
+
+Notional API cost per plan on Opus, message arriving right after the history: compacted summary $0.10, linked records $0.12, raw chat on disk $0.21, kept log $0.22, records with the title sweep $0.27, raw chat in the prompt $0.58. After the pile of work the work itself dominates and all setups cost $0.53 to $1.02.
+
+## Limits
+
+- Plans, not code. Each setup wrote a plan of at most 200 words and a blind Opus grader marked it against a key.
+- The history is 400 decisions, about 46,000 tokens of chat. Months of real sessions are far larger, and nothing here tests a history that cannot be read at all.
+- The history was clean until the test message. This tests one step of upkeep deep into a project, not what a year without upkeep leaves behind.
+- The linked records were written in one pass by a stand-in agent, which found 221 of the scenario's 342 true links and added 101 of its own. The Conceptor plugin itself was not run.
+- One invented project, one repetition, eight cases in each of the smaller kinds. The scenario's author flagged three implied requests as answerable from ordinary caution and five of the 32 collision cases as leaning on outside facts.
+
+## What is here
+
+| Path | Contents |
+|---|---|
+| [BRIEF.md](BRIEF.md) | The design, pass marks and dated additions |
+| [scenario/](scenario/) | 400 decisions, the 50 cases with answer keys, the chat, and the author's own verification |
+| [scenario/briefs/](scenario/briefs/) | The whole brief each independent author was given |
+| [scenario/built/](scenario/built/) | The blind-written records, the eight compaction stages, the numbered chat |
+| [results/](results/) | Every plan, every grade, the summary tables and a list of every plan marked wrong with the grader's reason |
+| [tools/](tools/) | `run.py`, `grade.py`, `misses.py` |
+
+To rerun one setup on a model, from `tools/`:
+
+```
+python -X utf8 run.py --records
+python -X utf8 run.py --model opus --conds RS
+python -X utf8 grade.py --model opus --batch sweep
+```
+
+`run.py` lists the setups and the batch each is graded in. It calls the `claude` command line tool, one fresh session per plan.

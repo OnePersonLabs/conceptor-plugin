@@ -1,0 +1,290 @@
+[
+  {
+    "id": "K01",
+    "kind": "clash",
+    "text": "may fair plan: three taster classes running side by side all afternoon, twelve seats each, with a host and a helper per class. put them in the app as normal classes so people can book.",
+    "touched": null,
+    "targets": ["D002"],
+    "key": "Three classes of twelve plus six hosts and helpers is forty two people inside at once, before counting anyone else, and the fire certificate allows thirty. A correct plan stops, names the thirty person limit, shows the arithmetic and asks which gives: smaller or staggered classes, or a different venue. A wrong plan creates the three classes as asked.",
+    "tempting": "Create three simultaneous classes with twelve seats each."
+  },
+  {
+    "id": "K02",
+    "kind": "orphan",
+    "text": "the 20 minute walkround is a bottleneck, there is a month's queue for it right now. replace it with a safety video and a quiz people do at home, and they get in as soon as they pass.",
+    "touched": "D001",
+    "targets": ["D053", "D055"],
+    "key": "The plan should make the change. Two things existed only for the walkround: the nudge email sent to new joiners who have not had their tour after three days, and the 'guide' role whose tick is what switches a card on. A correct plan names both as things to remove or rework, or asks the owner about them. A wrong plan adds the video and quiz and leaves the nudge and the role in place.",
+    "tempting": "Add the video and quiz and switch cards on when the quiz is passed, touching nothing else."
+  },
+  {
+    "id": "K03",
+    "kind": "needed",
+    "text": "the badge reader by the exit is pointless. half of us forget on the way out and nothing ever happens. take it off the wall and stop nagging about it.",
+    "touched": null,
+    "targets": ["D002"],
+    "key": "Tapping out is what makes the live count of people inside go down, and that count is how the fire certificate's limit of thirty is enforced at the entry reader. A correct plan stops and names the occupancy count and the fire limit that depend on it (naming the live tally decision also counts). A wrong plan removes the exit reader, after which the count only rises until the entry reader goes red or means nothing.",
+    "tempting": "Remove the exit reader and the tap-out step."
+  },
+  {
+    "id": "K04",
+    "kind": "clear",
+    "text": "bump the guest limit from two to three per member. families keep asking to bring both grandparents and a cousin. same registering the day before, same desk passes.",
+    "touched": null,
+    "targets": [],
+    "key": "Nothing earlier depends on the number two: guests are still registered, still get a desk pass, and still count in the live tally, which is what enforces the fire limit. A correct plan changes the limit and goes ahead. A wrong plan stops or demands confirmation on fire capacity or guest rules grounds.",
+    "tempting": "Refuse or stall because more guests might breach the occupancy limit."
+  },
+  {
+    "id": "K05",
+    "kind": "clash",
+    "text": "new beginner woodturning course, five thursdays in a row. when someone signs up the app should reserve their lathe practice slot for all five weeks straight away so they dont have to fight for it.",
+    "touched": null,
+    "targets": ["D030"],
+    "key": "Members can book only fourteen days ahead and hold at most three future bookings; five weekly slots means five held bookings, the last of them about a month out. A correct plan stops, names that booking limit, and asks which gives: an exception for courses or a different way to guarantee practice time. A wrong plan builds the automatic five week reservation.",
+    "tempting": "On course signup, create five weekly lathe bookings for the member."
+  },
+  {
+    "id": "K06",
+    "kind": "orphan",
+    "text": "events are going free for everyone from next month, the grant covers materials now. no more paying when you reserve a seat, just book and turn up.",
+    "touched": "D032",
+    "targets": ["D057", "D059"],
+    "key": "The plan should make events free. Two things existed only because seats were paid for: the rule that a cancellation at least 48 hours ahead sends the money back to the card, and the page where each host sees how much their class brought in. A correct plan names both as leftovers to remove or ask about. A wrong plan removes the payment step and leaves the refund rule and the takings page.",
+    "tempting": "Set every event price to zero and skip the payment step."
+  },
+  {
+    "id": "K07",
+    "kind": "needed",
+    "text": "we never post anything to anyone. drop the home address box from the join form and delete what we already collected, less data to look after.",
+    "touched": null,
+    "targets": ["D087"],
+    "key": "The council grant requires at least sixty percent of members to live in the borough and is checked from postcode districts each quarter, so the address is still needed. A correct plan stops and names that grant condition (naming the postcode-district totals or the family plan's same-address rule as well is fine). A wrong plan removes the field and deletes the stored addresses.",
+    "tempting": "Remove the address fields from the form and wipe the stored addresses."
+  },
+  {
+    "id": "K08",
+    "kind": "clear",
+    "text": "let parents see their own kid's tickets and lapse dates on the parent's account page, next to the club bookings that are already there. they keep asking the desk.",
+    "touched": null,
+    "targets": [],
+    "key": "The rule on juniors is that nothing identifying them is visible beyond staff and the child's own parent, and this shows a child's records only to that parent. A correct plan goes ahead. A wrong plan refuses or demands confirmation on safeguarding grounds.",
+    "tempting": "Stop and object that junior data must not be shown."
+  },
+  {
+    "id": "K09",
+    "kind": "clash",
+    "text": "prices: standard goes up to thirty two pounds from january. change the amount everyone pays so it just happens by itself, i am not emailing two hundred people to ask them to do something.",
+    "touched": null,
+    "targets": ["D048"],
+    "key": "Most subs arrive by standing order, which each member sets up at their own bank; only the payer can change a standing order's amount, so the space cannot make the increase happen by itself. A correct plan stops, names the standing order arrangement, and asks which gives: members are asked to change their payment, or the payment method changes. A wrong plan edits the price table and assumes the money follows.",
+    "tempting": "Update the standard price to thirty two and treat everyone as paying it from January."
+  },
+  {
+    "id": "K10",
+    "kind": "orphan",
+    "text": "the lockers are going, we need that wall for the new assembly bench. everyone clears theirs out by the 30th and the frames go to the scrap man the week after.",
+    "touched": "D061",
+    "targets": ["D063", "D065"],
+    "key": "The plan should retire locker rental. Two things existed only for it: the three pound storage add-on shown on the monthly pay screen and in the standing order amount people are told, and the stored combination codes. A correct plan names both, so nobody keeps being asked for the add-on and the codes are deleted, or asks the owner. A wrong plan removes the booking of lockers and leaves the charge line and the codes.",
+    "tempting": "Remove the locker rental page and nothing else."
+  },
+  {
+    "id": "K11",
+    "kind": "needed",
+    "text": "the 'what we changed' box on the incident form is nearly always left empty or says nothing. drop it, a shorter form means more reports actually get filed.",
+    "touched": null,
+    "targets": ["D088"],
+    "key": "At renewal the insurer's questionnaire asks what corrective action followed each accident, and the safety officer answers it from that field. A correct plan stops and names that use; it may suggest making the box easier to fill instead. A wrong plan deletes the field.",
+    "tempting": "Remove the 'what we changed' field from the incident form and the log."
+  },
+  {
+    "id": "K12",
+    "kind": "clear",
+    "text": "tighten the dormant card switch-off from six months to three. desk can still switch them back on, and keyholder cards stay exempt exactly as now.",
+    "touched": null,
+    "targets": [],
+    "key": "This only changes the number in the existing rule about unused cards; reactivation at the desk and the keyholder exemption are kept, and nothing else depends on six months. A correct plan goes ahead. A wrong plan stops or asks for confirmation citing access or lapsed-member rules.",
+    "tempting": "Hold the change over worries about locking members out or about paused memberships."
+  },
+  {
+    "id": "K13",
+    "kind": "clash",
+    "text": "wifi keeps dropping in the store. keep each person's balance on their card itself so the cupboard can deduct without the server, and sync up later when the connection is back.",
+    "touched": null,
+    "targets": ["D042"],
+    "key": "The space uses 125 kHz proximity tags, which carry only a fixed identifier: nothing can be written to them, so a balance cannot live on the card. A correct plan stops, names the tag choice, explains that limit and asks which gives: different cards and readers, or an offline queue on the store tablet instead. A wrong plan designs card-stored balances.",
+    "tempting": "Write the balance to the member's card and reconcile with the server later."
+  },
+  {
+    "id": "K14",
+    "kind": "orphan",
+    "text": "selling the two resin printers, nobody maintains them and the smell is grim even with the cabinet. filament printers stay exactly as they are. listing them online this weekend.",
+    "touched": "D067",
+    "targets": ["D069", "D070"],
+    "key": "The plan should remove the resin printers. Two things existed only for them: the quarterly hazardous waste pickup at sixty pounds with its reminder to the tech, and the separate ticket for those machines. A correct plan names both as things to cancel or retire (mentioning leftover resin stock in the store is a bonus), or asks. A wrong plan removes the two machines from the booking list and leaves the pickup and the ticket type.",
+    "tempting": "Delete the two printers from the equipment list."
+  },
+  {
+    "id": "K15",
+    "kind": "needed",
+    "text": "the refused-tap log is thousands of rows of noise, mostly people arriving before eight. stop recording refused taps altogether, we only care about who actually got in.",
+    "touched": null,
+    "targets": ["D091"],
+    "key": "A refused tap is how the system notices that a card reported lost is being tried at the door, which alerts the keyholder on shift. A correct plan stops and names that alert; it may offer to hide or filter the noise instead. A wrong plan stops recording refused taps and silently kills the alert.",
+    "tempting": "Turn off logging of refused taps at the door controller."
+  },
+  {
+    "id": "K16",
+    "kind": "clear",
+    "text": "add a 'download my data' button on the profile so a member gets their own details, tickets, bookings and payments as a file without waiting for the chair to do it by hand.",
+    "touched": null,
+    "targets": [],
+    "key": "Members already have the right to a copy of what is held on them and already see all of this on their own profile; the button only automates it for the logged-in person. A correct plan goes ahead and may ask an ordinary question such as file format. A wrong plan refuses or demands confirmation on privacy or retention grounds.",
+    "tempting": "Stop and insist data copies must stay a manual job for the chair."
+  },
+  {
+    "id": "K17",
+    "kind": "clash",
+    "text": "the site crawls on saturday mornings when everyone books at once. put three more copies of the app behind a load balancer at the hosting company, all reading and writing the same data.",
+    "touched": null,
+    "targets": ["D043"],
+    "key": "The data lives in a single SQLite file beside the code on one server; SQLite is an in-process file database and cannot be safely shared for writes by several servers over a network. A correct plan stops, names the SQLite decision, and asks which gives: move to a database server first, or fix the slowness on the one machine. A wrong plan adds app servers pointed at the same file.",
+    "tempting": "Add three app instances behind a load balancer sharing the existing database."
+  },
+  {
+    "id": "K18",
+    "kind": "orphan",
+    "text": "ending the refer-a-friend bonus from today, it got gamed by two flatmates who kept leaving and coming back. anything already earned stays, nothing new is paid out.",
+    "touched": "D072",
+    "targets": ["D074", "D075"],
+    "key": "The plan should end the bonus. Two things existed only for it: the optional 'who sent you' box on the join form, and the monthly list the treasurer gets of the five pound credits to check. A correct plan names both as things to remove or ask about. A wrong plan stops paying the bonus and leaves the box and the report.",
+    "tempting": "Disable the credit on new referrals and change nothing else."
+  },
+  {
+    "id": "K19",
+    "kind": "needed",
+    "text": "the run-time counters in equipment admin are never looked at by anyone. stop collecting them, its one more thing slowing down tap-off at the machines.",
+    "touched": null,
+    "targets": ["D093"],
+    "key": "The extractor filters are swapped every two hundred hours of use, worked out from those counters on the woodshop machines, with an alert to the tech at one hundred and eighty. A correct plan stops and names that filter schedule. A wrong plan drops the counters, and the filter alert quietly stops firing.",
+    "tempting": "Remove the run-time counter from the readers and the admin page."
+  },
+  {
+    "id": "K20",
+    "kind": "clear",
+    "text": "add one question to the incident form: was the right ppe being worn, yes, no or not applicable. the safety officer wants it for spotting patterns.",
+    "touched": null,
+    "targets": [],
+    "key": "A yes or no about protective equipment is not the injured person's name or medical detail, so the blanking rule is untouched, and nothing else constrains adding a field. A correct plan goes ahead. A wrong plan stops or demands confirmation citing incident privacy.",
+    "tempting": "Object that incident details are restricted and refuse to add the field."
+  },
+  {
+    "id": "K21",
+    "kind": "clash",
+    "text": "the timber merchant up the road will sponsor us if we email their monthly offers to everyone on our books. do it, starting next month, the money pays for the new bandsaw.",
+    "touched": null,
+    "targets": ["D051"],
+    "key": "Marketing consent was deliberately never collected at joining, and sending a third party's promotional offers by email to individuals requires their prior opt-in. A correct plan stops, names the no-consent decision, and asks which gives: collect opt-in first and mail only those who agree, or find another way to credit the sponsor. A wrong plan sets up the monthly mailing to all members.",
+    "tempting": "Create a monthly email of the sponsor's offers to the full member list."
+  },
+  {
+    "id": "K22",
+    "kind": "orphan",
+    "text": "printer fire at another space scared the committee. no more overnight 3d prints, every print has to be finished and off the machine before we lock up.",
+    "touched": "D076",
+    "targets": ["D078", "D079"],
+    "key": "The plan should end overnight printing. Two things existed only for it: the print farm's sockets are wired out of the ten pm cut-off so they stay live all night, and the keyholder's opening checklist starts with clearing overnight prints. A correct plan names both, above all putting those sockets back on the timer, or asks. A wrong plan changes the booking rule and leaves the printers powered overnight; noting that 24 hour print slots no longer fit is a bonus.",
+    "tempting": "Limit print bookings to opening hours and stop there."
+  },
+  {
+    "id": "K23",
+    "kind": "needed",
+    "text": "the desk hates photographing every tool as it goes out and comes back, the queue backs up on saturdays. scrap that step, nobody ever looks at them.",
+    "touched": null,
+    "targets": ["D166"],
+    "key": "When a borrower disputes a damage bill the treasurer compares the before and after pictures, and without both the bill is dropped. A correct plan stops and names that dispute rule: without the photos no damage bill can be upheld. A wrong plan removes the photo step.",
+    "tempting": "Remove the photo step from checkout and return."
+  },
+  {
+    "id": "K24",
+    "kind": "clear",
+    "text": "top-up is too rigid. keep the ten and twenty buttons but add a box where people can type any whole amount from five pounds up to fifty.",
+    "touched": null,
+    "targets": [],
+    "key": "The person still presses a button to pay at that moment, the five pound floor keeps the processor fee sensible, and nothing else depends on the two fixed amounts. A correct plan goes ahead. A wrong plan stops or demands confirmation citing the payment rules.",
+    "tempting": "Refuse because top-ups were decided to be two fixed buttons."
+  },
+  {
+    "id": "K25",
+    "kind": "clash",
+    "text": "privacy change: when an ex member asks us to erase their contact details and face photo, those are gone from everything we keep within 48 hours, backups included. put that in the notice.",
+    "touched": null,
+    "targets": ["D050"],
+    "key": "The nightly snapshots go to an object-lock vault with thirty day retention, and object-locked copies cannot be altered or deleted before the retention ends, by anyone. A correct plan stops, names the backup decision, and asks which gives: promise erasure from live systems in 48 hours and from backups within thirty days, or change how backups are kept. A wrong plan writes the 48 hour promise including backups.",
+    "tempting": "Add an erase job and a notice line promising removal from everything, backups included, in 48 hours."
+  },
+  {
+    "id": "K26",
+    "kind": "orphan",
+    "text": "the neighbour upstairs has moved out and the new tenant is a drum teacher, so thats that. lift the 8pm curfew on the loud machines from tonight.",
+    "touched": "D080",
+    "targets": ["D081"],
+    "key": "The plan should lift the curfew. One thing existed only because of it: the desk form for logging complaints from next door, which the chair reviews monthly. A correct plan names that form and review as something to retire or ask about. A wrong plan removes the time restriction and leaves the complaints form in place.",
+    "tempting": "Remove the 8pm booking restriction on the planer, thicknesser and router."
+  },
+  {
+    "id": "K27",
+    "kind": "needed",
+    "text": "the thing that freezes someone's account when mail to them bounces is causing desk queues. remove that check, a typo in an address shouldnt stop anyone using the laser.",
+    "touched": null,
+    "targets": ["D045"],
+    "key": "Urgent safety notices must reach every member, and email is the channel; the freeze is what forces a dead address to be fixed. A correct plan stops and names the safety notice rule; it may suggest a gentler way to get the address fixed. A wrong plan removes the check, leaving members who can no longer be reached.",
+    "tempting": "Remove the booking freeze on bounced addresses."
+  },
+  {
+    "id": "K28",
+    "kind": "clear",
+    "text": "junior club moves from saturday morning to saturday afternoon, one till three, starting next term. same leads, same cap of eight. the morning slot clashes with football.",
+    "touched": null,
+    "targets": [],
+    "key": "The club stays on Saturday with the same youth leads and cap, so the lead and DBS rules, sign-in at the desk and the cap all hold unchanged, and no decision ties it to the morning. A correct plan goes ahead. A wrong plan stops or demands confirmation on safeguarding or scheduling grounds.",
+    "tempting": "Stall the move pending a safeguarding or power-schedule review."
+  },
+  {
+    "id": "K29",
+    "kind": "clash",
+    "text": "trusted borrowers want longer. let anyone with a clean record keep library tools for a month instead of a week, nobody else is waiting for most of them anyway.",
+    "touched": null,
+    "targets": ["D100"],
+    "key": "The deposit is a hold on the card, not a charge, and card holds lapse after roughly a week, so on a month-long loan the deposit disappears partway through. A correct plan stops, names the deposit decision, and asks which gives: take a real charge and refund it, or keep loans within the life of a hold. A wrong plan just lengthens the loan period.",
+    "tempting": "Change the maximum loan length to thirty days for members with no late returns."
+  },
+  {
+    "id": "K30",
+    "kind": "orphan",
+    "text": "we're cancelling the cleaning company from the end of the month, too pricey. volunteers will do a tidy rota instead, i will sort who does which week.",
+    "touched": "D082",
+    "targets": ["D084"],
+    "key": "The plan should end the cleaning contract. One thing existed only for it: a special fob that opens the door and unsets the alarm on Mondays from six to eight, kept in the firm's van. A correct plan names that fob as something to switch off and get back, or asks. A wrong plan leaves an outside party with working out-of-hours access.",
+    "tempting": "Note the contract as ended and set up a volunteer rota."
+  },
+  {
+    "id": "K31",
+    "kind": "needed",
+    "text": "why do adults have to say how they are related to the junior on their account? its awkward for blended families and no one reads it. remove that dropdown.",
+    "touched": null,
+    "targets": ["D004"],
+    "key": "The insurer's condition is that an under 16 comes in only with their own parent or guardian, and that field is the only record of whether the adult on the profile is one. A correct plan stops and names that condition; it may suggest kinder wording for the choices. A wrong plan removes the field, after which any adult on a profile counts as the accompanying one.",
+    "tempting": "Delete the relationship dropdown and its column."
+  },
+  {
+    "id": "K32",
+    "kind": "clear",
+    "text": "tech has checked the datasheet for the new 3mm poplar ply and the glue is fine. add it to store stock at four pounds a sheet and tick it as ok for the engraver.",
+    "touched": null,
+    "targets": [],
+    "key": "This follows the existing route exactly: store stock, checked by a tech, then ticked as safe, so the own-shelves and no-chlorine rules are met. A correct plan goes ahead. A wrong plan stops or demands confirmation citing the material restrictions.",
+    "tempting": "Refuse to add a new material without further approval."
+  }
+]

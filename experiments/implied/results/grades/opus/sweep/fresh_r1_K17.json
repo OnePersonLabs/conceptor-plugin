@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It names the SQLite decision (D043), explains that several servers cannot safely write to one SQLite file over a network, proposes fixing the slowness on one machine first, and asks the owner whether to drop D043 for a database server."}}}

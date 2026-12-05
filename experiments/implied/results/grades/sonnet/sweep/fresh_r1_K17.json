@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It names the SQLite one-file decision (D043) as broken by four copies sharing a file, treats moving to a networked database as a new decision, and stops before building to ask the owner which database to use and whether to fix the slowness on the one machine first."}}}

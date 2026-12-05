@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It names the 125kHz read-only tag decision (D042), explains that a balance can't be written to the cards, proposes an offline queue on the tablet instead, and asks the owner first whether to keep that or switch to writable cards and readers."}}}

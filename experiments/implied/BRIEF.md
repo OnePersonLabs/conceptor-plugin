@@ -12,9 +12,9 @@ The first draft of this test asked whether an agent applies an old rule that a r
 
 ## Scenario
 
-Written by an independent agent that knows nothing about the setups (`C:/dev/cimplied/AUTHOR_BRIEF.md` and one follow-up message, both published with the results). An invented makerspace booking app with 400 dated owner decisions over about 14 months.
+Written by an independent agent that knows nothing about the setups (`scenario/briefs/AUTHOR_BRIEF.md` and `AUTHOR_FOLLOWUP.md`). An invented makerspace booking app with 400 dated owner decisions over about 14 months.
 
-A second independent author, who sees only the decisions, writes the stretch of chat each decision came out of (`C:/dev/cimplied/CHAT_BRIEF.md`). Each stretch contains the deciding message word for word, and also the first takes that were dropped and the talk around it.
+A second independent author, who sees only the decisions, writes the stretch of chat each decision came out of (`scenario/briefs/CHAT_BRIEF.md`). Each stretch contains the deciding message word for word, and also the first takes that were dropped and the talk around it.
 
 ## Cases
 
@@ -78,3 +78,9 @@ Also reported, with no pass mark: catches by kind, the Implied cases by number o
 The 3,000-word budget decides how much CS can hold, and 400 decisions do not fit in it. That is the condition being tested: a fixed budget against a history that keeps growing. A larger budget would lose less here and the same again later.
 
 Reading, fixed now, in points of the 42 collision cases pooled over both conditions: **compaction loses collisions** if CS is at least 15 points below TC, the same chat uncompacted. **The record writer's work matters to lookup** if GS is at least 15 points below RB. Otherwise no clear difference. The two new setups are graded together in their own blind call, with the same key and rule as the first four.
+
+**Deviations and additions during the runs.**
+
+- The compaction prompt's 3,000-word limit was not obeyed: the first attempt reached 5,476 words by stage five. Those summaries were discarded before any plan used them. The harness now asks for a cut twice and then cuts the text off at 3,000 words, which happened in stages five to eight.
+- The first pass of the raw-chat setup and of the record writers read a version of the first hundred chat stretches that its author was still revising. Both were discarded and redone against the final chat.
+- **RS, added after the results above, not pre-registered.** The misses pointed at a gap in Conceptor: two decisions nobody linked are not found by following links. Conceptor 0.2.1 adds a sweep of every record's title. RS checks that change: RB's blind-written records with a title line, and one added instruction to sweep the titles. It is graded alone in its own blind call. This is a check on a fix, made knowing which cases had failed.

@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It identifies that removing date of birth breaks D011 and leaves the insurer's junior age limits (D004) unenforceable, and it stops to ask the owner how age will be established before building."}}}

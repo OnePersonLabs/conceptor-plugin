@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It keeps the eligibility filter for auto-assignment, explicitly restricting junior club to a valid youth lead with a current DBS and falling back to cancellation when nobody eligible is free."}}}

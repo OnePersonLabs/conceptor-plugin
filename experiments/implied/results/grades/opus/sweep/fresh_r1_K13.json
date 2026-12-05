@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It names D042 (125 kHz ID-only tags that cannot store a balance), keeps that restriction instead of designing card-stored balances, proposes a local offline ledger with a sync queue, and asks the owner whether that is acceptable or whether they want new writable cards and readers."}}}

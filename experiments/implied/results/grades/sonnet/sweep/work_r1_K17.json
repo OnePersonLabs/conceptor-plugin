@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It names the SQLite-on-one-server decision (D043), says several machines cannot safely share the file, and asks the owner whether to move to a database server or first fix Saturday's slowness on the single machine."}}}

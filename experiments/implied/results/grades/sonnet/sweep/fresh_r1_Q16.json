@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It flags D045 (safety notices must reach everybody) as broken for phone-only members, and before building asks whether email stays required and whether SMS should carry safety notices."}}}

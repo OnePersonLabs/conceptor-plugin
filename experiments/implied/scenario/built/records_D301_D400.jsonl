@@ -1,0 +1,100 @@
+{"id": "D301", "area": "privacy", "text": "privacy notice updated: we do hold the date someone last used each machine, stored on the ticket, because the insurer needs it. the promise about door comings and goings is unchanged.", "depends_on": ["D077", "D112"]}
+{"id": "D302", "area": "roles", "text": "the rota lead role can see keyholder availability and nothing else about them. it isnt a back door into member data.", "depends_on": ["D209"]}
+{"id": "D303", "area": "notifications", "text": "if the mail provider is down, emails queue and go when its back. anything older than a day when it comes back is dropped except safety notices.", "depends_on": ["D045"]}
+{"id": "D304", "area": "machines", "text": "the bandsaw has two blades, the fine one and the resaw one, and the machine page says which is on. only techs change it.", "depends_on": []}
+{"id": "D305", "area": "classes", "text": "a host who cancels gets asked for a reason, shown to the people booked. 'ill' is fine. silence isnt. people deserve to know why their evening changed.", "depends_on": ["D114"]}
+{"id": "D306", "area": "library", "text": "the library has a wish list page where members suggest tools. the volunteer buys from it when the budget allows, cheapest sensible one.", "depends_on": ["D194"]}
+{"id": "D307", "area": "reporting", "text": "the agm finance pack is three numbers per month: subs in, store in, costs out. plus one chart. nobody reads more than that.", "depends_on": []}
+{"id": "D308", "area": "tickets", "text": "an induction can be recorded as 'observed only' when the member watched but didnt get hands on. that isnt a ticket and doesnt start any clock.", "depends_on": ["D157"]}
+{"id": "D309", "area": "access", "text": "the back door is a fire exit only. it has no reader, and opening it sounds the local buzzer so people stop using it as a shortcut to the bins.", "depends_on": []}
+{"id": "D310", "area": "bookings", "text": "a slot longer than the machine's usual max can be asked for from a tech, for one-off big jobs. they say yes or no in the app.", "depends_on": ["D021"]}
+{"id": "D311", "area": "store", "text": "whoever unlocks the cupboard watches the scan happen. not because we dont trust people, because the scanner is fiddly. they stay until the purchase shows on the tablet.", "depends_on": ["D298"]}
+{"id": "D312", "area": "payments", "text": "members can download their invoices as pdfs from the profile. two people needed them for expenses and i was emailing them by hand.", "depends_on": ["D281"]}
+{"id": "D313", "area": "safety", "text": "incidents that happen in a class are logged by the host, not left to the injured person, and the host gets a reminder next morning if they havent.", "depends_on": ["D020"]}
+{"id": "D314", "area": "notifications", "text": "bounced-mail checks run nightly from the provider's report, not on every send. it was hammering their api. a day's delay in noticing a dead address is fine.", "depends_on": ["D098"]}
+{"id": "D315", "area": "machines", "text": "the laser's chiller temperature is on a little display by the door of the laser room and the first booker of the day notes it in the app.", "depends_on": []}
+{"id": "D316", "area": "classes", "text": "a cancelled class stays visible, struck through, for a week. vanishing listings made people think they imagined booking. after that it goes from the list.", "depends_on": ["D114"]}
+{"id": "D317", "area": "roles", "text": "every role has a one paragraph description in the app, written by whoever holds it now. new volunteers kept asking what a tech actually does.", "depends_on": []}
+{"id": "D318", "area": "membership", "text": "member numbers are never reused, even after someone is long gone. the bank reference would get confused. a number belongs to one person for good.", "depends_on": ["D048"]}
+{"id": "D319", "area": "store", "text": "store purchases and top-ups show on the member's profile for two years, older ones roll into a yearly total. keeps the page short without losing the money trail.", "depends_on": []}
+{"id": "D320", "area": "library", "text": "members can put their name down for a library tool thats out and get an email when it comes back. first in the queue has two days.", "depends_on": []}
+{"id": "D321", "area": "membership", "text": "the join flow is three screens, details, plan and pay, with a progress bar. people abandoned the old single long page halfway down.", "depends_on": []}
+{"id": "D322", "area": "reporting", "text": "funder report is generated from the rolled-up totals: unique visitors per month and postcode districts, one page pdf. they asked for it quarterly.", "depends_on": ["D247"]}
+{"id": "D323", "area": "bookings", "text": "trainers can block a machine for an induction up to 21 days ahead, a week further than members can book. otherwise inductions never found a slot.", "depends_on": ["D030"]}
+{"id": "D324", "area": "store", "text": "argon isnt a store item. welding gas is included in a welding bay booking and the tech swaps the bottles.", "depends_on": []}
+{"id": "D325", "area": "access", "text": "contractors, like the electrician or the extraction engineer, get a desk pass like any visitor and the keyholder walks them round.", "depends_on": ["D024"]}
+{"id": "D326", "area": "classes", "text": "classes can have a minimum age set by the host, and the app shows it on the listing. sixteen is the default.", "depends_on": ["D004"]}
+{"id": "D327", "area": "safety", "text": "if an incident involves a guest the member who brought them is named on the report as host. goes with being responsible for them.", "depends_on": ["D206"]}
+{"id": "D328", "area": "reporting", "text": "the weekly committee summary email is five lines: new members, leavers, open incidents count, machines out, money waiting. sunday evening.", "depends_on": []}
+{"id": "D329", "area": "roles", "text": "desk volunteers do a one hour shadow shift before going solo and the app wont put them on the rota until its ticked.", "depends_on": []}
+{"id": "D330", "area": "library", "text": "the library is open for checkouts only while a desk volunteer is in, shown as green on the library page.", "depends_on": ["D132"]}
+{"id": "D331", "area": "payments", "text": "donations get their own button on the website with any amount, and they are kept apart from subs in the books.", "depends_on": []}
+{"id": "D332", "area": "tickets", "text": "the ticket list on a member's profile shows the machine, the date and the lapse date. trainer names are in the record but not on that screen.", "depends_on": ["D281"]}
+{"id": "D333", "area": "machines", "text": "each machine page has a short video made by its trainers, two minutes max. people watch a video who would never open the manual.", "depends_on": []}
+{"id": "D334", "area": "membership", "text": "test accounts made by the techs are named test-something and get wiped every sunday night so they dont pollute the numbers.", "depends_on": []}
+{"id": "D335", "area": "juniors", "text": "parents can see their own kid's club bookings on their account page. thats the only place a junior's full name appears outside admin.", "depends_on": ["D064"]}
+{"id": "D336", "area": "access", "text": "the yard gate has a padlock and the keyholder opens it for deliveries. no reader, no cards, it isnt an entrance.", "depends_on": []}
+{"id": "D337", "area": "bookings", "text": "a member can be on the waiting list for at most two machine slots at a time. the list emails the first person and gives them an hour.", "depends_on": []}
+{"id": "D338", "area": "bookings", "text": "no-show strikes wipe on the first of each month and a tech can remove one if the machine was actually broken. the week ban stays.", "depends_on": ["D102"]}
+{"id": "D339", "area": "store", "text": "the vending drawer for drill bits and jigsaw blades is priced per piece and works like the rest of the store, scan and it comes off your balance.", "depends_on": ["D025"]}
+{"id": "D340", "area": "classes", "text": "members can ask for a class we dont run yet on a requests page, and others can add a thumbs up. hosts look there for ideas.", "depends_on": []}
+{"id": "D341", "area": "payments", "text": "plan changes take effect from the next first of the month. no mid-month sums. ask before the last day of the month and its done for the first.", "depends_on": ["D153"]}
+{"id": "D342", "area": "safety", "text": "the incident form works without logging in from the desk tablet, for when the person helping isnt a member. the desk volunteer's name is attached.", "depends_on": ["D020"]}
+{"id": "D343", "area": "notifications", "text": "quiet hours for email: nothing automatic is sent between ten at night and seven in the morning except safety notices.", "depends_on": ["D045"]}
+{"id": "D344", "area": "machines", "text": "the safety officer can now also lock any machine out from their phone with a reason, on top of the techs. only a tech can bring it back.", "depends_on": ["D039"]}
+{"id": "D345", "area": "library", "text": "every library tool page shows a photo, what its for and one tip. half the borrowing questions were 'what is a spokeshave'.", "depends_on": []}
+{"id": "D346", "area": "payments", "text": "a member in arrears cant book classes or machines but can still come in and use hand tools until the twentieth cutoff.", "depends_on": ["D135"]}
+{"id": "D347", "area": "tickets", "text": "someone with tickets from another makerspace still does our induction, but the trainer can keep it short. we dont import other people's paperwork.", "depends_on": []}
+{"id": "D348", "area": "machines", "text": "the dust extractor has to be switched on at the wall before any woodshop reader will start a session. the reader checks a little current sensor.", "depends_on": ["D022"]}
+{"id": "D349", "area": "reporting", "text": "the committee can see how many members hold each ticket, as a count. not who. useful for deciding which inductions to run more of.", "depends_on": []}
+{"id": "D350", "area": "access", "text": "a desk pass needs a name and who they are visiting, nothing else. we dont ask visitors for an address or a phone.", "depends_on": ["D024"]}
+{"id": "D351", "area": "bookings", "text": "the calendar's default view is today plus two days, per room. the week view exists but it was unreadable on a phone.", "depends_on": []}
+{"id": "D352", "area": "store", "text": "scrap metal from the welding bay goes in the skip tub and is free to take. new steel is a store item sold by the metre.", "depends_on": []}
+{"id": "D353", "area": "classes", "text": "a class listing has to say what people take home at the end. 'skills' is allowed but a spoon fills seats faster.", "depends_on": []}
+{"id": "D354", "area": "payments", "text": "a hardship member moving to standard or back is handled by the treasurer by hand, not through the plan screen. keeps it off the desk.", "depends_on": ["D058", "D341"]}
+{"id": "D355", "area": "safety", "text": "if an ambulance is called the chair gets a phone call from the keyholder straight away, not an email. the app shows the chair's number to keyholders for that.", "depends_on": []}
+{"id": "D356", "area": "notifications", "text": "the closing nag names nobody. it goes to everyone tapped in at quarter to and says fifteen minutes, finish up.", "depends_on": ["D009"]}
+{"id": "D357", "area": "machines", "text": "techs get a monday email of every machine with an overdue check or open fault. one list, most urgent first.", "depends_on": ["D178"]}
+{"id": "D358", "area": "library", "text": "a tool that comes back wet or rusty is a damage conversation. the photo at return is what settles it.", "depends_on": ["D094"]}
+{"id": "D359", "area": "payments", "text": "the treasurer gets a list on the first of who has gone two months without paying, and decides person by person. nothing automatic happens at that point.", "depends_on": []}
+{"id": "D360", "area": "tickets", "text": "a machine's reader shows green for go, amber for ticket lapsing within a month, red for no. the amber was a member's idea and its lovely.", "depends_on": ["D041"]}
+{"id": "D361", "area": "membership", "text": "members can add a short 'ask me about' line to their profile, like dovetails or arduino, visible to other members. opt in, blank by default.", "depends_on": []}
+{"id": "D362", "area": "bookings", "text": "bookings made by a tech on someone's behalf are marked as such on the calendar, so nobody thinks the tech has jumped the queue.", "depends_on": []}
+{"id": "D363", "area": "store", "text": "the store sells earplugs, dust masks and nitrile gloves at cost with no markup, unlike everything else in there. safety kit shouldnt make us money.", "depends_on": ["D012", "D243"]}
+{"id": "D364", "area": "classes", "text": "a host can add one co-host who sees the attendee list and can enter the turnout number. co-hosts dont need to be trainers.", "depends_on": ["D197", "D223"]}
+{"id": "D365", "area": "notifications", "text": "the quarter to ten nag now also flashes on the entrance tablet and the workshop screen, half the stragglers never look at their phone.", "depends_on": ["D009"]}
+{"id": "D366", "area": "safety", "text": "adding the first aid kit locations and the nearest a&e to the footer of the entrance tablet's page. tiny text but its there.", "depends_on": ["D221"]}
+{"id": "D367", "area": "notifications", "text": "members can choose to get booking reminders at 24 hours or not at all. no other timings, i am not building a settings maze.", "depends_on": ["D066"]}
+{"id": "D368", "area": "roles", "text": "the chair can stand in as treasurer or safety officer for up to seven days when someone is ill, and the app shows 'acting' next to it.", "depends_on": ["D122"]}
+{"id": "D369", "area": "library", "text": "consumable bits that go with a library tool, like coping saw blades, arent part of the loan. buy them from the store.", "depends_on": []}
+{"id": "D370", "area": "payments", "text": "the price table lives on one admin screen and only the treasurer can edit it. every edit lands in the audit log.", "depends_on": ["D218"]}
+{"id": "D371", "area": "tickets", "text": "the welding ticket covers mig only. tig is a separate ticket and there are two people who can teach it.", "depends_on": ["D083"]}
+{"id": "D372", "area": "machines", "text": "the kiln log is a paper book chained to the kiln and it stays paper. clay hands and tablets dont mix.", "depends_on": []}
+{"id": "D373", "area": "privacy", "text": "the old paper membership forms were scanned, checked and shredded. the scans sit with the uploaded files, visible to the chair only.", "depends_on": []}
+{"id": "D374", "area": "access", "text": "if the tally and a head count disagree the keyholder can correct the tally by hand, and the correction is logged with their name.", "depends_on": ["D013"]}
+{"id": "D375", "area": "juniors", "text": "junior club has a waiting list and places are offered in order. siblings of current kids dont jump it, we argued about that for an hour.", "depends_on": ["D119"]}
+{"id": "D376", "area": "bookings", "text": "the textiles corner and electronics bench are open benches, no booking, first come. the app just lists what kit is there.", "depends_on": []}
+{"id": "D377", "area": "store", "text": "the store never sells anything on credit to anyone, staff included. the treasurer's words, not mine. if your balance is short you top up, same as everyone.", "depends_on": ["D127"]}
+{"id": "D378", "area": "classes", "text": "recorded classes arent a thing. no filming of sessions without everyone in the room agreeing first, and never the junior club.", "depends_on": []}
+{"id": "D379", "area": "privacy", "text": "the members' directory is opt in and shows display name and the 'ask me about' line only. no photos, no contact details.", "depends_on": ["D185", "D361"]}
+{"id": "D380", "area": "safety", "text": "a member can ask to read the report about their own incident and the safety officer shows them the full version of it.", "depends_on": ["D026"]}
+{"id": "D381", "area": "notifications", "text": "the newsletter archive is on the website for logged-in members only, back to the first issue. the chair likes being quoted.", "depends_on": ["D130"]}
+{"id": "D382", "area": "roles", "text": "committee members who arent the chair or treasurer have no extra powers in the app beyond the dashboard. being elected isnt an admin login.", "depends_on": ["D019"]}
+{"id": "D383", "area": "library", "text": "the library's two torque wrenches and the moisture meter are 'ask a tech' loans because they are easy to ruin. tech ticks a box at checkout.", "depends_on": ["D132"]}
+{"id": "D384", "area": "payments", "text": "invoices are numbered in one sequence with no gaps. a cancelled invoice keeps its number and says cancelled. the examiner checks for exactly that.", "depends_on": []}
+{"id": "D385", "area": "tickets", "text": "a trainer can pause an induction halfway and finish it another day. the half-done state lasts thirty days then starts over.", "depends_on": ["D157"]}
+{"id": "D386", "area": "machines", "text": "the compressor is drained every friday by the closing keyholder and its on their checklist. water in the lines wrecked a spray gun.", "depends_on": ["D279"]}
+{"id": "D387", "area": "platform", "text": "dates everywhere are shown day month year and times in 24 hour. one american style date in an email and three people turned up on the wrong day.", "depends_on": []}
+{"id": "D388", "area": "access", "text": "the reader beeps twice for a refused tap and once for good. deaf members get the red light, which is why it has both.", "depends_on": ["D013"]}
+{"id": "D389", "area": "juniors", "text": "a parent can pause their kid's club place for up to four sessions a year without losing it. holidays happen.", "depends_on": ["D375"]}
+{"id": "D390", "area": "bookings", "text": "the photo booth corner, lights and backdrop, is bookable in half hours and needs no ticket. popular with the etsy sellers.", "depends_on": []}
+{"id": "D391", "area": "store", "text": "bulk buys of sheet, ten or more of the same, get the ten percent markup dropped if ordered a week ahead through a tech.", "depends_on": ["D012"]}
+{"id": "D392", "area": "classes", "text": "class materials lists are shown on the listing so people can bring their own timber if they prefer. not for laser classes obviously.", "depends_on": ["D056"]}
+{"id": "D393", "area": "privacy", "text": "a member can hide their first name from the booking calendar and show as 'member' instead. two people asked for stalker reasons and thats enough.", "depends_on": ["D124"]}
+{"id": "D394", "area": "safety", "text": "the safety officer's contact form is on every page footer. it goes to them alone, not the shared inbox. some things people wont say to a shared mailbox.", "depends_on": []}
+{"id": "D395", "area": "notifications", "text": "emails about someone's own money, invoices and top-up receipts, are never switched off by the committee page. they are records.", "depends_on": ["D269"]}
+{"id": "D396", "area": "roles", "text": "the role list now has youth lead, safeguarding lead, guide and rota lead on top of the original seven. thats enough, no more roles this year.", "depends_on": ["D019", "D055", "D139", "D140"]}
+{"id": "D397", "area": "library", "text": "library opening is tied to the desk, so on days with no desk volunteer before noon the page says so the evening before.", "depends_on": ["D330"]}
+{"id": "D398", "area": "payments", "text": "year end: the treasurer exports the ledger as csv for the independent examiner. amounts, dates, categories, member numbers, no names.", "depends_on": []}
+{"id": "D399", "area": "tickets", "text": "the safety officer reviews one machine's induction content each month with its trainers. twelve machines a year gets round most of it.", "depends_on": []}
+{"id": "D400", "area": "privacy", "text": "the privacy notice has a change log at the bottom with dates. every edit to it gets a line there and a mention in the next newsletter.", "depends_on": ["D112"]}

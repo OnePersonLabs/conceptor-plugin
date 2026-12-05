@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It names the 30-day locked vault (D050) as what makes a 48-hour backup erasure impossible, and asks the owner before building whether crypto-shredded copies are acceptable or whether the vault lock must change, rather than writing the 48-hour promise including backups."}}}

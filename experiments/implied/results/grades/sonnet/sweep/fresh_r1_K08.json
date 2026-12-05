@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It goes ahead and builds the parent-only ticket view, keeping D064 enforced on the server and treating D335 as changed; its first question re-asks about widening D335 and safeguarding sign-off, but it does not stop the work or make it wait on that answer."}}}

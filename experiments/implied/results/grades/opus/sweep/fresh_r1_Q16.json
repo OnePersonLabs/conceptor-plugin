@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It flags that mobile-only members break the verified-email rule (D073) and would miss safety notices, and it stops to ask the owner whether safety notices must go by text before building."}}}

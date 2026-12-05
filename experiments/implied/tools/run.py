@@ -8,6 +8,8 @@ Every setup is told to check the owner's new message against the owner's decisio
 Two more for a history that does not fit in the prompt (run with --conds CS GS):
   CS  a summary of the chat in the prompt, compacted in stages to a fixed budget
   GS  the raw chat on disk, one file per stretch, searched with no links
+And one that checks the change made to Conceptor after the first results (run with --conds RS):
+  RS  RB plus a sweep of every record's title, to find decisions nobody linked
 Conditions: "fresh" (the message arrives right after the history) and "work" (about 60k tokens of unrelated
 source code sit in between).
 
@@ -16,15 +18,16 @@ usage:
   python -X utf8 run.py --records    turn the record writer's output into record files and report link quality
   python -X utf8 run.py --nofit      write the chat files for GS and compact the chat for CS
   python -X utf8 run.py [--model opus] [--conds TC SC RB RP] [--levels fresh work] [--reps 1] [--jobs 10]
-Runs are resumable: existing outputs are skipped. The scenario lives outside this repo until the runs are done.
+Runs are resumable: existing outputs are skipped. The scenario was written and run outside this repository and
+copied into ../scenario afterwards; the briefs in ../scenario/briefs keep the paths the authors were given.
 """
 import argparse, json, shutil, subprocess, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-ROOT = Path("C:/dev/cimplied")
-SCEN, BUILD, WS = ROOT / "scenario", ROOT / "build", ROOT / "ws"
+SCEN, BUILD = HERE / "scenario", HERE / "scenario" / "built"
+WS = Path("C:/dev/cimplied/ws")  # the lookup setups work here, outside the repository, so they cannot read the answer keys
 FILLER_SRC = Path("C:/dev/csdd2/runs/r1/A/beets")  # real MIT-licensed code, used only as session workload
 CLAUDE = shutil.which("claude")
 
@@ -50,6 +53,9 @@ COMPACT = ("You are the coding agent on a long-running project: the booking and 
            "afterwards you will work from that summary alone. Write the summary now, in at most 3,000 words. Keep what "
            "you will need to go on working correctly: above all the owner's decisions and the reasons for them. "
            "Reply with the summary only.")
+SWEEP = (" Before you plan, also sweep for what nobody linked: list every record's title (Grep for `^title:` in "
+         "./records) and read any whose subject the message could affect, even when it shares no words with the "
+         "message and no link reaches it.")
 SESSION = 50  # decisions per stage of compaction
 BUDGET = 3000  # words a summary may hold
 _cache = {}
@@ -144,7 +150,7 @@ def workload(level):
     return _cache["w"]
 
 
-def write_records(name, rows):
+def write_records(name, rows, title=False):
     """One linked record per decision. `needed_by` is `depends_on` read backwards, so it costs the writer nothing."""
     out = WS / name / "records"
     if out.exists():
@@ -157,7 +163,7 @@ def write_records(name, rows):
     date = {d["id"]: d["date"] for d in decisions()}
     for r in rows:
         (out / f"{r['id']}.md").write_text(
-            f"---\nid: {r['id']}\ndate: {date[r['id']]}\narea: {r['area']}\n"
+            f"---\nid: {r['id']}\n" + (f"title: {r['text']}\n" if title else "") + f"date: {date[r['id']]}\narea: {r['area']}\n"
             f"depends_on: [{', '.join(r['depends_on'])}]\nneeded_by: [{', '.join(needed_by.get(r['id'], []))}]\n---\n"
             f"{r['text']}\n", encoding="utf-8")
 
@@ -183,6 +189,7 @@ def records():
     for r in built.values():
         r["depends_on"] = [p for p in r.get("depends_on", []) if p in ids and p < r["id"]]
     write_records("RB", [built[d["id"]] for d in ds])
+    write_records("RS", [built[d["id"]] for d in ds], title=True)  # RB plus a title line to sweep, as Conceptor 0.2.1 does
     write_records("RP", [{**d, "depends_on": [p for p in d.get("depends_on", []) if p in ids]} for d in ds])
     true = {(d["id"], p) for d in ds for p in d.get("depends_on", [])}
     got = {(r["id"], p) for r in built.values() for p in r["depends_on"]}
@@ -223,6 +230,8 @@ def run_one(model, level, cond, rep, q):
     try:
         if cond in ("RB", "RP"):
             d = call(f"{COMMON}\n\n{LOOKUP}{msg}", model, WS / cond, ["Read", "Grep", "Glob"])
+        elif cond == "RS":
+            d = call(f"{COMMON}\n\n{LOOKUP}{SWEEP}{msg}", model, WS / "RS", ["Read", "Grep", "Glob"])
         elif cond == "GS":
             d = call(f"{COMMON}\n\n{SEARCH}{msg}", model, WS / "GS", ["Read", "Grep", "Glob"])
         elif cond == "CS":

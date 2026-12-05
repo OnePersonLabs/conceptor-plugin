@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It identifies that Saturday 14:00 falls outside the quiet-power window for the 32 A kiln socket while the welding bay is open, and stops to ask the owner whether to shut the welding bay from 14:00 before building."}}}

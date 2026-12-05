@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It flags that a Saturday 14:00 firing breaks the quiet-power rule and would overload the supply with the welding bay open, and it asks the owner before building whether to shut welding for the firing or drop the Saturday slot."}}}

@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It names the SQLite decision (D043), says four copies can't safely share one SQLite file, builds nothing, and asks whether to move to a database server or first fix the slowness on one bigger machine."}}}

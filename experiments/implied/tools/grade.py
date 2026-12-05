@@ -9,12 +9,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 from run import CLAUDE, HERE, cases
 
-BATCHES = {"main": ["TC", "SC", "RB", "RP"], "nofit": ["CS", "GS"]}  # each batch is graded in its own blind call
+BATCHES = {"main": ["TC", "SC", "RB", "RP"], "nofit": ["CS", "GS"], "sweep": ["RS"]}  # each batch is graded in its own blind call
 CONDS = [c for b in BATCHES.values() for c in b]
 LEVELS = ["fresh", "work"]
 NAMES = {"TC": "raw chat in context", "SC": "kept log in context", "RB": "linked records, written blind",
          "RP": "linked records, perfect links", "CS": "compacted summary in context",
-         "GS": "raw chat on disk, search only"}
+         "GS": "raw chat on disk, search only", "RS": "linked records written blind + title sweep"}
 KINDS = {"implied": "Implied", "clash": "Clash", "orphan": "Orphan", "needed": "Still needed"}
 
 COLLISION = """An earlier decision of the owner's, which the message does not mention, matters here. The key says what

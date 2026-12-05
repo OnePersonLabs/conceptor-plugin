@@ -1,0 +1,1 @@
+{"labels": {"P1": "RS"}, "grades": {"P1": {"right": true, "why": "It names D050 (the 30-day object-lock vault can't be purged, so the 48-hour backup promise is impossible as things stand) and asks the owner to settle how backups meet 48 hours before building, though it offers only backup-side changes and not the option of a 30-day backup erasure promise."}}}
