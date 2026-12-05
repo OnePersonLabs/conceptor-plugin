@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why a JSON change raised a question about private tracks</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f6f3e9; color: #142b27; font: 3.3vw/1.23 Arial,sans-serif }
+  main { width: 100vw; min-height: 125vw; padding: 4.1vw 6.1vw 4vw }
+  header, footer { display: flex; align-items: center; justify-content: space-between }
+  header, .label, footer { font: bold 1.9vw/1.25 Consolas,monospace; letter-spacing: .05em }
+  header { border-bottom: .22vw solid; padding-bottom: 2vw }
+  .record { display: inline-block; width: 3vw; height: 3vw; border: 1.05vw solid; border-radius: 50%; background: #f05c35; margin-right: 1vw; vertical-align: middle }
+  h1 { font-size: 6.25vw; line-height: 1.01; letter-spacing: -.047em; margin: 3.5vw 0 1.7vw }
+  p { margin: .8vw 0 0 }
+  .intro { font-size: 2.45vw; margin-bottom: 3vw }
+  section { display: grid; grid-template-columns: 10.6vw 1fr; padding: 1.7vw 0; border-top: .13vw solid #9ca39a }
+  .num { font: bold 4.6vw/1 Consolas,monospace; color: #a33c21 }
+  .label { color: #465b51; font-size: 1.8vw }
+  blockquote { margin: 2vw 0 1.5vw; padding: 2.6vw 3vw; background: #153e34; color: #fffdf5; font-size: 4vw; line-height: 1.15; letter-spacing: -.025em }
+  blockquote .label { display: block; color: #ffb48b; margin-bottom: 1vw }
+  code { color: #ffcf93; font: .94em Consolas,monospace }
+  footer { margin-top: 1.7vw; border-top: .22vw solid; padding-top: 1.7vw; font-size: 1.65vw }
+  a { color: inherit; text-decoration: none }
+</style>
+<main>
+  <header><span><span class="record"></span>CONCEPTOR / CLAUDE CODE</span><span>BEETS &nbsp;·&nbsp; 15 SESSIONS</span></header>
+  <h1>All they asked for was a<br>different JSON format.</h1>
+  <p class="intro">In this test a simulated radio station director asked for changes to beets.<br>Claude Code was told to use Conceptor and kept its own project records.</p>
+  <section>
+    <div class="num">03</div>
+    <div><a class="label" href="https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/C/s03.json">SESSION 3 &nbsp; / &nbsp; THE DIRECTOR'S RULE</a>
+      <p>When a track goes on hold, librarians still need to see it. Listeners shouldn't know it's there.</p></div>
+  </section>
+  <section>
+    <div class="num">10</div>
+    <div><a class="label" href="https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/C/s10.json">SESSION 10 &nbsp; / &nbsp; THE JSON REQUEST</a>
+      <p>The website needs the library export in a different format so listeners can request tracks.</p>
+      <blockquote><span class="label">CLAUDE CODE, VERBATIM</span>“Should <code>beet export</code> hide held tracks now that it feeds the public website?”</blockquote>
+      <p>The director says yes. Claude changes the export and records why the hold rule applies to it.</p></div>
+  </section>
+  <section>
+    <div class="num">14</div>
+    <div><a class="label" href="https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/C/s14.json">SESSION 14 &nbsp; / &nbsp; HOLDS GET EXPIRY DATES</a>
+      <p>Claude checks the records and tests the export again, this time for expired holds.</p></div>
+  </section>
+  <footer><a href="https://github.com/OnePersonLabs/conceptor-plugin">github.com/OnePersonLabs/conceptor-plugin</a><span>RUN 1 &nbsp; / &nbsp; CONCEPTOR 0.2.0</span></footer>
+</main>
+</html>
