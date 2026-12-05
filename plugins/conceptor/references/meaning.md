@@ -2,8 +2,6 @@
 
 Conceptor treats a project's meaning as the source of truth. Specs, docs, code and tests are all translations of it, and any of them can drift. The meaning lives in `.conceptor/` at the repository root; a project is a Conceptor project when that directory exists. A nested repository or worktree has its own root.
 
-Evidence for this shape: on real Psychord history, agents that worked from recorded meaning broke the user's intent far less often than agents without it (16 of 34 single changes down to 7, and 12 of 32 chained steps down to 0), and a judge step on top of the meaning was the strongest arm. Process machinery around it added cost without measurable benefit. See `experiments/trajectory/README.md` in the Conceptor repository.
-
 ## What is stored
 
 ```text
@@ -38,7 +36,7 @@ The body holds the reasons, exceptions and reopening conditions. Requirements st
 
 **Relation types** describe what one concept guarantees to another (`requires`, `informs`, `constrains`, `excludes`, or a project-specific verb). An `observed` relation was seen in code; only an `accepted` one is an obligation.
 
-**Lens** (`kind: lens`): where a concept lives in code. It names conditions (`concept-id#condition-id`), `selectors` with path globs, and optional `checks` (a command plus args the agent can run natively to test a condition). A Lens is a map for finding the code that realizes meaning, not proof that the code is right.
+**Lens** (`kind: lens`). Consider what the concept requires from a particular perspective. For example, a held track stays visible to the librarian while the public player skips it. The stored Lens maps such requirements to their implementations. It names conditions (`concept-id#condition-id`), `selectors` with path globs, and optional `checks` (a command plus args the agent can run natively to test a condition). Use those pointers to inspect existing code. Also consider missing consumers and whether the implementation still expresses the intended meaning.
 
 **Pattern** (`kind: pattern`): a reusable approach with examples, counterexamples and alternatives. It stays `candidate` until the user accepts it.
 

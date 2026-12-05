@@ -1,5 +1,7 @@
 # Draft: Reddit post (not posted)
 
+> Historical draft. Hold publication. The claims and graphics need revision. See the [evidence audit](../../docs/evidence.md).
+
 **Title:** Conceptor saves what you decided and why, and Claude Code stops and asks before a new request reverses one of those decisions. A spec tool with no spec docs to write
 
 Image: A request that reverses something I decided earlier. Claude Code's reply without Conceptor, and with it

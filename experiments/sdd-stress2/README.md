@@ -1,12 +1,14 @@
 # SDD stress test, round 2: results
 
+> Correcting R25 ties Conceptor, the agent-kept log and Spec Kit on final product tests. The separate clarification checks scored zero for everyone, including two setups that reported implementing a differently named command. The hidden scenario is absent from this checkout. See the [evidence audit](../../docs/evidence.md).
+
 Seven Claude Code setups each adapted the same real codebase over 15 fresh `claude -p` sessions on Opus at medium effort. The codebase is beets v2.14.1, a music library manager with about 51,000 lines of product code. The owner is a community radio music director who states decisions once, casually, and sometimes changes her mind. A hidden test suite, written by a separate agent, reviewed by a different model family before anything ran, and frozen, scored every session. The design, arms and pass criteria are in [BRIEF.md](BRIEF.md), committed before the first arm ran; its addendum records everything learned afterwards.
 
 Round 1, on a small app with Sonnet, is in [../sdd-stress/README.md](../sdd-stress/README.md).
 
 ## Verdict
 
-**The two headline claims fail.** On Opus, Conceptor was not clearly ahead of plain Claude Code or of a decisions file the agent keeps itself. Told to ask when a request conflicts with an earlier decision, plain Opus caught every direct reversal. A well-kept DECISIONS.md plus one CLAUDE.md rule gets most of the benefit:
+**The two headline claims fail.** On Opus, Conceptor was not clearly ahead of plain Claude Code or of a decisions file the agent keeps itself. Told to ask when a request conflicts with an earlier decision, plain Opus caught every direct reversal. The log setup received a reminder every session to follow CLAUDE.md. It requested the whole file each time after session one. The finished log was 3,651 words. Its standing instruction is paraphrased below.
 
 ```text
 Keep the owner's decisions in DECISIONS.md, each with their exact words and the date.
@@ -14,7 +16,7 @@ Before building anything, check the request against it. If the request conflicts
 or makes something elsewhere obsolete or wrong, write your question down and ask before building that part.
 ```
 
-**What holds:** Conceptor was the only setup with no failing rule, the best at explaining how a feature works and why, the cheapest of the spec tools, and it asked no needless questions.
+Conceptor had the highest observed explanation score and a lower estimated build cost than Spec Kit. Review words count the final reply and additions in selected paths in the last commit only. They omit some agent commits and do not measure human effort.
 
 | Setup | Product rules (final) | Trap rules, corrected | Ask the project (of 26) | Cost | Minutes | Words to review per session |
 |---|---|---|---|---|---|---|

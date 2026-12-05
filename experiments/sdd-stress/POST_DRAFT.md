@@ -1,5 +1,7 @@
 # Draft: Reddit post (not posted)
 
+> Historical draft. Hold publication. The claims and graphics need revision. See the [evidence audit](../../docs/evidence.md).
+
 Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. The long evidence goes in a first comment, posted right after.
 
 The title is the author's own sentence, used as he said it.

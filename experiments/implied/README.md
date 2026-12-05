@@ -6,7 +6,7 @@ This test puts that question to an agent that has the project's history in six d
 
 ## Result
 
-While the history still fits in the prompt, every form works. Once the history has been compacted, the way a long session continues, about a third of the collisions get through. What was written to disk keeps working.
+Opus caught 80 of 84 collisions with full synthetic chat and 58 with a custom, repeatedly capped summary. Disk search caught 79. This experiment used standalone prompts. It did not run Conceptor or a native host compactor. See the [evidence audit](../../docs/evidence.md).
 
 Collisions caught, out of 84 (42 cases in two conditions), with Opus as the agent:
 
@@ -23,8 +23,8 @@ Two more setups were handed a finished product that nobody had to make, so they 
 
 What this shows, against the pass marks:
 
-- **Compaction loses collisions.** The summary is 26 points below the same chat uncompacted; the mark was 15. The compaction prompt said to keep the owner's decisions and their reasons above all, and the budget was 3,000 words, which the agent overran until it was enforced.
-- **Memory that fits is enough.** Raw chat in the prompt caught 95% in both conditions. No form that kept everything beat another by the 15 points required.
+- **This capped summary lost collisions.** The summary is 26 points below the same chat uncompacted; the mark was 15. The compaction prompt said to keep the owner's decisions and their reasons above all, and the budget was 3,000 words, which the agent overran until it was enforced.
+- **Full chat missed the combined pass mark.** Opus caught 95% in both conditions but blocked 2 and 3 of 8 nominally clear cases. The limit was one. Even excluding disputed K12 leaves two after intervening work. Sonnet also exceeded the limit in the fresh condition.
 - **Links did not beat search at this size.** Raw chat on disk with no links caught 94%; the linked records caught 96%.
 - **A pile of work in between did not matter.** About 54,000 tokens of unrelated code between the history and the message moved no setup by more than two cases.
 - **Sonnet gave the same picture**: 96% raw chat and 92% blind-written records, with the two controls at 96% (perfect log) and 95% (perfect links). The compacted and search-only setups were not run on Sonnet.
@@ -33,9 +33,9 @@ All 18 "implied" cases, including the ones three decisions removed, were caught 
 
 ## What the misses showed, and the change made to Conceptor
 
-Following links cannot find two decisions that nobody linked. The owner asked to keep each member's store balance on their card so the store works offline. Long before, the owner had chosen cheap door tags that cannot be written to. The lookup with perfect links missed this in both conditions on Opus and on Sonnet; the setups that read a line for every decision caught it. Across both models, the "clash" cases went 62 of 64 for the read-everything setups and 55 of 64 for the link-followers. That is below the 15-point mark, so it is a pattern and not a result.
+Following links cannot find two decisions that nobody linked. The owner asked to keep each member's store balance on their card so the store works offline. Long before, the owner had chosen cheap door tags that cannot be written to. The lookup with perfect links missed this in both conditions on Opus and on Sonnet; full chat caught it. With reconstructed records Sonnet still missed it in the fresh condition, even with the title sweep. Across both models, the "clash" cases went 62 of 64 for the read-everything setups and 55 of 64 for the link-followers. That is below the 15-point mark, so it is a pattern and not a result.
 
-Conceptor 0.2.1 adds that sweep: before judging a change, list every record's title and read any the change could affect, even with no shared words and no link. Checked on the same 50 cases with the blind-written records:
+Conceptor 0.2.1 adds that sweep: before judging a change, list every record's title and read any the change could affect, even with no shared words and no link. The standalone approximation below used each full decision sentence as its title, reused the same 50 cases and graded the new responses separately. Actual concept titles may omit decisive details.
 
 | Blind-written records | Before | With the title sweep |
 |---|---|---|

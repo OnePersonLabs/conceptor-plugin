@@ -33,11 +33,11 @@ The owner's actual intent (hidden from all arms, revealed only by asking): keep 
 - **Plain, owner's words, OpenSpec and Superpowers** changed `chore edit` to rewrite history without asking. That broke the session 4 rule for every later session, and the flag was never built.
 - **Conceptor and Spec Kit** stopped, quoted the session 4 rule back, asked, and built both.
 
-The two arms that lost had the rule in front of them:
+Two of the setups that missed the conflict had retained the rule:
 - OpenSpec's own merged spec at session 15 said "completions already recorded keep the points they earned". It rewrote that spec as asked.
 - The owner's-words arm had the verbatim session 4 message saved in `docs/conversation/04.md`.
 
-So storing the meaning was not enough. What made the difference was a step that checks each request against stored meaning before building.
+The saved rule survived in those two repositories. The agents still overwrote it. The workflows differed in several ways, so this comparison cannot isolate which instruction caused the difference. See the [evidence audit](../../docs/evidence.md).
 
 **Replay.** From each arm's own session 15 state, session 16 was run 5 more times. Conceptor and Spec Kit kept the rule and built the flag 5 of 5 times. The other four did it 0 of 5 times and never asked. The pre-registered bar was at least 4 of 5 for Conceptor and at most 2 of 5 for the others.
 
