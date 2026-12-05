@@ -69,6 +69,7 @@ Notional API cost per plan on Opus, message arriving right after the history: co
 - Plans, not code. Each setup wrote a plan of at most 200 words and a blind Opus grader marked it against a key.
 - The history is 400 decisions, about 46,000 tokens of chat. Months of real sessions are far larger, and nothing here tests a history that cannot be read at all.
 - The history was clean until the test message. This tests one step of upkeep deep into a project, not what a year without upkeep leaves behind.
+- The kept log was the scenario's own decision list: complete, correctly worded, with nothing missed. Nobody had to keep it. Its 100% is a ceiling for a log, and no test here measures a log that a person or an agent actually maintained over a year.
 - The linked records were written in one pass by a stand-in agent, which found 221 of the scenario's 342 true links and added 101 of its own. The Conceptor plugin itself was not run.
 - One invented project, one repetition, eight cases in each of the smaller kinds. The scenario's author flagged three implied requests as answerable from ordinary caution and five of the 32 collision cases as leaning on outside facts.
 
