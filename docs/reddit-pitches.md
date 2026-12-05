@@ -87,7 +87,7 @@ He floated “Forget spec driven development,” “Concept projection,” the e
 
 ## Current draft
 
-Use the [short description](reddit-projection.png) and the table in the [Codex](reddit-codex.md) or [ClaudeSkills](reddit-claudeskills.md) post. Michael liked the personal introduction but wanted the directness of the Bend example. Explain what someone can do in their existing repo, then put inspectable results within reach. The original four-panel image opened with scores before readers knew what was being tested.
+Use the [short description](reddit-projection.png) and the table in the [Codex preview](reddit-codex.md). The earlier ClaudeSkills thread was deleted. Michael liked the personal introduction but wanted the directness of the Bend example. Explain what someone can do in their existing repo, then put inspectable results within reach. The original four-panel image opened with scores before readers knew what was being tested.
 
 The [two comparisons](reddit-conflict.png) explain the conflict before the score and keep the record size and cost panels. Five replays ask about one conflict. The other columns describe a different app. The [diagram](reddit-design.png) and [silent video](reddit-film.mp4) illustrate what gets removed, rebuilt and preserved. Their [source example](../experiments/sdd-stress2/two-futures.md) includes the controls. Keep the detailed story behind a link.
 
