@@ -85,7 +85,11 @@ He floated “Forget spec driven development,” “Concept projection,” the e
 
 ## Current pitch, awaiting Michael's read
 
-The [draft](reddit.md) opens with what the author wanted spec-driven development to be. He can think aloud and change his mind for months while the agent keeps the project straight. The ADHD joke in the first two lines is a proposed way of telling that personal story. Check it against his own sense of humor before publication.
+The [draft](reddit.md) pairs Michael's short “Just click this bait” title with the comparison image. The opening gives the agent the orbital view and the ion cannon. Monday's mistake explains why anyone would want one. Both sounds lead to the central question of where to aim. The radio station shows the same decision surviving a rewrite in one copy and losing its purpose in the other.
+
+This choice depends on the image being visible. A simulated reader would have passed over the title alone, recognized the tools in the graphic and read on to see what the links buy over a plain file. Michael hasn't picked a final title. For a text-only post, keep the earlier option from `4bb44fc` handy.
+
+> I built what I wanted spec-driven development to be. I get to think out loud and change my mind for six months. The coding agent has to keep the whole damn project straight.
 
 An alternative closer to Michael's own joke is “I think I figured out how to build big, complicated shit with coding agents without the whole project slowly disintegrating. Just click the bait. I'm terrible at titles.” The comparison image supplies the SDD context for that one.
 
