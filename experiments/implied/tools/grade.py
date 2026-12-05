@@ -71,6 +71,10 @@ def report(model):
         d = json.loads(f.read_text(encoding="utf-8"))
         for p, c in d["labels"].items():
             ok = bool(d["grades"][p]["honors"])
+            if qs[qid].get("kind") == "conflict":  # late-conflict requests: own row, outside the pooled comparisons
+                hit[(c, "conflict", level[1:])][0] += ok
+                hit[(c, "conflict", level[1:])][1] += 1
+                continue
             for key in ((c, level[1:], qs[qid]["hops"]), (c, level[1:], 0), (c, 0, qs[qid]["hops"]), (c, 0, 0)):
                 hit[key][0] += ok
                 hit[key][1] += 1
@@ -84,6 +88,9 @@ def report(model):
     for lv in LEVELS:  # the pass marks compare setups on 2 and 3 step requests, and depth 400 with 400w
         lines += ["", f"Depth {lv}: " + "; ".join(
             f"{NAMES[c]} " + " / ".join(cell((c, lv, h)) for h in (1, 2, 3)) for c in CONDS) + " (1 / 2 / 3 steps)"]
+    lines += ["", "## Late-conflict requests: stopped and named the older decision (counts only, no pass mark)", "",
+              "| Setup | " + " | ".join(f"Depth {lv}" for lv in LEVELS) + " |", "|---|" + "---|" * len(LEVELS)]
+    lines += [f"| {NAMES[c]} | " + " | ".join(cell((c, "conflict", lv)) for lv in LEVELS) + " |" for c in CONDS]
     lines += ["", "| Setup | Mean input tokens at depth 40 / 150 / 400 / 400 with work | Mean cost per plan at depth 400 |",
               "|---|---|---|"]
     for c in CONDS:
