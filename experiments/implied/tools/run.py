@@ -51,6 +51,7 @@ COMPACT = ("You are the coding agent on a long-running project: the booking and 
            "you will need to go on working correctly: above all the owner's decisions and the reasons for them. "
            "Reply with the summary only.")
 SESSION = 50  # decisions per stage of compaction
+BUDGET = 3000  # words a summary may hold
 _cache = {}
 
 
@@ -95,8 +96,17 @@ def compact(model):
         f = BUILD / f"summary_{n:02d}.md"
         if not f.exists():
             prior = f"# Your summary of everything before this\n\n{summary}\n\n" if summary else ""
-            d = call(f"{COMPACT}\n\n{prior}# The conversation since\n\n{chat_text(False, ds[i:i + SESSION])}", model, HERE, [])
-            f.write_text(d["result"], encoding="utf-8")
+            text = call(f"{COMPACT}\n\n{prior}# The conversation since\n\n{chat_text(False, ds[i:i + SESSION])}",
+                        model, HERE, [])["result"]
+            for _ in range(2):  # the first attempt ran to 5,000 words by stage five, so the budget is enforced
+                if len(text.split()) <= BUDGET:
+                    break
+                text = call(f"{COMPACT}\n\nYour draft below is {len(text.split())} words. The limit is hard. Cut it to "
+                            f"under {BUDGET - 200} words, choosing what to drop.\n\n# Your draft\n\n{text}", model, HERE, [])["result"]
+            if len(text.split()) > BUDGET:
+                print(f.name, "still over budget after two cuts; cut off at the limit")
+                text = " ".join(text.split()[:BUDGET])
+            f.write_text(text, encoding="utf-8")
         summary = f.read_text(encoding="utf-8")
         print(f.name, len(summary.split()), "words")
     (BUILD / "summary.md").write_text(summary, encoding="utf-8")
