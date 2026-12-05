@@ -1,6 +1,6 @@
 # Conceptor: Just click this bait and thank me later.
 
-**[Conceptor](https://github.com/OnePersonLabs/conceptor-plugin) lets a fresh coding agent reconstruct what your software ought to be, independently of what it's become.**
+**I built [Conceptor](https://github.com/OnePersonLabs/conceptor-plugin) so a fresh Claude Code or Codex session can reconstruct what your software ought to be, independently of what it's become.**
 
 It can [rethink the design from scratch](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/plugins/conceptor/skills/apply-change/SKILL.md) with months of hindsight, then rebuild just the parts of your existing project that need it.
 
@@ -9,6 +9,8 @@ Say Claude misunderstands you once, writes the code, tests it and documents it. 
 With Conceptor, **the ideas you develop in conversation are the project. The code is one implementation of those ideas.**
 
 As you work, Claude Code or Codex records how the ideas fit together, why you made each call and where the software depends on it. A fresh agent can follow those connections to consequences you never mentioned. The record lives in your repo in plain Markdown and includes your original words.
+
+One thing I learned building this with Claude Code was that an agent could find the right record and still skip reading what I'd actually said. I [changed the review skill](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/plugins/conceptor/skills/judge-change/SKILL.md) to check the original wording when a decision hinges on it.
 
 **[I brought receipts.](https://github.com/OnePersonLabs/conceptor-plugin/tree/main/experiments/sdd-stress2/replay)** You can run the tests on all seven implementations in the graph without a model or API key.
 
@@ -21,7 +23,7 @@ I gave two fresh Codex sessions different requests. Neither mentioned holds.
 
 [Run both versions on the same four tracks](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/replay/README.md#run-the-radio-station-follow-up) · [Read the requests, replies and controls](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/two-futures.md)
 
-**Would a decisions file do the job?** An agent with one also asked that second question. In the comparison, a plain file Claude maintained tied Conceptor and Spec Kit on the corrected final scores and cost less. We still need to test how much work Conceptor saves over that on longer projects.
+**Would a decisions file do the job?** An agent with one also asked that second question. In the comparison, a plain file Claude maintained tied Conceptor and Spec Kit on the corrected final scores and cost less. Whether Conceptor saves work over that on longer projects is still open.
 
 I ran each setup once through the same 15 requests. [Prompts, code, 105 session transcripts, costs and the scoring correction](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/comparison.md).
 

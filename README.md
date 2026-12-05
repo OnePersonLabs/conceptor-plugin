@@ -1,6 +1,6 @@
 # Conceptor
 
-**Conceptor gives the agent a way to reconstruct what the software ought to be, independently of the state the software has gotten itself into.**
+**Conceptor lets a fresh Claude Code or Codex session reconstruct what your software ought to be, independently of what it's become.**
 
 An agent makes a bad design choice on Monday. By Tuesday there's code, documentation and a perfectly good test that fails if anyone undoes it. A fresh agent sees three reasons to preserve the mistake. All three came from the same guess.
 
