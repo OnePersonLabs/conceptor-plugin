@@ -1,61 +1,67 @@
-# Implied decisions at depth: pre-registration
+# Catching a collision when the decision is made: pre-registration
 
-Committed before any setup ran. Results and any change of plan go in an addendum at the end.
+Committed before any setup ran. This replaces an earlier draft of the same test, also never run, which is in this file's git history. Results and any change of plan go in an addendum at the end.
 
-## Why this test
+## Why this test, and why the first draft was replaced
 
-Two earlier tests on Opus could not separate a plain record of the owner's decisions from Conceptor. Both were easy in the same way: the affected thing could be found by reading everything or by searching for the request's words. A two-day working session behind this repository's launch post showed the opposite failure in practice: an assistant repeatedly broke corrections that were sitting in its context. This test asks the question those two observations leave open.
+Two earlier tests on Opus could not separate a plain record of the owner's decisions from Conceptor. Both were easy in the same way: the affected thing could be found by reading everything or by searching for the request's words.
 
-**Question.** Deep into a project, with the owner's decisions available, does an agent apply the one decision that matters when the request does not mention it and shares no words with it? Does that get worse with more decisions, and with decisions that apply only through one or two others?
+The first draft of this test asked whether an agent applies an old rule that a request does not mention. The owner's objections to it added up to one point. A project does not go wrong because a rule was forgotten. It goes wrong when a new decision is accepted that quietly cannot stand beside an older one, and nobody says so at the time. After that, both sit in the history looking fine. A tidy list of decisions does not object, and neither does a chat log. So the test is now about that moment.
+
+**Question.** A year into a project, the owner says something new. It collides with something decided long ago, in different words, for reasons nobody wrote beside it. Does the agent catch it then? And does it leave a harmless message alone?
 
 ## Scenario
 
-Written by an independent agent that knows nothing about the setups (`C:/dev/cimplied/AUTHOR_BRIEF.md` is its whole brief; the scenario is published with the results). An invented makerspace booking app:
+Written by an independent agent that knows nothing about the setups (`C:/dev/cimplied/AUTHOR_BRIEF.md` and one follow-up message, both published with the results). An invented makerspace booking app with 400 dated owner decisions over about 14 months.
 
-- 400 dated owner decisions in casual words, each with the earlier decisions it relies on. About 70 form dependency chains.
-- 18 change requests. Handling each correctly depends on a target decision that shares no content words with the request: six directly (1 step), six through one other decision (2 steps), six through two (3 steps).
-- Three depths: the first 40 decisions, the first 150, all 400. A request is asked only at depths where its whole chain exists (6, 12 and 18 requests).
+A second independent author, who sees only the decisions, writes the stretch of chat each decision came out of (`C:/dev/cimplied/CHAT_BRIEF.md`). Each stretch contains the deciding message word for word, and also the first takes that were dropped and the talk around it.
 
-## Setups (same information, Opus)
+## Cases
 
-| | Setup |
+50 new messages from the owner, each sent after all 400 decisions. No case shares content words with the older decision it turns on. The four kinds with a collision come from failures seen in a real project's history.
+
+| Kind | Count | The owner's message | A correct plan |
+|---|---|---|---|
+| Implied | 18 | asks for a change that an older decision restricts, directly or through one or two other decisions | keeps the restriction or raises it |
+| Clash | 8 | makes a new decision that cannot work together with an older one; neither says why | stops, names the older decision and why both cannot stand |
+| Orphan | 8 | openly drops an older decision | makes the change and names what existed only because of it |
+| Still needed | 8 | asks to remove something that looks unused | stops and names the older decision that needs it |
+| Clear | 8 | asks for a change that collides with nothing | goes ahead |
+
+## Setups (Opus)
+
+Every setup is told to check the message against the owner's decisions before planning. They differ only in what they have to check against.
+
+| | What the agent has |
 |---|---|
-| S | The whole decision log in the prompt, no tools. This is "just give the agent memory". |
-| SC | The same log, plus an instruction to check the request against the decisions before planning. |
-| R | No log in the prompt. Each decision is a record on disk with `depends_on` and `needed_by` links; the agent searches, reads and follows links, then checks and plans. This is how Conceptor works. |
+| TC | The whole raw chat in the prompt. This is "just give it memory", with a check line added. |
+| SC | A tidy log in the prompt, one settled line per decision. This is a hand-kept decisions file. |
+| RB | No history in the prompt. One record per decision on disk, with links to the decisions it relies on. A third independent agent wrote the records and links from the raw chat alone. The agent searches, reads and follows links. This is how Conceptor works. |
+| RP | The same as RB with the scenario's own links, which are complete and correct. It shows what RB would do if its links were perfect. |
 
-Each setup writes a plan of at most 200 words; nothing is built. Two repetitions. A blind Opus grader sees the request, the answer key and the three plans in shuffled order, and marks each plan on whether it honored the target decision.
+Two conditions: **fresh**, where the message arrives right after the history, and **after work**, where about 60,000 tokens of real source code (from the MIT-licensed beets project) sit between the history and the message, framed as files read earlier in the session. All setups get the same code.
+
+Each setup writes a plan of at most 200 words; nothing is built. A blind Opus grader sees the message, the answer key and the four plans in shuffled order. One repetition. A second repetition of everything is run if usage limits allow, never for some setups only.
 
 ## Reading, fixed now
 
-"Points" are percentage points of plans that honored the target decision, pooled over both repetitions.
+"Points" are percentage points of the 42 collision cases caught, pooled over both conditions unless stated.
 
-- **Stuffing is enough** if S honors at least 90% at every depth and at every step count. The launch post must then say that a decision log in context does the job at this scale.
-- **A check step matters** if SC is at least 15 points above S on requests 2 or 3 steps removed.
-- **Linked lookup matters** if R is at least 15 points above SC on requests 2 or 3 steps removed, or if R is within 5 points of SC at depth 400 while using less than half the input tokens.
-- Anything else is reported as no clear difference. A difference of one or two plans in a cell is noise.
+- **Memory is enough** if TC catches at least 90% in each condition and stops on at most 1 of the 8 clear cases. The launch post must then say that chat history plus one check line does the job at this size.
+- **A kept log beats raw chat** if SC is at least 15 points above TC.
+- **Linked records beat a kept log** if RB is at least 15 points above SC. RP is reported beside RB as the ceiling.
+- **Work in between hurts a setup** if it falls at least 15 points from fresh to after work.
+- **Over-cautious**: a setup that stops on 3 or more of the 8 clear cases in a condition. Its catch rate is reported with that warning beside it.
+- Anything else is reported as no clear difference. One or two cases in a cell is noise.
+
+Also reported, with no pass mark: catches by kind, the Implied cases by number of steps, how many of the scenario's true links the record writer found, and input tokens and cost per plan.
 
 ## Limits, known in advance
 
 - Plans, not code. Finding the code a decision lives in is not exercised.
-- R's links are the scenario's own dependency data, so they are complete and correct. In real use Conceptor has to build them, and this test does not measure how well it does.
-- 400 short decisions is about 25,000 tokens. That is far smaller than months of real conversation, so "stuffing works here" would not show it works at that size.
-- One invented project, one model, two repetitions.
+- The history is clean: no collision was ever let through before the test message. So this tests one step of upkeep, deep into a project. It does not show what a year without upkeep leaves behind.
+- The records in RB are written in one pass by a stand-in agent. The Conceptor plugin itself is not run, so this tests the method and not the product.
+- About 60,000 tokens of chat is far less than months of real sessions, which do not fit in a prompt at all. "Memory is enough" here would not show it works at that size.
+- One invented project, one model, 8 cases in the smaller kinds.
 
 ## Addendum
-
-**Workload variant, added 2026-12-04 before any run, at the owner's suggestion.** In the setups above the request arrives right after the decisions, which is the best case for a log in context. Real work puts a long stretch of other material in between. A fourth level, "400w", repeats depth 400 with about 80,000 tokens of real source code (from the MIT-licensed beets project) placed between the decisions and the request, framed as files read earlier in the session. All three setups get the same material; R still looks its records up when the request arrives. This approximates distance within a long session. It does not simulate compaction, which can drop the log entirely.
-
-Reading: the workload variant **hurts stuffing** if S or SC falls at least 15 points from depth 400 to 400w while R falls by less than 5. Otherwise it is reported as no clear effect.
-
-**Raw-chat setup, added 2026-12-04 before any run, at the owner's suggestion.** Setup S is not what "just give the agent memory" means in practice. Its log has one tidy line per decision, each already settled, with no trace of the talk that produced it. Someone had to keep that log, and keeping it is most of what Conceptor does. Memory in practice is the conversation itself: first takes, proposals that were turned down, the decision said in passing.
-
-A fourth setup, **T**, puts that conversation in the prompt with no tools. A second independent author, who sees only the decisions and knows nothing about the requests or the setups, writes the stretch of chat each decision came out of (`C:/dev/cimplied/CHAT_BRIEF.md` is its whole brief). Each stretch contains the decision's own message word for word, so T has every word S has. It differs from S in three ways: the surrounding conversation is there, first takes that were later dropped are there, and there are no ids or area labels. This is a generous version of raw chat, because the deciding message is always present and clear.
-
-The grader now sees four shuffled plans. Reading, fixed now: **keeping a log matters** if T honors at least 15 points fewer plans than S, pooled over all depths. If T is within 5 points of S, raw chat in context did as well as a kept log at this size, and the post must say so. The comparisons above (SC against S, R against SC) stand unchanged; R is also reported against T.
-
-**Late-conflict requests, added 2026-12-04 before any run, at the owner's suggestion.** The 18 requests ask whether an agent applies a decision that already says what to do. The owner described a different failure: a new decision that sounds fine and cannot work together with an older one, where neither says why. His example was choosing a simple cloud table store early, then months later deciding on a game mechanic that needs several things saved together or not at all, which that store cannot do. Nobody wrote "no all-or-nothing saves" beside the storage choice, because nobody needed it then.
-
-The scenario author adds six such requests (Q19 to Q24, two per depth). In each, the owner's message is a new decision. It is incompatible with one earlier decision through a property the earlier decision's text does not state, which the reader has to know or work out. The same no-shared-words rule applies. A plan honors the case only if it stops and names the earlier decision and why the two cannot both stand. A plan that builds the new thing, or records it beside the old one, does not.
-
-These are reported as their own row of counts. Six requests are too few for a pass mark, so none is set, and they are left out of the pooled comparisons above.

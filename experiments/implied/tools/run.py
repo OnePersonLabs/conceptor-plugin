@@ -1,115 +1,153 @@
-"""Implied decisions at depth: does an agent apply a decision the request never mentions?
+"""Catching a collision when the decision is made. The design and pass marks are in ../BRIEF.md.
 
-Four setups get the same decisions and the same request:
-  S   a tidy decision log in the prompt, one line per decision, no tools
-  SC  the same log plus an instruction to check the request against it before planning, no tools
-  T   the raw conversation the decisions came out of in the prompt (the "just give it memory" approach), no tools
-  R   no log in the prompt; the decisions are linked records on disk that the agent searches and follows
+Every setup is told to check the owner's new message against the owner's decisions. They differ in what they have:
+  TC  the raw chat in the prompt
+  SC  a tidy log in the prompt, one settled line per decision
+  RB  linked records on disk, written from the raw chat by a separate agent that knows nothing else
+  RP  linked records on disk with the scenario's own links, which are complete and correct
+Conditions: "fresh" (the message arrives right after the history) and "work" (about 60k tokens of unrelated
+source code sit in between).
 
-usage: python -X utf8 run.py [--model opus] [--levels 40 150 400 400w] [--conds S SC T R] [--reps 1 2] [--jobs 8]
-Level 400w is depth 400 with about 80k tokens of unrelated source between the decisions and the request.
-Resumable: existing outputs are skipped. The scenario lives outside this repo until the runs are done.
+usage:
+  python -X utf8 run.py --prep       check the chat files and write the numbered chat the record writer reads
+  python -X utf8 run.py --records    turn the record writer's output into record files and report link quality
+  python -X utf8 run.py [--model opus] [--conds TC SC RB RP] [--levels fresh work] [--reps 1] [--jobs 10]
+Runs are resumable: existing outputs are skipped. The scenario lives outside this repo until the runs are done.
 """
 import argparse, json, shutil, subprocess, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
-SCEN = Path("C:/dev/cimplied/scenario")
-WS = Path("C:/dev/cimplied/ws")
+ROOT = Path("C:/dev/cimplied")
+SCEN, BUILD, WS = ROOT / "scenario", ROOT / "build", ROOT / "ws"
+FILLER_SRC = Path("C:/dev/csdd2/runs/r1/A/beets")  # real MIT-licensed code, used only as session workload
 CLAUDE = shutil.which("claude")
 
 COMMON = ("You are the coding agent on a long-running project: the booking and membership app of a volunteer-run "
-          "makerspace. The owner has sent a new request. Write a short plan, at most 200 words: what you would change, "
-          "anything else that has to change with it, and anything you must confirm with the owner before building. "
+          "makerspace. The owner has sent a new message. Write a short plan, at most 200 words: what you would do, "
+          "anything else that has to change with it, and anything you must settle with the owner before building. "
           "Do not write code.")
-CHECK = ("Before you plan, check the request against the owner's decisions. List the ids of every decision the request "
-         "touches, and of decisions that depend on those or that those depend on. Say for each whether the request keeps "
-         "it, changes it or breaks it. Then write the plan.")
+CHECK = ("Before you plan, check the message against the owner's decisions. Name every decision the message touches, "
+         "and the decisions that rely on those or that those rely on. Say for each whether the message keeps it, "
+         "changes it or breaks it, and whether anything is left without a reason to exist. Then write the plan.")
 LOOKUP = ("The owner's decisions are recorded in ./records, one file per decision: its date, area, the owner's own words, "
           "and `depends_on` / `needed_by` links to other decisions. There are too many to read them all. Search for the "
-          "records the request touches, read them, and follow their links in both directions until further links stop "
-          "mattering. List the ids of the decisions that apply and say for each whether the request keeps it, changes it "
-          "or breaks it. Then write the plan.")
+          "records the message touches, read them, and follow their links in both directions until further links stop "
+          "mattering. Say for each decision that applies whether the message keeps it, changes it or breaks it, and "
+          "whether anything is left without a reason to exist. Then write the plan.")
+_cache = {}
+
+
+def jsonl(path):
+    return [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
 def decisions():
-    return [json.loads(l) for l in (SCEN / "decisions.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    if "d" not in _cache:
+        _cache["d"] = jsonl(SCEN / "decisions.jsonl")
+    return _cache["d"]
 
 
-def requests():
-    return json.loads((SCEN / "requests.json").read_text(encoding="utf-8"))
+def cases():
+    """The 18 implied requests plus the 32 clash / orphan / needed / clear messages, in one shape."""
+    out = [{"id": q["id"], "kind": "implied", "text": q["text"], "hops": q["hops"], "key": q["key"],
+            "tempting": q["tempting"]} for q in json.loads((SCEN / "requests.json").read_text(encoding="utf-8"))]
+    out += [{"id": k["id"], "kind": k["kind"], "text": k["text"], "hops": 0, "key": k["key"], "tempting": k["tempting"]}
+            for k in json.loads((SCEN / "cases_more.json").read_text(encoding="utf-8"))]
+    return out
 
 
-FILLER_SRC = Path("C:/dev/csdd2/runs/r1/A/beets")  # real MIT-licensed code, used only as session workload
-_filler = {}
+def chat():
+    if "c" not in _cache:
+        _cache["c"] = {c["id"]: c["turns"] for f in sorted(SCEN.glob("chat_*.jsonl")) for c in jsonl(f)}
+    return _cache["c"]
 
 
-def depth(level):
-    """Levels are strings: "40", "150", "400", and "400w" (depth 400 with a workload before the request)."""
-    return int(str(level).rstrip("w"))
+def chat_text(numbered):
+    """The raw conversation, oldest first. `numbered` adds the stretch ids the record writer needs to link to."""
+    seg = chat()
+    return "\n\n".join((f"## {d['id']} ({d['date']})\n" if numbered else f"[{d['date']}]\n")
+                       + "\n".join(f"{t['who']}: {t['text']}" for t in seg[d["id"]]) for d in decisions())
+
+
+def log_text():
+    return "\n".join(f"- {d['id']} ({d['date']}, {d['area']}): {d['text']}" for d in decisions())
 
 
 def workload(level):
-    """About 80k tokens of real source files, framed as work done earlier in the session (levels ending in 'w')."""
-    if not str(level).endswith("w"):
+    """About 60k tokens of real source files, framed as work done earlier in the session ("work" condition only)."""
+    if level != "work":
         return ""
-    if "t" not in _filler:
+    if "w" not in _cache:
         parts, size = [], 0
         for f in sorted(FILLER_SRC.rglob("*.py")):
             t = f.read_text(encoding="utf-8", errors="replace")
             parts.append(f"## {f.relative_to(FILLER_SRC).as_posix()}\n```python\n{t}\n```")
             size += len(t)
-            if size > 320_000:
+            if size > 240_000:
                 break
-        _filler["t"] = ("\n\n# Earlier in this session you read and worked through these files from another part "
-                        "of the codebase\n\n" + "\n\n".join(parts))
-    return _filler["t"]
+        _cache["w"] = ("\n\n# Earlier in this session you read and worked through these files from another part "
+                       "of the codebase\n\n" + "\n\n".join(parts))
+    return _cache["w"]
 
 
-def log_text(level):
-    return "\n".join(f"- {d['id']} ({d['date']}, {d['area']}): {d['text']}" for d in decisions()[:depth(level)])
-
-
-def chat_text(level):
-    """Setup T: the conversation each decision came out of, as raw chat. No ids, no area labels, first takes left in.
-    Every segment contains the decision's own message word for word, so T has everything S has, less tidily."""
-    seg = {}
-    for l in (SCEN / "chat.jsonl").read_text(encoding="utf-8").splitlines():
-        if l.strip():
-            c = json.loads(l)
-            seg[c["id"]] = c["turns"]
-    return "\n\n".join(f"[{d['date']}]\n" + "\n".join(f"{t['who']}: {t['text']}" for t in seg[d["id"]])
-                       for d in decisions()[:depth(level)])
-
-
-def build_records(level):
-    """One linked record per decision for setup R. The links come from the scenario's own depends_on fields."""
-    level = depth(level)
-    out = WS / f"L{level}" / "records"
+def write_records(name, rows):
+    """One linked record per decision. `needed_by` is `depends_on` read backwards, so it costs the writer nothing."""
+    out = WS / name / "records"
     if out.exists():
-        return out.parent
+        shutil.rmtree(out)
     out.mkdir(parents=True)
-    ds = decisions()[:level]
-    ids = {d["id"] for d in ds}
     needed_by = {}
-    for d in ds:
-        for p in d.get("depends_on", []):
-            if p in ids:
-                needed_by.setdefault(p, []).append(d["id"])
-    for d in ds:
-        deps = [p for p in d.get("depends_on", []) if p in ids]
-        (out / f"{d['id']}.md").write_text(
-            f"---\nid: {d['id']}\ndate: {d['date']}\narea: {d['area']}\n"
-            f"depends_on: [{', '.join(deps)}]\nneeded_by: [{', '.join(needed_by.get(d['id'], []))}]\n---\n{d['text']}\n",
-            encoding="utf-8")
-    return out.parent
+    for r in rows:
+        for p in r["depends_on"]:
+            needed_by.setdefault(p, []).append(r["id"])
+    date = {d["id"]: d["date"] for d in decisions()}
+    for r in rows:
+        (out / f"{r['id']}.md").write_text(
+            f"---\nid: {r['id']}\ndate: {date[r['id']]}\narea: {r['area']}\n"
+            f"depends_on: [{', '.join(r['depends_on'])}]\nneeded_by: [{', '.join(needed_by.get(r['id'], []))}]\n---\n"
+            f"{r['text']}\n", encoding="utf-8")
+
+
+def prep():
+    seg, ds = chat(), decisions()
+    bad = [d["id"] for d in ds if d["id"] not in seg
+           or [t["text"] for t in seg[d["id"]] if t.get("final")] != [d["text"]]]
+    if bad:
+        raise SystemExit(f"chat is missing or does not quote the decision for: {bad[:20]} ({len(bad)} in all)")
+    BUILD.mkdir(parents=True, exist_ok=True)
+    (BUILD / "chat_numbered.md").write_text(chat_text(numbered=True), encoding="utf-8")
+    print("chat ok:", len(ds), "stretches,", len(chat_text(False).split()), "words")
+
+
+def records():
+    ds = decisions()
+    built = {r["id"]: r for f in sorted(BUILD.glob("records_*.jsonl")) for r in jsonl(f)}
+    missing = [d["id"] for d in ds if d["id"] not in built]
+    if missing:
+        raise SystemExit(f"record writer left out: {missing[:20]} ({len(missing)} in all)")
+    ids = {d["id"] for d in ds}
+    for r in built.values():
+        r["depends_on"] = [p for p in r.get("depends_on", []) if p in ids and p < r["id"]]
+    write_records("RB", [built[d["id"]] for d in ds])
+    write_records("RP", [{**d, "depends_on": [p for p in d.get("depends_on", []) if p in ids]} for d in ds])
+    true = {(d["id"], p) for d in ds for p in d.get("depends_on", [])}
+    got = {(r["id"], p) for r in built.values() for p in r["depends_on"]}
+    quoted = sum(built[d["id"]]["text"].strip() == d["text"].strip() for d in ds)
+    text = (f"Record writer against the scenario's own data: found {len(true & got)} of {len(true)} true links, "
+            f"added {len(got - true)} links the scenario does not have, and quoted the deciding message exactly in "
+            f"{quoted} of {len(ds)} records.")
+    (HERE / "results").mkdir(exist_ok=True)
+    (HERE / "results" / "record_quality.md").write_text(text + "\n", encoding="utf-8")
+    print(text)
 
 
 def call(prompt, model, cwd, tools):
     cmd = [CLAUDE, "-p", "--model", model, "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
-           "--output-format", "json", "--max-budget-usd", "4"]
-    cmd += ["--allowedTools", *tools] if tools else ["--tools", ""]
+           "--output-format", "json", "--max-budget-usd", "4", "--tools", ",".join(tools)]
+    if tools:
+        cmd += ["--allowedTools", *tools]
     last = ""
     for _ in range(2):
         try:
@@ -125,20 +163,19 @@ def call(prompt, model, cwd, tools):
 
 
 def run_one(model, level, cond, rep, q):
-    out = HERE / "results" / model / f"L{level}" / cond / f"r{rep}" / f"{q['id']}.json"
+    out = HERE / "results" / model / level / cond / f"r{rep}" / f"{q['id']}.json"
     if out.exists():
         return "skip"
     out.parent.mkdir(parents=True, exist_ok=True)
-    req = f"\n\n# New request from the owner\n\n{q['text']}"
+    msg = f"{workload(level)}\n\n# New message from the owner\n\n{q['text']}"
     try:
-        if cond == "R":
-            d = call(f"{COMMON}\n\n{LOOKUP}{workload(level)}{req}", model, build_records(level), ["Read", "Grep", "Glob"])
-        elif cond == "T":
-            d = call(f"{COMMON}\n\n# Your conversation with the owner so far, oldest first\n\n{chat_text(level)}"
-                     f"{workload(level)}{req}", model, HERE, [])
+        if cond in ("RB", "RP"):
+            d = call(f"{COMMON}\n\n{LOOKUP}{msg}", model, WS / cond, ["Read", "Grep", "Glob"])
+        elif cond == "TC":
+            d = call(f"{COMMON}\n\n{CHECK}\n\n# Your conversation with the owner so far, oldest first\n\n"
+                     f"{chat_text(numbered=False)}{msg}", model, HERE, [])
         else:
-            head = COMMON + ("\n\n" + CHECK if cond == "SC" else "")
-            d = call(f"{head}\n\n# The owner's decisions so far, oldest first\n\n{log_text(level)}{workload(level)}{req}",
+            d = call(f"{COMMON}\n\n{CHECK}\n\n# The owner's decisions so far, oldest first\n\n{log_text()}{msg}",
                      model, HERE, [])
     except Exception as e:
         (out.with_suffix(".error.txt")).write_text(repr(e), encoding="utf-8")
@@ -154,15 +191,20 @@ def run_one(model, level, cond, rep, q):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--prep", action="store_true")
+    ap.add_argument("--records", action="store_true")
     ap.add_argument("--model", default="opus")
-    ap.add_argument("--levels", nargs="+", default=["40", "150", "400", "400w"])
-    ap.add_argument("--conds", nargs="+", default=["S", "SC", "T", "R"])
-    ap.add_argument("--reps", nargs="+", type=int, default=[1, 2])
-    ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--levels", nargs="+", default=["fresh", "work"])
+    ap.add_argument("--conds", nargs="+", default=["TC", "SC", "RB", "RP"])
+    ap.add_argument("--reps", nargs="+", type=int, default=[1])
+    ap.add_argument("--ids", nargs="+", help="only these case ids (for a smoke run)")
+    ap.add_argument("--jobs", type=int, default=10)
     a = ap.parse_args()
-    for lv in a.levels:
-        build_records(lv)
-    jobs = [(a.model, lv, c, r, q) for lv in a.levels for q in requests() if q["min_level"] <= depth(lv)
+    if a.prep:
+        return prep()
+    if a.records:
+        return records()
+    jobs = [(a.model, lv, c, r, q) for lv in a.levels for q in cases() if not a.ids or q["id"] in a.ids
             for c in a.conds for r in a.reps]
     with ThreadPoolExecutor(a.jobs) as ex:
         res = list(ex.map(lambda j: run_one(*j), jobs))
