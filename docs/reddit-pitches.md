@@ -95,4 +95,6 @@ Michael also proposed “Conceptor: The Orbital Ion Cannon that solves the bigge
 
 The view comes from the ideas, relationships and reasons the agent can recover independently of today's code. The joke needs a quick payoff about precision. Change one of those ideas and the agent can trace the consequences, figure out which pieces to rebuild and leave the parts that still make sense alone. The whole point is to spare the project another restart. This is a candidate. Keep the SDD opening available.
 
+Michael's shortest pitch is “Conceptor: Just click this bait and thank me later.” With that title the comparison image has to identify the product in the feed. Try the orbital view and ion cannon line immediately after the click. Both ideas can coexist.
+
 Use the [four panels from one project](reddit-comparison.png) with the [full comparison](../experiments/sdd-stress2/comparison.md). A reader checking the image and post together noticed that two runs were easy to miss. The image now says which five it shows and notes the tie with saved messages. The [updated original layout](../experiments/sdd-stress/post/contrast.png) keeps the historical replay and the simulated chat if those are the topics under discussion. The three experiments there answer different questions.
