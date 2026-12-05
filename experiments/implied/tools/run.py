@@ -85,7 +85,7 @@ def workload(level):
             t = f.read_text(encoding="utf-8", errors="replace")
             parts.append(f"## {f.relative_to(FILLER_SRC).as_posix()}\n```python\n{t}\n```")
             size += len(t)
-            if size > 240_000:
+            if size > 150_000:  # measured: 240k characters of this code came to 97k tokens, not the 60k the brief states
                 break
         _cache["w"] = ("\n\n# Earlier in this session you read and worked through these files from another part "
                        "of the codebase\n\n" + "\n\n".join(parts))
