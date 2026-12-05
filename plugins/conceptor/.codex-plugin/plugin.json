@@ -1,6 +1,6 @@
 {
   "name": "conceptor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Recover a project's recorded meaning, judge changes against it, and record meaning decisions.",
   "skills": "./skills/",
   "interface": {
