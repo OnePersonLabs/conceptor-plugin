@@ -2,11 +2,13 @@
 
 You get months into a project with coding agents. You know far more about what you're building than you did on day one. Yet making a fairly fundamental change now feels practically impossible. You spend days watching the agent repair things that shouldn't even exist anymore. Eventually you're digging through the original chats trying to piece together enough of the design to start the damn thing over. Again.
 
-**Give the whole job to the agent in the pitch.** Michael liked the directness of naming spec-driven development. Saying the plugin links decisions to code still made it sound tiny. Lead with how much freedom that buys someone building a large project over months. They can talk, rethink and change direction while the agent takes responsibility for keeping the project coherent. Explain the links in the body. For the image, Michael specifically picked the original four data panels and asked for updated results.
+**Report it straight.** Michael described the clickbait and ion cannon draft at `c0f5662` as “sounds too much like ai and dances around instead of getting to the stuff that matters to me (them)” and “let's report it straight with max punch per token they gotta read”. Michael clarified the opening's job. “we don't need to stay funny we got the click we have milliseconds to earn the next milliseconds”. Keep his short title with the comparison image. Spend the first sentence of the body on what a developer can delegate. Explain how it works and give an actual result immediately. Keep the four data panels. Let the reader follow links for the long stories.
+
+Both extremes have failed. “Links decisions to code” sounds like a small convenience. “Keeps the project coherent” leaves the work to the reader's imagination. Spell out who maintains the design as it evolves, how a fresh agent can recover it even when the code is wrong, and who works out the full consequences of changing it. Skip the comedy setup, staged dialogue, “lose the plot”, “biggest problems” and “whole picture”. A metaphor worth preserving in the product needn't be the pitch.
 
 ## Read this before drafting again
 
-* **The restart was a defeat.** Our December 5 draft offered “I want to be able to throw away half my code.” Michael never wanted that. By the time a restart seemed necessary, even the specs had drifted. The session logs were the last place left to recover what he'd worked out. Keep the desperation and the absurdity. Don't sell him a nicer way to start over.
+* **The restart was a defeat.** Our December 5 draft offered “I want to be able to throw away half my code.” Michael never wanted that. By the time a restart seemed necessary, even the specs had drifted. The session logs were the last place left to recover what he'd worked out. Keep this as background. Don't sell him a nicer way to start over.
 * **The ambition has two halves.** He wants to think out loud, change his mind, switch agents and still be able to ask what any feature is supposed to do and why. Then he wants to change something fundamental and have the agent work out the consequences across the project, including what can finally go. Either half alone sells this short.
 * **Keep the strongest formulation from the later Codex conversation.** “Your idea gives the agent a way to reconstruct what the software ought to be, independently of the state the software has gotten itself into.” [Why that matters](reconstructed-intent.md#reconstruction-explicitly-endorsed-december-4-2026). Yesterday's bad guess can have tests, docs and a fresh agent defending it by breakfast.
 * **Make the change visible.** What would we have built if today's decision had been true from the start? Which parts would look different? Which wouldn't exist? What else still needs the old behavior? A reader should see how the agent can get its bearings before dismantling anything.
@@ -83,9 +85,13 @@ The draft at `34987b1` names Spec Kit and OpenSpec and says what connects a deci
 
 He floated “Forget spec driven development,” “Concept projection,” the entropy spirals that kill big projects, “Everything you wanted from SDD, ideal for ADHD,” “I just solved your biggest problems … You're welcome” and “just click the bait because I can't write a title that does this thing justice.” These are directions he proposed. He hasn't endorsed an exact new title. He is willing to sound ambitious and funny. A claim about what he wanted from SDD gives him room to do that. A claim about beating every named tool would need evidence we don't have, especially for GSD.
 
-## Current pitch, awaiting Michael's read
+## Current draft
 
-The [draft](reddit.md) pairs Michael's short “Just click this bait” title with the comparison image. The opening gives the agent the orbital view and the ion cannon. Monday's mistake explains why anyone would want one. Both sounds lead to the central question of where to aim. The radio station shows the same decision surviving a rewrite in one copy and losing its purpose in the other.
+The [straight report](reddit.md) keeps Michael's short title and the [comparison graphic](reddit-comparison.png). It opens with who maintains the specs and traces a change. Three simulated readers could explain those benefits and wanted to know how a fresh session can recover the design. The draft answers that before the examples. Their reactions establish what they understood about candidate openings. Michael hasn't reviewed the rewrite.
+
+## Previous pitch, superseded by the request for a straight report
+
+The draft at `c0f5662` paired Michael's short “Just click this bait” title with the comparison image. The opening gave the agent the orbital view and the ion cannon. Monday's mistake explained why anyone would want one. The reader had to get through both sounds and an ADHD joke to reach much of the useful information.
 
 This choice depends on the image being visible. A simulated reader would have passed over the title alone, recognized the tools in the graphic and read on to see what the links buy over a plain file. Michael hasn't picked a final title. For a text-only post, keep the earlier option from `4bb44fc` handy.
 
@@ -93,12 +99,12 @@ This choice depends on the image being visible. A simulated reader would have pa
 
 An alternative closer to Michael's own joke is “I think I figured out how to build big, complicated shit with coding agents without the whole project slowly disintegrating. Just click the bait. I'm terrible at titles.” The comparison image supplies the SDD context for that one.
 
-Michael also proposed “Conceptor: The Orbital Ion Cannon that solves the biggest failures developing the biggest projects”. Try letting both halves of his Command & Conquer analogy do some work in the title.
+Michael also proposed “Conceptor: The Orbital Ion Cannon that solves the biggest failures developing the biggest projects”. That led to this proposed line.
 
 > Conceptor gives your coding agent an orbital view of what your project is supposed to be. And an ion cannon for what it’s become.
 
-If using the joke, give the reader [the second sound](../.conceptor/meaning/surgical-change.md) straight away. The agent traces the shape of the change through the whole project, cuts away what no longer belongs and paints in what should exist now. A punchline that ends with blowing up the project accidentally sells another restart. Michael asked to preserve the idea in Conceptor. The title remains a candidate. Keep the SDD opening available.
+Keep [the second sound](../.conceptor/meaning/surgical-change.md) in Conceptor’s own records. The agent traces the shape of the change through the whole project, cuts away what no longer belongs and paints in what should exist now. A punchline that ends with blowing up the project accidentally sells another restart. Michael asked to preserve the idea in Conceptor.
 
-Michael's shortest pitch is “Conceptor: Just click this bait and thank me later.” With that title the comparison image has to identify the product in the feed. Try the orbital view and ion cannon line immediately after the click. Both ideas can coexist.
+Michael's shortest pitch is “Conceptor: Just click this bait and thank me later.” With that title the comparison image has to identify the product in the feed. The combination with an ion cannon opening was tried and superseded.
 
 Use the [four panels from one project](reddit-comparison.png) with the [full comparison](../experiments/sdd-stress2/comparison.md). A reader checking the image and post together noticed that two runs were easy to miss. The image now says which five it shows and notes the tie with saved messages. The [updated original layout](../experiments/sdd-stress/post/contrast.png) keeps the historical replay and the simulated chat if those are the topics under discussion. The three experiments there answer different questions.
