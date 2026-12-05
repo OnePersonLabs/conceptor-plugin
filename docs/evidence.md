@@ -161,6 +161,8 @@ The [library follow-up](../experiments/navigation/independence.md#can-an-agent-l
 
 In a [separate two-question check](../experiments/navigation/independence.md#what-did-a-follow-up-question-reveal), an accurate explanation left one doubt open. A fresh reader then invented a counterexample while advising a choir director. That answer showed exactly where a plausible design would lose necessary information. We kept the example and made the technique optional. Its advantage over the writer reviewing the record alone remains an open question.
 
+The [two writer replays](../experiments/navigation/fresh-readers.md) tested what another reader added after the writer had already supplied examples and reread its work. Both writers accepted accurate explanations. One missed a repeated design mistake even after asking a practical question. Replaying the actual failing request exposed it. A subsequent clarification helped with permission on that request, with no clear gain on a new question. This supports targeted checks and leaves the value of routine review unproven.
+
 ## What to publish
 
 Lead with the radio story. A defensible short version follows.

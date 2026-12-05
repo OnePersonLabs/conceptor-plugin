@@ -14,7 +14,7 @@ Use the [meaning records](../../references/meaning.md) and the user's words behi
    - **realization**: code changes how it implements unchanged meaning.
    - **evolution**: the change deliberately and openly changes accepted meaning (adds, revises or retires part of it).
    - **break**: the change violates, weakens or loses part of accepted meaning, whether or not the code still works.
-4. A break must not proceed as if accepted. Say what it breaks, then propose the closest change that delivers the legitimate part of the request without the break.
+4. Hold a proposed break. Explain what it would lose and look for a way to serve the user's underlying goal. Judge the alternative too. Moving the same behavior into a new mode or declaring an exception can preserve the original problem. Permission for one case does not establish that a new case qualifies. Surface any new choice before treating it as decided.
 5. An evolution is allowed only when the user clearly and deliberately asked for it. State the **meaning diff**: one line per relation or condition changed, plus every consumer that must change with it.
 6. When the request is ambiguous between evolution and break, ask the user one plain question that names the meaning at stake. Do not guess.
 

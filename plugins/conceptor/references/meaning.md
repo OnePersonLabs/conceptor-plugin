@@ -62,13 +62,15 @@ For instance, “assessment ignores rewards” leaves room for a mistake. Two ga
 
 ### When would a fresh reader help?
 
-Usually your own reread is enough. When you add or change a consequential idea, you may still be supplying a missing step from memory. If seeing another reader reason would change what you write, and delegation is permitted, try one short check. Reuse earlier evidence for unchanged distinctions. Editing a record alone calls for no retest.
+Start with your own reread. You may be supplying a missing step from memory. If a consequential new or changed distinction is easy to misapply, the result could improve the record and delegation is permitted, try one fresh reader. Reuse earlier evidence for unchanged distinctions. Skip routine retests.
 
-1. Privately identify the distinction that matters, what it would change and what should remain open. Allow other sound solutions.
-2. Give one fresh agent the record and its normal supporting material, without the conversation or your expectations. Ask it to explain the idea in its own words.
-3. If the explanation settles the question, stop. A detail omitted from a short answer may be understood. Probe a remaining doubt with one ordinary project question where the two readings lead to different actions. Give the relevant facts without correcting the reader, naming the distinction or suggesting what to check.
+1. Privately identify the likely mistake, the action it would change and what should remain open. Allow other sound solutions.
+2. Give the reader the record and its normal supporting material without the conversation or your expectations. **If a past request exposed the mistake, start with that request** or a new case that invites the same mistake. Ask what the reader would actually do. Give the relevant facts without naming the distinction or suggesting what to check.
+3. When you are unsure where the confusion lies, first ask the reader to explain the idea. An omission in a short explanation may be harmless. A correct explanation may still lead to the wrong action. If the doubt concerns a decision, ask about that decision before giving feedback. One well-chosen question can be enough.
 
-Look for the reasoning that changes the action. If the reader goes wrong, check your own interpretation and the question against the sources. Fix a missing explanation where it belongs. A sound rule that went undiscovered may need a better way to find it. A genuine ambiguity may belong with the owner. If the repair still needs checking, give a different fresh reader a case without hints. Keep useful insights with the concept. Skip routine retries.
+For example, asking how to score an existing game can miss the tempting mistake of inventing a game to justify a rejected scoring rule. Put the reader in the position of deciding whether to introduce that rule in the first place.
+
+Stop when the answer settles the doubt. If the reader goes wrong, check your interpretation and the question against the sources. Fix a missing explanation where it belongs. A sound rule that went undiscovered may need a better way to find it. A genuine ambiguity may belong with the owner. If the repair still needs checking, give a different fresh reader the troublesome request without hints. A new variation can check whether the lesson carries over. Keep useful insights with the concept.
 
 ### Where meaning is expressed
 
