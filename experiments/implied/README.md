@@ -42,7 +42,7 @@ Conceptor 0.2.1 adds that sweep: before judging a change, list every record's ti
 | Opus | 81 of 84 (96%) | 84 of 84 (100%) |
 | Sonnet | 77 of 84 (92%) | 82 of 84 (98%) |
 
-The sweep was added after seeing which cases failed, so this is a check that the fix does what it was meant to, not an independent result. It reads more, and costs about twice as much per check.
+The sweep was added after seeing which cases failed. This checks that the fix does what it was meant to, and it is weaker evidence than the tables above. The sweep reads more, and costs about twice as much per check.
 
 ## False alarms
 

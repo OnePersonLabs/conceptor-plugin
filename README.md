@@ -14,6 +14,8 @@ It was tested on Psychord's real history: 17 cases where agents had drifted from
 
 Recording meaning is a large, reliable win. The judge step adds a smaller gain that held in every round but is within run-to-run noise on single changes. Earlier versions also wrapped this in a design-handoff runtime; it added cost without measurable benefit and was removed. The test covers keeping recorded rules on one project of about 30 concepts, not finding unrecorded ones or larger scales. A rerun on Opus (Dec 2026) gave 17 of 32 with nothing and 0 of 32 with the records, whether they were read as plain docs or through the judge step, and the single-change traps no longer separated any arm. On Opus the records are what matters; what the plugin adds on top of them at larger scale is untested.
 
+A second test asked what happens a year in, when a new request quietly collides with an old decision in different words ([results](experiments/implied/README.md)). With 400 decisions of chat still in the prompt, an agent told to check caught 95% of collisions. After that chat was compacted, the way a long session continues, it caught 69%. Records on disk caught 96%, and 100% after the title sweep that test led to in 0.2.1. Raw chat saved to disk and searched did as well as the records at that size.
+
 ## How it works
 
 A project uses Conceptor when `.conceptor/` exists at its repository root:

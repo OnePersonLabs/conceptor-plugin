@@ -26,7 +26,11 @@ And every request is checked against the concepts before anything gets built. It
 
 It's not mystical: small text files in your repo that the agent writes and you never touch. They're plain text, so they come with you when you switch models or tools. There's a real one in my comment below.
 
-**The receipts.** On my own app I replayed a chain of 16 real commits from its history, twice. With no record of my decisions, the agent's plan went against what I'd told it in 12 of 32 steps on Sonnet and 17 of 32 on Opus. The better model drifted more. With the concept records this builds, 0 of 32 on both. On Opus it also scored 0 when it just read those records as plain files, so the records are the point, not my plugin's ceremony. On Sonnet the check still earned its keep: reading the records as plain files broke 3 steps, and the check broke none. I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and what I haven't tested yet, are in my comment below.
+**The receipts.** On my own app I replayed a chain of 16 real commits from its history, twice. With no record of my decisions, the agent's plan went against what I'd told it in 12 of 32 steps on Sonnet and 17 of 32 on Opus. The better model drifted more. With the concept records this builds, 0 of 32 on both. On Opus it also scored 0 when it just read those records as plain files, so the records are the point, not my plugin's ceremony. On Sonnet the check still earned its keep: reading the records as plain files broke 3 steps, and the check broke none.
+
+Then the one about compaction. A year of chat, 400 decisions deep, and 50 new requests that each quietly collide with something old, in different words. With the whole chat still in the prompt, the agent caught 95% of them. After the chat got compacted, the way any long session keeps going, it caught 69%. Linked records on disk caught 96%, and 100% after a fix that test pointed me at.
+
+I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and what I haven't tested yet, are in my comment below.
 
 It's called Conceptor, it's free and MIT, and it works in Claude Code and Codex. From a clone of https://github.com/OnePersonLabs/conceptor-plugin:
 
@@ -80,7 +84,7 @@ Opus is good, and three things follow from that.
 
 - On the 51,000-line repo, told to ask about conflicts, plain Claude Code caught every direct reversal, and plain Claude Code with a hand-kept DECISIONS.md got close to Conceptor on everything. Two claims I committed to in advance (clearly ahead on a big repo, beats the DIY file) failed.
 - On my own app's history, Opus broke 0 of 32 steps whether it used the concept records through the plugin or read the same records as plain files. On 17 one-off requests built to break one of my decisions, it broke 2 to 5 of 34 in every setup, including the one with no records. That test was too easy for it.
-- I have not tested the case I built this for: months deep, where a change's side effect shares no words with the request. Every test so far was either small enough to read whole or findable by search. That one is next.
+- A year deep, with requests that share no words with the decision they collide with, plain chat history still sitting in the prompt caught 95% with one "check this against what I decided" line. Raw chat saved to disk and grepped, no links, caught 94%, the same as the linked records. At that size, what did the work was having it written down outside the context. My format added nothing I could measure. (That test used records in Conceptor's shape written by a separate agent; the plugin wasn't in the loop.) What's still untested is a history too big to read at all.
 
 If you just want the cheap 80%, put this in your CLAUDE.md:
 
@@ -90,6 +94,6 @@ Everything else (scenario, transcripts, the grader bug I found in my own tests, 
 
 **The replies I expect**
 
-- "It just rewards asking." Scored by outcome on hidden tests, and needless questions were counted. There were zero.
+- "It just rewards asking." Scored by outcome on hidden tests, and needless questions were counted. There were zero. In the newest test, where every setup was told to check everything, every setup asked a needless question on two to five of the eight harmless requests, mine included.
 - "You wrote the test." A separate agent wrote it, GPT reviewed it for fairness, criteria were committed before running, and I'm publishing what failed.
 - "Toy app." The second test is 51,000 lines of beets.
