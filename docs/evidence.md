@@ -159,6 +159,8 @@ In a [small race timing exercise](../experiments/navigation/independence.md), bo
 
 The [library follow-up](../experiments/navigation/independence.md#can-an-agent-leave-its-own-example-for-a-fresh-reader) checked another part of reconstruction. While discussing a clarification, a writer supplied an illustration. A fresh reader used it to reason about a proposed public feature without access to the chat. The reader reported using Recovery without being prompted to invoke it. The writer had explicit instructions to use the working skill. The rule itself was available in both sessions, so the extra benefit of keeping the example remains unmeasured.
 
+In a [separate two-question check](../experiments/navigation/independence.md#what-did-a-follow-up-question-reveal), an accurate explanation left one doubt open. A fresh reader then invented a counterexample while advising a choir director. That answer showed exactly where a plausible design would lose necessary information. We kept the example and made the technique optional. Its advantage over the writer reviewing the record alone remains an open question.
+
 ## What to publish
 
 Lead with the radio story. A defensible short version follows.

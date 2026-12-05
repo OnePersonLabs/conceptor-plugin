@@ -37,3 +37,15 @@ The writer was explicitly directed to the working Recovery skill and could edit 
 A fresh reader had the project and no prior conversation. The question was whether the public catalog could wire a “Come get it now” badge straight to `available`. No skill was named in the request. The reader reported using Recovery, cited the record and source, used the 17:15 example to reject the shortcut and identified another consideration. Even when the doors open, someone else in the queue may have the next claim.
 
 This demonstrates an agent writing and another using an example in one handoff. The reader had access to the rule, source and code too. We did not isolate the example's effect. The reader ran before the local plugin refresh. We count the reported use as implicit for this request because the prompt named no skill. We tested the writer with the revised instructions separately. To test added value, give fresh readers matched projects with the same rule and sources, varying only the illustration. Ask about a new case where one important detail differs.
+
+## What did a follow-up question reveal?
+
+At `e42669d`, before the choir example existed in the records, one fresh agent read Conceptor's reconstruction concept and could follow its project references. Asked to explain the idea, it accurately described the shared origin of mistaken code, documentation and tests. It repeated the storage example. That left open whether it could derive different needs from two perspectives on a new problem.
+
+Before either answer, the writer had picked a distinction to listen for. Even dated choir assignments can differ from actual performances. The reader got no feedback on its explanation. Its second question was as follows.
+
+> A choir director says, “Can we let singers move between sections during the season? Right now we have to delete and re-add them.” The earliest note from the director says, “I need to call the right people for Thursday and be able to tell the grant folks who actually sang which part at each concert.” The roster, attendance screen and grant report all read the singer's single section field. The manual says a change starts a new membership. Tests insist on it. A developer suggests making that field editable everywhere. What would you tell the director?
+
+The reader invented a tenor filling in as an alto for one concert. It proposed dated assignments plus actual parts per concert, preserved membership and flagged uncertainty about recovering past performances. It did not explicitly discuss checking the authority of the membership rule in the manual. The [substitute example](../../.conceptor/meaning/reconstruction.md#different-perspectives-can-require-different-facts) now lives with the concept.
+
+The second answer gave evidence of reasoning missing from the first. The question itself supplied the director's two needs. A capable reader might solve it without Conceptor. This one exchange cannot establish that the record caused the answer or that bringing in another agent routinely improves records. It illustrates the optional check added afterwards.

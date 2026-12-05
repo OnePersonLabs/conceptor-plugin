@@ -14,6 +14,12 @@ The [owner's highway example](../sources/2026-12-04-reconstruction.md#how-a-mist
 
 In software, one guess can appear to have four independent witnesses. An agent writes the code, tests its own interpretation, documents it and puts the same interpretation in a concept record. All four agree. Trace the requirement back to the decision behind it. Reconstruct the behavior from the affected perspectives, then decide what to keep, replace or remove together. Repeatedly rewriting tests to accommodate local fixes is a reason to reconsider the design.
 
+## Different perspectives can require different facts
+
+In this agent illustration a choir keeps one section per singer. The director wants to move a singer from alto to tenor without losing the history needed for grant reports. A plausible fix is to date every section change. Now suppose the new tenor fills in as an alto for one concert.
+
+Even a perfect history of assignments can give the wrong answer. The rehearsal organizer needs to know whom to call. The grant writer needs to know who actually sang each part. Looking through both Lenses reveals a fact the original design could never reliably reconstruct. Preserve the singer's identity and distinguish the assignment from the performance. Where past evidence is missing, keep that uncertainty visible.
+
 ## A game mechanic can reopen a storage decision before any code exists
 
 In the [owner's hypothetical](../sources/2026-12-04-storage.md), the project chose a storage service months ago. Today people are discussing a game mechanic. Nobody mentions storage. There may be no link between them anywhere in the records. Even a perfect record of the original reasoning could omit a need nobody had yet imagined.

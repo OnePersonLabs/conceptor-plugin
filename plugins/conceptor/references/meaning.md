@@ -60,6 +60,16 @@ Preserve the origin. For a user's example, link a dated verbatim excerpt in `sou
 
 For instance, “assessment ignores rewards” leaves room for a mistake. Two games might award different points **and show different hints**. The second change alters the evidence available about the player's ability. A useful example makes that distinction recoverable without the original conversation.
 
+### When would a fresh reader help?
+
+Usually your own reread is enough. When you add or change a consequential idea, you may still be supplying a missing step from memory. If seeing another reader reason would change what you write, and delegation is permitted, try one short check. Reuse earlier evidence for unchanged distinctions. Editing a record alone calls for no retest.
+
+1. Privately identify the distinction that matters, what it would change and what should remain open. Allow other sound solutions.
+2. Give one fresh agent the record and its normal supporting material, without the conversation or your expectations. Ask it to explain the idea in its own words.
+3. If the explanation settles the question, stop. A detail omitted from a short answer may be understood. Probe a remaining doubt with one ordinary project question where the two readings lead to different actions. Give the relevant facts without correcting the reader, naming the distinction or suggesting what to check.
+
+Look for the reasoning that changes the action. If the reader goes wrong, check your own interpretation and the question against the sources. Fix a missing explanation where it belongs. A sound rule that went undiscovered may need a better way to find it. A genuine ambiguity may belong with the owner. If the repair still needs checking, give a different fresh reader a case without hints. Keep useful insights with the concept. Skip routine retries.
+
 ### Where meaning is expressed
 
 **Lens** (`kind: lens`). Consider what the concept requires from a particular perspective. For example, a held track stays visible to the librarian while the public player skips it. The stored Lens maps such requirements to their implementations. It names conditions (`concept-id#condition-id`), `selectors` with path globs, and optional `checks` (a command plus args the agent can run natively to test a condition). Use those pointers to inspect existing code. Also consider missing consumers and whether the implementation still expresses the intended meaning.

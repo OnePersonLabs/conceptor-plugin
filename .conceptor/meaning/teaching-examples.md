@@ -15,3 +15,9 @@ Consider the [storage example](reconstruction.md#a-game-mechanic-can-reopen-a-st
 Keep the example with the idea it illuminates. Explain why the difference matters. Use the user's example when it helps or make up a clearer one and identify it as an illustration. Keep accepted requirements, evidence and open questions distinct. A future agent should be able to reason through a new case without reopening the chat or copying the example's incidental details.
 
 The plugin's [meaning store](../../plugins/conceptor/references/meaning.md#which-examples-are-worth-keeping) gives the working instructions. The example travels with its own project.
+
+## Can the reader use the idea?
+
+The writer knows the missing steps and can unconsciously supply them. The [owner suggested](../sources/2026-12-05-fresh-reader.md) occasionally asking a fresh reader to explain a difficult new idea and then use it. The [short check](../../plugins/conceptor/references/meaning.md#when-would-a-fresh-reader-help) is an optional technique. Its value depends on whether the answer could expose a misunderstanding worth correcting.
+
+For example, a reader can repeat that different perspectives matter. In the [choir case](reconstruction.md#different-perspectives-can-require-different-facts), inventing the substitute singer shows *why* those perspectives need different facts. Once that example is in the record, use a different situation to check whether the reader can make the connection independently.
