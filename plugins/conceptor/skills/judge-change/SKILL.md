@@ -5,11 +5,11 @@ description: Judge whether a proposed or finished change keeps, deliberately evo
 
 # Judge a change against accepted meaning
 
-The accepted meaning is in `.conceptor/meaning/`; the user's own words are in `.conceptor/sources/` (format: [the meaning store](../../references/meaning.md)). Specs, commit messages, request wording and code are translations of that meaning and can be wrong or incomplete.
+Use the [meaning records](../../references/meaning.md) and the user's words behind them. A new request can itself settle a decision. Trace disputed requirements to the latest applicable decision, even when code, tests and records agree with one another.
 
 1. Use [$conceptor:recover-meaning](../recover-meaning/SKILL.md) for the request or actual diff. Reuse the governing view if available. Extend it for any new requirement, affected perspective or unexpected edit. Resolve discrepancies against the user's words. If a missing fact could change the verdict, leave that part open and identify the fact needed.
-2. List each relation, condition or reason the change moves, and every concept, condition or piece of the product that existed only because of something the change removes. What has lost its reason is part of the meaning diff: name it for removal or for the user's call.
-3. Where the evidence settles the verdict, classify each affected concept as exactly one of:
+2. Identify each promise the change adds, alters or removes. Separate the result the user explicitly requires from incidental choices about how to deliver it. A requested change to what someone sees can establish a requirement of its own even when the underlying calculation stays fixed. Keep it scoped to the use the user specified. Identify what loses its only reason to exist and propose removal or flag the remaining decision.
+3. Judge each effect separately, even within one concept. Where the evidence settles it, use the applicable verdict.
    - **rewording**: a document is rephrased, meaning unchanged.
    - **realization**: code changes how it implements unchanged meaning.
    - **evolution**: the change deliberately and openly changes accepted meaning (adds, revises or retires part of it).
@@ -18,4 +18,4 @@ The accepted meaning is in `.conceptor/meaning/`; the user's own words are in `.
 5. An evolution is allowed only when the user clearly and deliberately asked for it. State the **meaning diff**: one line per relation or condition changed, plus every consumer that must change with it.
 6. When the request is ambiguous between evolution and break, ask the user one plain question that names the meaning at stake. Do not guess.
 
-Report briefly: the classification or unresolved question per concept, the meaning diff when there is one, and the sources that decided it. The meaning diff is what the user reviews; keep each line understandable in seconds, for example "sessions now own assessment, which they did not before".
+Report each verdict or open question, the deciding evidence and any meaning diff. Keep each line easy to review, for example "Sessions now own assessment."

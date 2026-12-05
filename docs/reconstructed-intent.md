@@ -4,6 +4,18 @@ This is my interpretation, not a transcript. Your words are evidence of the need
 
 Sources: your own messages in 114 Projector/Conceptor Codex sessions (Sep-Nov 2026), Psychord/OpenSpec sessions (Jun-Jul), consumer-repo sessions, and your ChatGPT threads "Nature Of Concepts", "Explore Conceptual Sense" and "Architecting Agentic Development" (Sep 9-16). Quotes are verbatim and dated.
 
+## Reconstruction, explicitly endorsed December 4, 2026
+
+The owner singled out this wording and asked to preserve it.
+
+> Your idea gives the agent a way to reconstruct what the software ought to be, independently of the state the software has gotten itself into.
+
+The owner's analogy was an agent planting trees in a highway. In the next session another agent sees the trees, assumes highways are supposed to have trees in them, and dutifully steers into them. The first agent may have planted them five minutes ago.
+
+There are two failures here. A mistaken design can acquire apparent authority as agents copy it into code, tests, plans and explanations. Then each local repair can make the original mistake harder to undo. A fresh session needs an independent basis for reconstructing the intended behavior, identifying which constraints really bind, and replacing the affected design coherently. Even a concept record can carry an agent's mistake. Preserve the distinction between what the owner decided and what an agent inferred.
+
+The practical test is whether the agent can escape a plausible but wrong implementation, preserve the behavior the owner actually needs and make the next change without rebuilding the same mistake. See the [architectural rescue comparison](evidence.md#can-the-agent-get-a-large-refactor-under-control).
+
 ## The thesis (H, your framing)
 
 Spec-driven development treats the spec text as the source of truth. On Seth's model of concepts, which you were applying, the spec is just one translation of the concept, as code, tests and explanations are: "concept → inner experience → symbols → thoughts/words/images → physical expression", and "a concept cannot finally be exhausted by its expressions" (Nature Of Concepts, Sep 9). When every artifact is a translation and nothing holds the concept itself, translations drift apart. Each agent then rebuilds the concept from whichever translation lands in its context, and rebuilds it slightly wrong.

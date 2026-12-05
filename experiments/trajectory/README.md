@@ -2,6 +2,8 @@
 
 > The zero-violation chain used the minimal prompt without the plugin (C2). The plugin setup (C1) had one violation on each model. The chain used a retrospective record and scored plans. See the [evidence audit](../../docs/evidence.md).
 
+> Treat the single-change tempo case T03 as disputed. The snapshot permits some game control of tempo, and the two Opus runs judged scoped rate changes differently. The [passage review](../navigation/README.md#three-cases-worth-reading) explains why. Historical scores below retain the original judgments.
+
 Question 1: does holding the accepted meaning through Conceptor keep agents on the user's meaning better than receiving the same material as plain files? Question 2: does the plugin as built add anything over a minimal version (concept files plus one judge prompt)? Brief: [BRIEF.md](BRIEF.md). Prior, smaller evidence: [../multiview/README.md](../multiview/README.md).
 
 This README was committed with the method and the reading below **before any arm ran**. Results are appended under "Results" afterwards.

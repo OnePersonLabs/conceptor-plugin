@@ -1,8 +1,12 @@
 # Conceptor
 
-Conceptor helps a coding agent work out what a change means across your project before it starts patching code. The idea is to treat code, tests and docs as different expressions of the same underlying concepts. The goal is for the agent to work out which parts to keep, replace or remove when a concept changes, even when the existing implementation has gone badly off course.
+**Conceptor gives the agent a way to reconstruct what the software ought to be, independently of the state the software has gotten itself into.**
 
-For example, a radio station kept some tracks out of public view. Seven sessions later the owner asked for a different JSON format and mentioned that the export would feed the station website. The agent using Conceptor asked whether the export should now hide those tracks. It implemented the answer and recorded the connection. Four sessions later it checked the export again when holds gained expiry dates.
+An agent makes a bad design choice on Monday. By Tuesday there's code, documentation and a perfectly good test that fails if anyone undoes it. A fresh agent sees three reasons to preserve the mistake. All three came from the same guess.
+
+Conceptor keeps your words, the ideas behind them and the relationships that make those ideas work. The agent can use that record to work out what the software should do, then compare it with what exists. Sometimes the right fix is to replace a whole piece of the design and retire the tests that only made sense under the old assumption.
+
+That same reasoning helps when you deliberately change the product. In one test, a radio station kept some tracks out of public view. Seven sessions later the owner asked for a different JSON format and mentioned that the export would feed the station website. The agent using Conceptor asked whether the export should now hide those tracks. It implemented the answer and recorded the connection. Four sessions later it checked the export again when holds gained expiry dates.
 
 Think of a Lens as a way of looking at a concept. What does a hold mean for the player? Skip the track. For the librarian? Keep showing it. The agent records where those promises show up and how to check them. When the meaning changes, it can use those records to revisit the affected parts. The agent also works backwards from new requirements to find decisions that nobody previously connected. For instance, making an export public gives it an audience constraint even before anyone updates the map. Finding every consequence still depends on the agent's judgment.
 
@@ -12,16 +16,18 @@ That example comes from a [15-session build](experiments/sdd-stress2/README.md) 
 
 In a [second build](experiments/sdd-stress/README.md), Conceptor and Spec Kit both caught an ambiguous reversal that four other workflows missed. How often the agent will catch distant consequences without your help, and when maintaining explicit links beats a simpler log, remain open.
 
-The [evidence audit](docs/evidence.md) traces both builds and three narrower experiments. It explains why the Psychord replay cannot establish historical prevention and which tests would settle the remaining questions.
+The [evidence audit](docs/evidence.md) traces the builds, a real Psychord refactor and the limits of each comparison. Two smaller checks explored [how agents find a relevant decision](experiments/navigation/README.md) and [whether a fresh agent catches a new violation of an old rule](experiments/navigation/independence.md).
 
 ## How it works
 
 A project uses Conceptor when `.conceptor/` exists at its repository root:
 
-- `.conceptor/sources/`: your own words, verbatim and dated, with the clarification accepted from them. This is the ground truth.
+- `.conceptor/sources/` keeps your own words, verbatim and dated, with accepted clarifications. An idea you explored can differ from what you eventually decided.
 - `.conceptor/meaning/`: Concepts (the ideas the product depends on, with their relations, conditions, reasons and exceptions), Lens records (which implementations express those requirements, with optional checks), and Patterns.
 
-[The meaning store](plugins/conceptor/references/meaning.md) describes the format. Task status, plans and evidence logs do not go there: they belong to your tracker and Git.
+A decision can live in the text of a concept. Suppose changing how a race time looks on a scoreboard must leave the winners alone. Record why. The timer decides ties to the millisecond, even when the screen rounds to tenths. A future agent can check that every podium still uses the timer, leave the scoring rule alone and catch a new podium that accidentally reads the screen.
+
+[The meaning store](plugins/conceptor/references/meaning.md) describes the format. Keep task status, plans and evidence logs in your tracker and Git.
 
 ## Skills
 
@@ -33,7 +39,7 @@ A project uses Conceptor when `.conceptor/` exists at its repository root:
 | `$conceptor:apply-change` | Judge the request, implement through real consumers, judge the result, and record any meaning change you asked for. |
 | `$conceptor:reconcile-and-learn` | Record an accepted decision: your words into `sources/`, then the owning concept, relations and Lenses. |
 
-In Claude Code, invoke them as `/conceptor:name`. When meaning changes, the meaning diff is what you review: a few lines like "sessions now own assessment, which they did not before", instead of a plan or a diff.
+In Claude Code, invoke them as `/conceptor:name`. When meaning changes, the agent summarizes the changed promises and who depends on them. You can review those decisions before digging into the implementation.
 
 ## Install
 

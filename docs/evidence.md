@@ -147,6 +147,16 @@ Commit `8bd662d` introduced it after K13. Following existing links alone can mis
 
 Version 0.2.2 puts discovery in [recovery](../plugins/conceptor/skills/recover-meaning/SKILL.md). Work backwards from what must now be possible, inspect the relevant guarantees and consumers, and broaden when evidence is thin. Judgment reuses that work. Recording a decision includes checking its consequences and preserving established dependencies. This can still miss a connection the agent never thinks to investigate. Evaluate it against the old sweep on fresh cases with real titles, including an unexpected connection outside the obvious area. The historical scores above belong to the standalone experiment.
 
+The [Psychord navigation check](../experiments/navigation/README.md) used actual titles. Adding them to filenames changed the first choice on some requests but found a useful record in the top three on the same 12 of 17. A reader searching the records found one on 16. One case needed the owner's original words. This supports keeping titles optional. The harder question is whether the agent discovers and acts on the consequence in the finished product.
+
+### What can safely stay unchanged?
+
+Psychord supplies a useful example in `.conceptor/meaning/contextual-learning.md` at `c52d76a`, lines 51–58. Hold attributed performance and actual presentation fixed. Changing a private reward must leave ability evidence unchanged. That gives an agent both a limit on the work and a test. If a new game starts giving hints, check what the player experienced. If it silently feeds rewards into assessment, repair the violation. Neither discovery requires changing the original decision.
+
+Version 0.2.3 applies this reasoning across projects. Keep the reason with the [owning concept](../plugins/conceptor/references/meaning.md#what-can-change-independently) when it will matter again. A one-off search result loses the reason. A permanent list of unrelated pairs would go stale whenever a new consumer connected them, even if neither record changed. Recovery checks the premises against today's consumers and follows any other effects separately. An observed separation in code has less authority than an explicit promise of independence.
+
+In a [small race timing exercise](../experiments/navigation/independence.md), both 0.2.2 and the draft revision escaped a mistake repeated in code, documentation and tests. With the draft, a later worker fixed an unrecorded consumer that violated the rule. Another needed a second pass to preserve a new user choice. The exercise motivated judging each effect separately. It establishes feasibility on that example. Whether the revised instructions save inspection, rework or owner intervention on a large change remains open.
+
 ## What to publish
 
 Lead with the radio story. A defensible short version follows.
