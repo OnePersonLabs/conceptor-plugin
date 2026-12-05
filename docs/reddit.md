@@ -1,26 +1,30 @@
 # Conceptor: Just click this bait and thank me later.
 
-I built [Conceptor](https://github.com/OnePersonLabs/conceptor-plugin) so Claude Code and Codex can maintain my specs from our conversations and figure out what needs to change across the project when I change my mind.
+**[Conceptor](https://github.com/OnePersonLabs/conceptor-plugin) lets a fresh coding agent reconstruct what your software ought to be, independently of what it's become.**
 
-A fresh agent can recover how a feature is supposed to work even when the code, tests and docs all agree on the same mistake. It has my original words, the reasoning and links from each concept to the parts of the software that depend on it. The agent maintains that in Markdown in the repo. It can [rethink the design from scratch](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/plugins/conceptor/skills/apply-change/SKILL.md) and work out what to keep, rewrite or delete.
+It can [rethink the design from scratch](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/plugins/conceptor/skills/apply-change/SKILL.md) with months of hindsight, then rebuild just the parts of your existing project that need it.
 
-**Want evidence? I included all seven implementations and the original test suite.** You can run it without a model or API key.
+Say Claude misunderstands you once, writes the code, tests it and documents it. Tomorrow's agent has three sources confirming the mistake. Good luck getting it to delete the entire subsystem whose tests it's been fixing for three days.
 
-[Re-run the tests on all seven finished apps](https://github.com/OnePersonLabs/conceptor-plugin/tree/main/experiments/sdd-stress2/replay) · [Prompts, code, 105 session transcripts, scores and costs](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/comparison.md)
+With Conceptor, **the ideas you develop in conversation are the project. The code is one implementation of those ideas.**
 
-I had Claude Code adapt beets, a 51,000-line music library manager, for a simulated radio station. Each setup got the same 15 requests and one run. A plain decisions file maintained by Claude tied Conceptor and Spec Kit on the final tests and cost less. The graph includes a scoring correction. The runner gives you the original scores.
+As you work, Claude Code or Codex records how the ideas fit together, why you made each call and where the software depends on it. A fresh agent can follow those connections to consequences you never mentioned. The record lives in your repo in plain Markdown and includes your original words.
 
-**Inspect a refactor.** The importer skipped folders it had seen before, so it missed corrections to music files. The station director wanted that behavior gone. Claude spotted that crash recovery also skips folders and [asked whether to keep it](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/C/s11.json). She did. I tested interrupted imports on both builds below. Both resumed.
+**[I brought receipts.](https://github.com/OnePersonLabs/conceptor-plugin/tree/main/experiments/sdd-stress2/replay)** You can run the tests on all seven implementations in the graph without a model or API key.
 
-[Conceptor diff](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/replay/session-11-conceptor.diff) · [Decisions file diff](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/replay/session-11-decisions-file.diff)
-
-**Trace a change across sessions.** [Claude had recorded](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/C/s10.json) why the librarian's export hid tracks on hold. It fed the public website.
+I had Claude adapt beets, a 51,000-line music library manager, for a simulated radio station. Songs on hold are visible to staff. The librarian's export hides them because [it feeds the public website](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/results/r1/C/s10.json).
 
 I gave two fresh Codex sessions different requests. Neither mentioned holds.
 
-* **Replace the export with live search.** Codex carried the restriction into search, including when holds expire.
-* **Scrap the website.** Codex asked whether the export should show held tracks again. I hadn't mentioned the export either.
+* **Replace the export with live search.** Codex deleted the export and carried the restriction into search, including when holds expire.
+* **Scrap the website.** Codex asked whether the librarian could have those songs back in the export. I hadn't even mentioned the export. I said yes. She got them back.
 
-[Run both versions on the same four tracks](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/replay/README.md#run-the-radio-station-follow-up). An agent with the decisions file also asked the second question. How often Conceptor saves you work over that simpler approach on a long project is still open.
+[Run both versions on the same four tracks](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/replay/README.md#run-the-radio-station-follow-up) · [Read the requests, replies and controls](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/two-futures.md)
+
+**Would a decisions file do the job?** An agent with one also asked that second question. In the comparison, a plain file Claude maintained tied Conceptor and Spec Kit on the corrected final scores and cost less. We still need to test how much work Conceptor saves over that on longer projects.
+
+I ran each setup once through the same 15 requests. [Prompts, code, 105 session transcripts, costs and the scoring correction](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/comparison.md).
+
+Compare the importer refactor with [Conceptor](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/replay/session-11-conceptor.diff) and [the decisions file](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/replay/session-11-decisions-file.diff). Both stopped skipping previously imported folders and still resumed interrupted imports in my tests.
 
 [Free, MIT](https://github.com/OnePersonLabs/conceptor-plugin) · [Try a change your agent previously screwed up](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/TRY_IT.md)
