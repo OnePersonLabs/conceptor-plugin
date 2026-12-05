@@ -119,7 +119,7 @@ Two revealing failures survive the high scores. Every setup failed both separate
 
 The [updated comparison](../experiments/sdd-stress2/comparison.md) counts the Markdown records left in each final project from the retained Git snapshots. Conceptor finished with 12,073 words including sources, Spec Kit 40,722 and the agent-maintained log 3,651. Use these for record size. Neither counter tells us how much work the owner did.
 
-The round-one report discloses a freeze fingerprint it couldn't reproduce. Round two's hidden scenario is absent from this checkout and its configured local path was unavailable. Saved outcomes and transcripts can be inspected. I couldn't independently rerun that scorer or verify its full key. Preserve the original scores alongside the reported correction.
+The round-one report discloses a freeze fingerprint it couldn't reproduce. We recovered round two's [original scenario](../experiments/sdd-stress2/scenario/README.md). All 47 fingerprinted files match the pre-run plan. The [replay](../experiments/sdd-stress2/replay/README.md) runs the frozen grader against the seven finished implementations and compares each outcome with the saved results. Preserve the original scores alongside the reported correction.
 
 ### Planning from supplied history
 

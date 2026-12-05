@@ -16,7 +16,7 @@ That example comes from a [15-session build](experiments/sdd-stress2/README.md) 
 
 In a [second build](experiments/sdd-stress/README.md), Conceptor and Spec Kit both caught an ambiguous reversal that four other workflows missed. How often the agent will catch distant consequences without your help, and when maintaining explicit links beats a simpler log, remain open.
 
-The [evidence audit](docs/evidence.md) traces the builds, a real Psychord refactor and the limits of each comparison. Two smaller checks explored [how agents find a relevant decision](experiments/navigation/README.md) and [whether a fresh agent catches a new violation of an old rule](experiments/navigation/independence.md).
+[Run the original tests on all seven finished builds](experiments/sdd-stress2/replay/README.md) or [inspect the prompts, transcripts, costs and failed predictions](experiments/sdd-stress2/comparison.md). Checking the saved implementations requires no model calls.
 
 ## How it works
 
