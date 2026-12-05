@@ -6,7 +6,7 @@ For a large refactor, the most important potential benefit is seeing enough of t
 
 The open question is how much responsibility the owner can actually hand over. Can you change your mind about something fundamental, trust the agent to find what that affects and what it makes obsolete, and review just the decisions that still belong to you? We have examples of several pieces working together. We have no reliable estimate of how often you still have to catch omissions yourself, or whether keeping explicit relationships saves that work over a well-maintained decisions file.
 
-This audit covers all five experiment families through `effa447`. It compares the [original aims and examples](reconstructed-intent.md), which include the author's own words and an earlier agent's interpretations, with the [current skills](../plugins/conceptor/skills) (0.2.1), harnesses, saved results, selected transcripts and surviving local Git snapshots. It reuses existing runs. The historical experiments tested different versions and sometimes only a proposed technique. Their scores cannot be pooled into a success rate for the current plugin.
+This audit covers all five experiment families through `effa447`. It compares the [original aims and examples](reconstructed-intent.md), which include the author's own words and an earlier agent's interpretations, with the skills at 0.2.1 and [subsequent revisions](../plugins/conceptor/skills), harnesses, saved results, selected transcripts and surviving local Git snapshots. It reuses existing runs. The historical experiments tested different versions and sometimes only a proposed technique. Their scores cannot be pooled into a success rate for the current plugin.
 
 ## What it means to render a change
 
@@ -67,7 +67,7 @@ The [store](../plugins/conceptor/references/meaning.md) gives the agent a place 
 | Propagate a change and retire what loses its purpose | [Removing incremental import](../experiments/sdd-stress2/results/r1/C/s11.json) removed switches and docs. The agent asked about interrupted-import resume and kept it. | Discovering an *unmentioned* orphan, removing every exclusive dependent, and sparing shared ones across code, generated files, docs and open work. |
 | Catch drift in the result and repair it | Live builds reached working outcomes. Small review cases include wrong code and wrong prose. | How often a second judgment catches an implementation error the plan and tests missed, including two individually valid changes that conflict when merged. |
 | Let the owner review only changes in meaning | Transcripts contain useful questions. The agent wrote its own records. | Whether a person can spot missing consequences from that short explanation, how often they must intervene, and total review and upkeep time. |
-| Keep work proportional to the change | Lenses and relations can narrow inspection. | Both [recovery](../plugins/conceptor/skills/recover-meaning/SKILL.md) and [judgment](../plugins/conceptor/skills/judge-change/SKILL.md) ask for every title. This part grows with record count. Agents also search code. No scaling curve exists. |
+| Keep work proportional to the change | Lenses and relations can narrow inspection. | Version 0.2.1 requested every title. Version 0.2.2 follows requirements and widens uncertain searches. Neither has a measured scaling curve. |
 
 Candidate ideas, observed dependencies and accepted requirements carry different authority. The skills also cover reopening assumptions, maintaining Lens selectors and learning reusable Patterns. No suite systematically checks those distinctions over time. The Clip example illustrates the format. It supplies no comparison of reliability. Earlier proposals in the intent history, such as deterministic name resolution, are aspirations unless implemented and exercised.
 
@@ -140,6 +140,12 @@ The older handoff process often didn't run. Ordinary C1 plans reported zero revi
 Opus caught 80/84 from full chat, 79 via disk search, 81 via reconstructed records and 58 via eight successive custom summaries capped at 3,000 words, with later truncation. That supports loss under this compression procedure. No native host compactor or year of organic upkeep was measured. The perfect log and supplied graph are controls. The beets decisions file, by contrast, really was maintained during the work.
 
 The [combined criterion](../experiments/implied/BRIEF.md) also counted unnecessary stops. Full chat let through only 6/8 and 5/8 on Opus. Even dropping disputed K12 leaves two stops after intervening work. No clear advantage over search met the stated margin. The subsequent sweep scored 84/84 but let through only 6/8 and 3/8. The [harness](../experiments/implied/tools/run.py#L153) put the **entire decision sentence** in each title, reused the cases that inspired the fix, and graded the sweep separately. A fresh check cost about $0.27 versus $0.12 before. Treat this as development feedback. Real concept titles can omit the decisive qualification.
+
+### Why the mandatory title scan was removed
+
+Commit `8bd662d` introduced it after K13. Following existing links alone can miss a newly relevant constraint. Reading every title twice was possible under the old recovery and judgment instructions, even for a local change. Yet a title can omit the decisive fact. In K13 the reconstructed records scored three of four both before and after the sweep. The aggregate gains above are useful counterevidence against assuming selective discovery always wins.
+
+Version 0.2.2 puts discovery in [recovery](../plugins/conceptor/skills/recover-meaning/SKILL.md). Work backwards from what must now be possible, inspect the relevant guarantees and consumers, and broaden when evidence is thin. Judgment reuses that work. Recording a decision includes checking its consequences and preserving established dependencies. This can still miss a connection the agent never thinks to investigate. Evaluate it against the old sweep on fresh cases with real titles, including an unexpected connection outside the obvious area. The historical scores above belong to the standalone experiment.
 
 ## What to publish
 

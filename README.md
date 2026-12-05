@@ -4,7 +4,7 @@ Conceptor helps a coding agent work out what a change means across your project 
 
 For example, a radio station kept some tracks out of public view. Seven sessions later the owner asked for a different JSON format and mentioned that the export would feed the station website. The agent using Conceptor asked whether the export should now hide those tracks. It implemented the answer and recorded the connection. Four sessions later it checked the export again when holds gained expiry dates.
 
-Think of a Lens as a way of looking at a concept. What does a hold mean for the player? Skip the track. For the librarian? Keep showing it. The agent records where those promises show up and how to check them. When the meaning changes, it can use those records to revisit the affected parts. Finding every consequence still depends on the agent's judgment.
+Think of a Lens as a way of looking at a concept. What does a hold mean for the player? Skip the track. For the librarian? Keep showing it. The agent records where those promises show up and how to check them. When the meaning changes, it can use those records to revisit the affected parts. The agent also works backwards from new requirements to find decisions that nobody previously connected. For instance, making an export public gives it an audience constraint even before anyone updates the map. Finding every consequence still depends on the agent's judgment.
 
 ## What has been tested?
 

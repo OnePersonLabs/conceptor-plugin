@@ -35,14 +35,14 @@ All 18 "implied" cases, including the ones three decisions removed, were caught 
 
 Following links cannot find two decisions that nobody linked. The owner asked to keep each member's store balance on their card so the store works offline. Long before, the owner had chosen cheap door tags that cannot be written to. The lookup with perfect links missed this in both conditions on Opus and on Sonnet; full chat caught it. With reconstructed records Sonnet still missed it in the fresh condition, even with the title sweep. Across both models, the "clash" cases went 62 of 64 for the read-everything setups and 55 of 64 for the link-followers. That is below the 15-point mark, so it is a pattern and not a result.
 
-Conceptor 0.2.1 adds that sweep: before judging a change, list every record's title and read any the change could affect, even with no shared words and no link. The standalone approximation below used each full decision sentence as its title, reused the same 50 cases and graded the new responses separately. Actual concept titles may omit decisive details.
+Conceptor 0.2.1 added a sweep: before judging a change, list every record's title and read any the change could affect, even with no shared words and no link. The standalone approximation below used each full decision sentence as its title, reused the same 50 cases and graded the new responses separately. Actual concept titles may omit decisive details.
 
 | Blind-written records | Before | With the title sweep |
 |---|---|---|
 | Opus | 81 of 84 (96%) | 84 of 84 (100%) |
 | Sonnet | 77 of 84 (92%) | 82 of 84 (98%) |
 
-The sweep was added after seeing which cases failed. This checks that the fix does what it was meant to, and it is weaker evidence than the tables above. The sweep reads more, and costs about twice as much per check.
+The sweep cost about twice as much per fresh check. Its improved totals on reused cases do not establish performance on new cases or ordinary titles. [Version 0.2.2](../../docs/evidence.md#why-the-mandatory-title-scan-was-removed) replaced the mandatory scan with discovery guided by the requirements of the change. The scores above do not measure that revision.
 
 ## False alarms
 
