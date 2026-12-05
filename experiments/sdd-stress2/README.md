@@ -1,5 +1,7 @@
 # SDD stress test, round 2: results
 
+The [four-panel comparison](comparison.md) gives the original and corrected scores side by side, counts the project records retained at the end, and links to the underlying results.
+
 > Correcting R25 ties Conceptor, the agent-kept log and Spec Kit on final product tests. The separate clarification checks scored zero for everyone, including two setups that reported implementing a differently named command. The hidden scenario is absent from this checkout. See the [evidence audit](../../docs/evidence.md).
 
 Seven Claude Code setups each adapted the same real codebase over 15 fresh `claude -p` sessions on Opus at medium effort. The codebase is beets v2.14.1, a music library manager with about 51,000 lines of product code. The owner is a community radio music director who states decisions once, casually, and sometimes changes her mind. A hidden test suite, written by a separate agent, reviewed by a different model family before anything ran, and frozen, scored every session. The design, arms and pass criteria are in [BRIEF.md](BRIEF.md), committed before the first arm ran; its addendum records everything learned afterwards.

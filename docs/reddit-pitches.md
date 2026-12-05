@@ -2,7 +2,7 @@
 
 You get months into a project with coding agents. You know far more about what you're building than you did on day one. Yet making a fairly fundamental change now feels practically impossible. You spend days watching the agent repair things that shouldn't even exist anymore. Eventually you're digging through the original chats trying to piece together enough of the design to start the damn thing over. Again.
 
-Michael thinks he has a way to get out of that predicament. **Lead with that much ambition.** Give the reader something they can picture happening in their own project. Let them see how it works, what actually happened when we tried it, and where they can try to break it themselves.
+**Say what you built and what it does for someone else's project in the title.** Try naming the familiar tools it replaces and the job the agent takes over. The reader should be able to picture using it before learning anything about Psychord. Use the restart as the author's reason for building it in the body. For the image, Michael specifically picked the original four data panels and asked for updated results.
 
 ## Read this before drafting again
 
@@ -10,7 +10,7 @@ Michael thinks he has a way to get out of that predicament. **Lead with that muc
 * **The ambition has two halves.** He wants to think out loud, change his mind, switch agents and still be able to ask what any feature is supposed to do and why. Then he wants to change something fundamental and have the agent work out the consequences across the project, including what can finally go. Either half alone sells this short.
 * **Keep the strongest formulation from the later Codex conversation.** “Your idea gives the agent a way to reconstruct what the software ought to be, independently of the state the software has gotten itself into.” [Why that matters](reconstructed-intent.md#reconstruction-explicitly-endorsed-december-4-2026). Yesterday's bad guess can have tests, docs and a fresh agent defending it by breakfast.
 * **Make the change visible.** What would we have built if today's decision had been true from the start? Which parts would look different? Which wouldn't exist? What else still needs the old behavior? A reader should see how the agent can get its bearings before dismantling anything.
-* **Keep the opening short.** Michael liked the question about how many times you've had to restart a project. His follow-up was essentially “if you know you know.” Get to the idea. The reader who has spent that week already needs very little convincing.
+* **Keep the opening short.** Michael liked the question about how many times you’ve restarted a project in an earlier body. His follow-up was essentially “if you know you know.” That approval did not extend to a title about avoiding a restart.
 * **Write the post for someone with no reason to care who made it.** An unfamiliar repo asks for time, tokens and trust. A tiny win over a named competitor rarely earns those. A big, recognizable problem and a result the reader can inspect might. Give the best comparison its due where the comparison matters.
 
 ## How to read the history
@@ -71,8 +71,14 @@ Separate a supplied ideal log, a set of saved messages and a log an agent actual
 
 The [two station changes](../experiments/sdd-stress2/two-futures.md) are now working examples. The same decision can survive the removal of its implementation. The same implementation can outlive the reason for a decision. In the latter case the owner even kept one behavior for a new reason. The next agent could tell the difference. Use that to make the larger idea intelligible. Leave room for a reader to judge how much it would help on a substantially harder project.
 
-## Current attempt, awaiting Michael's read
+## December 5 follow-up
 
-The [draft](reddit.md) names the “fuck it, start over” stage as the thing to avoid. The [lead image](reddit-change.png) gives the “oh shit, that also means…” job to the agent and illustrates it with a real refactor. We know the agent used Conceptor in planning. We don't know who would have noticed the save issue unaided. The [optional chart](reddit-evidence.png) answers the narrower question about explaining a finished app. Use it with the [scored answers](../experiments/sdd-stress2/results/r1/ask/summary.md). A fresh reader understood the refactor and wanted to know how often the owner still has to correct the agent's records. That's a good open question.
+Michael said the title about avoiding the “fuck it, start over” stage (`c1b2393`) didn't catch him or relate to him immediately. He suggested going more direct. The [game image](reddit-change.png) felt disconnected from the product and the game came out of nowhere. He specifically liked the four data panels in the old `contrast.png` and wanted the data updated. That preference applies to the presentation. The old claims still need the corrections in the audit.
 
-The earlier Codex draft with the tested radio ending is in `d3473bc`. The [radio timeline](reddit-radio.png) belongs to that version. These are alternatives, pending the author's judgment.
+The [radio timeline](reddit-radio.png) goes with the earlier draft in `d3473bc`. The [question chart](reddit-evidence.png) shows the two parts of the answer scores. Keep these as previous attempts.
+
+## Current pitch, awaiting Michael's read
+
+The [draft](reddit.md) names Spec Kit and OpenSpec and says what connects a decision in chat to a change in code. The opening gives the reader the payoff of having the agent work out what else a reversal affects. Three simulated readers understood the title in isolation. Two picked it from seven. They wanted to see where the links come from, how they stay current and an actual change. Their reactions tell us what they expected. Michael hasn't picked this title.
+
+Use the [four panels from one project](reddit-comparison.png) with the [full comparison](../experiments/sdd-stress2/comparison.md). A reader checking the image and post together noticed that two runs were easy to miss. The image now says which five it shows and notes the tie with saved messages. The [updated original layout](../experiments/sdd-stress/post/contrast.png) keeps the historical replay and the simulated chat if those are the topics under discussion. The three experiments there answer different questions.

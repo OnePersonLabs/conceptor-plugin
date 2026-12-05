@@ -1,6 +1,6 @@
 # Draft: Reddit post (not posted)
 
-> Historical draft. Hold publication. The claims and graphics need revision. See the [evidence audit](../../docs/evidence.md).
+> Historical draft. Hold publication. The claims below refer to the [old image](https://github.com/OnePersonLabs/conceptor-plugin/blob/effa447/experiments/sdd-stress/post/contrast.png). See the [current draft](../../docs/reddit.md), [new comparison](../../docs/reddit-comparison.png) and [evidence audit](../../docs/evidence.md).
 
 Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. The long evidence goes in a first comment, posted right after.
 

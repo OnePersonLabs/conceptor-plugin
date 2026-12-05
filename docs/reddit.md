@@ -1,26 +1,30 @@
-# I think I finally figured out how to avoid the “fuck it, start over” stage of building a big project with coding agents
+# I built an alternative to Spec Kit and OpenSpec that connects what you decide in chat to the code that has to change
 
-How many times have you restarted the *same* project?
+Six months into building an app with Claude, I want to be able to change my mind about something we decided in week one, open a fresh chat and have Claude tell *me* what else that's going to screw up.
 
-I've done it several times with one music app. At one point the closest thing I had to a decent spec for the next attempt was several months of fucking chat logs.
+Including which parts of its own precious handiwork we can now go ahead and delete.
 
-By the time I know enough to do a decent job of writing the app, I've generally already written it. I'll be watching the agent fix a test for the umpteenth time, thinking, if you understood what we're building here you'd delete that whole section of the app. Including the test.
+I built [Conceptor](https://github.com/OnePersonLabs/conceptor-plugin), a free, MIT-licensed plugin for Claude Code and Codex. As we talk through the project, the agent keeps a record of what we settle on, why, and what depends on it. It saves my actual words, links related ideas to each other and points to where they show up in the code. When we change something, the agent updates the relevant bits. It's all Markdown in the repo.
+
+I've restarted the same music app several times. At one point the closest thing I had to a decent spec for the next attempt was several months of fucking chat logs.
 
 Yes, I tried spec-driven development. I ended up being the guardian of the specs. I was rather hoping to get out of that job.
-
-So I built [Conceptor](https://github.com/OnePersonLabs/conceptor-plugin), a free MIT-licensed plugin for Claude Code and Codex.
 
 **The idea is to give the agent a way to reconstruct what the software ought to be, independently of the state the software has gotten itself into.**
 
 Otherwise the agent makes a bad guess on Monday, writes a test for it, documents it, and on Tuesday you have a fresh agent explaining to you very patiently why you can't change it. There's a test.
 
-I think of the project as a bunch of interrelated concepts and the code as one rendering of them. As we talk things through, the agent writes down what we settle on, my actual words and the reasons behind it. It links each idea to the others it affects and to the parts of the software that implement it. Just Markdown in the repo.
+By the time I know enough to do a decent job of writing the app, I've generally already written it. I'll be watching the agent fix that test for the umpteenth time, thinking, if you understood what we're building here you'd delete that whole section of the app. Including the test.
 
-I can ask about a feature and get the relevant spec back. Or I can change my mind about something fairly fundamental. What would we have built if we'd decided that on day one? Now a fresh agent has a way to find whole sections of the project I never mentioned, work out which parts need rebuilding and tell me which ones we can cheerfully delete.
+I think of the project as a bunch of interrelated concepts and the code as one rendering of them. So now I can ask about any feature and get the relevant spec back. Or I can ask a much more interesting question when I change my mind. What would we have built if we'd decided that on day one?
 
-We used Conceptor to [plan a 153-file refactor in my music app](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/docs/evidence.md#can-the-agent-get-a-large-refactor-under-control). Making a game optional had consequences all the way down to how we save a performance. The app still has to know which recordings need that game, even on a machine where it isn't installed.
+We used Conceptor to [plan a 153-file refactor in my music app](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/docs/evidence.md#can-the-agent-get-a-large-refactor-under-control). You can play a game in the app and save your performance. I wanted people to be able to install the app without the game. Which means you can now open a performance on a machine that's missing the very thing you played it in. We ended up changing the save format so the app can tell what you need to edit it and still let you get at the raw data.
 
-Here's a small example with receipts. I had Claude Code use Conceptor while adapting the music library manager beets for a simulated radio station director over 15 sessions.
+I wanted a comparison people could actually pick apart. So I had Claude Code adapt an existing music library manager called beets for a simulated radio station director. Same 15 requests, each in a fresh session, one build per setup.
+
+Conceptor and Spec Kit both passed all 67 final checks after I corrected a bad one. The Conceptor run left about a third as many words in its project records and came out to about half the estimated API cost. Having Claude keep a single decisions file also got 67 and cost less than either. Just saving the director's messages tied Conceptor on recovering her reasons. [All seven runs, including what I counted and what went wrong.](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/experiments/sdd-stress2/comparison.md)
+
+Here's what I found interesting about the Conceptor run.
 
 Put a track on hold. What does that mean to the player? Skip it. To listeners browsing the catalog? It doesn't exist. To the librarian? Show the track and the reason it's on hold.
 

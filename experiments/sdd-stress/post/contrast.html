@@ -1,59 +1,81 @@
 <!doctype html>
-<html><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>How Claude used my project decisions</title>
 <style>
-  /* Phone-feed sizing: the 1200px canvas shows about 390px wide, so nothing is under 20px. */
-  :root{--bg:#141413;--card:#1d1d1b;--ink:#f4f3ee;--ink2:#c2c1b9;--muted:#96958d;--line:#2c2c2a;--me:#2f9e44;--meink:#4cc764;--them:#6b6a65;--bad:#d9534f}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:48px 48px 40px}
-  h1{font-size:64px;line-height:1.15;font-weight:700;margin-bottom:12px}
-  .sub{font-size:24px;color:var(--ink2);margin-bottom:34px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-  .p{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 28px 24px}
-  .p h2{font-size:28px;line-height:1.2;font-weight:650;margin-bottom:6px}
-  .p .ctx{font-size:20px;color:var(--muted);margin-bottom:20px}
-  .r{display:grid;grid-template-columns:150px 1fr 96px;align-items:center;gap:12px;margin:10px 0}
-  .wide .r{grid-template-columns:200px 1fr 96px}
-  .r .n{font-size:22px;color:var(--ink2);white-space:nowrap}
-  .r.me .n{color:var(--ink);font-weight:700}
-  .bw{height:26px;background:#252523;border-radius:0 5px 5px 0}
-  .b{height:26px;border-radius:0 5px 5px 0;background:var(--them)}
-  .r.me .b{background:var(--me)}
-  .r.bad .b{background:var(--bad)}
-  .r .v{font-size:26px;font-weight:700;text-align:right;white-space:nowrap}
-  .r.me .v{color:var(--meink)}
-  .r .v.bad{color:var(--bad)}
-</style></head><body>
-  <h1>The proof</h1>
-  <div class="sub">My own app's real history, a year of invented decisions, and a 51,000-line repo against Spec Kit, OpenSpec and Superpowers.</div>
-  <div class="grid">
-    <div class="p wide">
-      <h2>Your agent stops wrecking what you decided</h2>
-      <div class="ctx">steps that went against my decisions · my app, 16 real commits, run twice</div>
-      <div class="r me"><span class="n">Decisions on record</span><div class="bw"><div class="b" style="width:0"></div></div><span class="v">0/32</span></div>
-      <div class="r bad"><span class="n">Without, Sonnet</span><div class="bw"><div class="b" style="width:38%"></div></div><span class="v bad">12/32</span></div>
-      <div class="r bad"><span class="n">Without, Opus</span><div class="bw"><div class="b" style="width:53%"></div></div><span class="v bad">17/32</span></div>
-    </div>
-    <div class="p wide">
-      <h2>Compaction eats your decisions. These survive.</h2>
-      <div class="ctx">collisions with old decisions caught · a year deep, Opus</div>
-      <div class="r me"><span class="n">Records on disk</span><div class="bw"><div class="b" style="width:96%"></div></div><span class="v">96%</span></div>
-      <div class="r"><span class="n">Chat, still intact</span><div class="bw"><div class="b" style="width:95%"></div></div><span class="v">95%</span></div>
-      <div class="r bad"><span class="n">Chat, compacted</span><div class="bw"><div class="b" style="width:69%"></div></div><span class="v bad">69%</span></div>
-    </div>
-    <div class="p">
-      <h2>You read a quarter of the docs, and write none</h2>
-      <div class="ctx">spec and plan words per session · 51k-line repo, Opus</div>
-      <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:24%"></div></div><span class="v">757</span></div>
-      <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:60%"></div></div><span class="v">1,895</span></div>
-      <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">3,178</span></div>
-    </div>
-    <div class="p">
-      <h2>It costs about half of Spec Kit</h2>
-      <div class="ctx">51k-line repo, 15 sessions, notional API prices</div>
-      <div class="r me"><span class="n">Conceptor</span><div class="bw"><div class="b" style="width:53%"></div></div><span class="v">$24</span></div>
-      <div class="r"><span class="n">OpenSpec</span><div class="bw"><div class="b" style="width:71%"></div></div><span class="v">$32</span></div>
-      <div class="r"><span class="n">Superpowers</span><div class="bw"><div class="b" style="width:76%"></div></div><span class="v">$34</span></div>
-      <div class="r"><span class="n">Spec Kit</span><div class="bw"><div class="b" style="width:100%"></div></div><span class="v">$45</span></div>
-    </div>
-  </div>
-</body></html>
+  /* Export the full page at 1200 CSS pixels. Each bar starts at zero. */
+  :root{--bg:#141413;--card:#1d1d1b;--ink:#f4f3ee;--ink2:#c2c1b9;--line:#343432;--me:#2f9e44;--meink:#4cc764;--them:#777670}
+  *{box-sizing:border-box;margin:0}
+  body{width:1200px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:42px 44px 32px}
+  h1{font-size:55px;line-height:1.14;font-weight:700;letter-spacing:-.7px}
+  .sub{font-size:24px;line-height:1.38;color:var(--ink2);margin:14px 0 28px}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 26px 24px;display:flex;flex-direction:column}
+  h2{font-size:28px;line-height:1.2;font-weight:700}
+  section p{font-size:21px;line-height:1.32;color:var(--ink2);margin:9px 0 21px}
+  ul{list-style:none;padding:0;margin-top:auto}
+  li{display:grid;grid-template-columns:155px 1fr 96px;gap:10px;align-items:center;font-size:23px;line-height:1.3;color:var(--ink2)}
+  li+li{margin-top:12px}
+  .wide li{grid-template-columns:228px 1fr 85px}
+  b{color:var(--ink);text-align:right;font-size:26px;font-variant-numeric:tabular-nums}
+  i{display:block;height:25px;background:#282826;border-radius:0 5px 5px 0}
+  i span{display:block;height:100%;background:var(--them);border-radius:inherit}
+  .focus{color:var(--ink);font-weight:700}
+  .focus i span{background:var(--me)}
+  .focus b{color:var(--meink)}
+  footer{margin-top:20px;line-height:1.45;font-size:20px;color:var(--ink2)}
+  a{color:inherit;text-underline-offset:4px}
+</style>
+</head>
+<body>
+<h1>How Claude used my project decisions</h1>
+<p class="sub">I tested two ways a coding agent can lose track of a decision. Then I compared Conceptor with other tools on a separate project.</p>
+<main>
+  <section class="wide">
+    <h2>How often did plans break a rule?</h2>
+    <p>I replayed 16 steps in my app twice with Opus. I restored a missing decision for the last three setups. Fewer violations is better.</p>
+    <ul>
+      <li>Repo alone<i aria-hidden="true"><span style="width:53.13%"></span></i><b>17/32</b></li>
+      <li>Added records<i aria-hidden="true"><span style="width:0%"></span></i><b>0/32</b></li>
+      <li>Records + prompt<i aria-hidden="true"><span style="width:0%"></span></i><b>0/32</b></li>
+      <li class="focus">Records + plugin<i aria-hidden="true"><span style="width:3.13%"></span></i><b>1/32</b></li>
+    </ul>
+  </section>
+  <section class="wide">
+    <h2>Did Opus spot old conflicts?</h2>
+    <p>I simulated a year of chat and asked about 42 conflicts twice. Agents rebuilt records from the full chat. I used a custom summarizer.</p>
+    <ul>
+      <li class="focus">Linked records<i aria-hidden="true"><span style="width:96.43%"></span></i><b>81/84</b></li>
+      <li>Full chat<i aria-hidden="true"><span style="width:95.24%"></span></i><b>80/84</b></li>
+      <li>Searchable chat<i aria-hidden="true"><span style="width:94.05%"></span></i><b>79/84</b></li>
+      <li>Repeated summaries<i aria-hidden="true"><span style="width:69.05%"></span></i><b>58/84</b></li>
+    </ul>
+  </section>
+  <section>
+    <h2>How much stayed in the repo?</h2>
+    <p>One 15-session Opus build per setup on a 51,000-line app. Words in the final Markdown records, including sources and plans.</p>
+    <ul>
+      <li class="focus">Conceptor<i aria-hidden="true"><span style="width:29.65%"></span></i><b>12,073</b></li>
+      <li>Spec Kit<i aria-hidden="true"><span style="width:100%"></span></i><b>40,722</b></li>
+      <li>OpenSpec<i aria-hidden="true"><span style="width:73.17%"></span></i><b>29,797</b></li>
+      <li>Superpowers<i aria-hidden="true"><span style="width:15.83%"></span></i><b>6,448</b></li>
+      <li>Decisions file<i aria-hidden="true"><span style="width:8.97%"></span></i><b>3,651</b></li>
+    </ul>
+  </section>
+  <section>
+    <h2>What did the coding cost?</h2>
+    <p>The same 15 sessions. Claude Code’s estimated API price covers coding only. I used a subscription.</p>
+    <ul>
+      <li class="focus">Conceptor<i aria-hidden="true"><span style="width:52.85%"></span></i><b>$23.54</b></li>
+      <li>Spec Kit<i aria-hidden="true"><span style="width:100%"></span></i><b>$44.54</b></li>
+      <li>OpenSpec<i aria-hidden="true"><span style="width:71.6%"></span></i><b>$31.89</b></li>
+      <li>Superpowers<i aria-hidden="true"><span style="width:77.37%"></span></i><b>$34.46</b></li>
+      <li>Decisions file<i aria-hidden="true"><span style="width:42.77%"></span></i><b>$19.05</b></li>
+    </ul>
+  </section>
+</main>
+<footer>The bottom panels include Conceptor 0.2.0. &nbsp; · &nbsp; github.com/OnePersonLabs/conceptor-plugin &nbsp; · &nbsp; <a href="https://github.com/OnePersonLabs/conceptor-plugin/blob/main/docs/evidence.md">Methods and results</a></footer>
+</body>
+</html>
