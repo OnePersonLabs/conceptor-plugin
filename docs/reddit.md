@@ -20,6 +20,8 @@ By the time I know enough to do a decent job of writing the app, I've generally 
 
 I think of the project as a bunch of interrelated concepts and the code as one rendering of them. So now I can ask about any feature and get the relevant spec back. Or I can ask a much more interesting question when I change my mind. What would we have built if we'd decided that on day one?
 
+What I want at that point is the orbital ion cannon from Command & Conquer, with a slight modification. Zoom out far enough to see the whole shape of that change across the project. BRRRRRRTT, cut out everything that no longer belongs. BRROROOOWWWOOOOOP, paint in what should be there now.
+
 We used Conceptor to [plan a 153-file refactor in my music app](https://github.com/OnePersonLabs/conceptor-plugin/blob/main/docs/evidence.md#can-the-agent-get-a-large-refactor-under-control). You can play a game in the app and save your performance. I wanted people to be able to install the app without the game. Which means you can now open a performance on a machine that's missing the very thing you played it in. We ended up changing the save format so the app can tell what you need to edit it and still let you get at the raw data.
 
 I wanted a comparison people could actually pick apart. So I had Claude Code adapt an existing music library manager called beets for a simulated radio station director. Same 15 requests, each in a fresh session, one build per setup.

@@ -16,6 +16,10 @@ There are two failures here. A mistaken design can acquire apparent authority as
 
 The practical test is whether the agent can escape a plausible but wrong implementation, preserve the behavior the owner actually needs and make the next change without rebuilding the same mistake. See the [architectural rescue comparison](evidence.md#can-the-agent-get-a-large-refactor-under-control).
 
+## The orbital ion cannon, December 4, 2026
+
+The [owner's analogy](../.conceptor/sources/2026-12-04-orbital-ion-cannon.md) includes a second pass that's easy to lose in the joke. Once the agent knows which parts of the old design can go, it uses the same Lenses to work out what belongs in their place. A public restriction might disappear from an export and reappear in a search feature that never uses the exporter. [Surgical change](../.conceptor/meaning/surgical-change.md) explains when to carry that requirement across and when to reconsider it.
+
 ## The thesis (H, your framing)
 
 Spec-driven development treats the spec text as the source of truth. On Seth's model of concepts, which you were applying, the spec is just one translation of the concept, as code, tests and explanations are: "concept → inner experience → symbols → thoughts/words/images → physical expression", and "a concept cannot finally be exhausted by its expressions" (Nature Of Concepts, Sep 9). When every artifact is a translation and nothing holds the concept itself, translations drift apart. Each agent then rebuilds the concept from whichever translation lands in its context, and rebuilds it slightly wrong.
