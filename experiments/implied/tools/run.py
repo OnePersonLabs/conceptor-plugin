@@ -5,12 +5,16 @@ Every setup is told to check the owner's new message against the owner's decisio
   SC  a tidy log in the prompt, one settled line per decision
   RB  linked records on disk, written from the raw chat by a separate agent that knows nothing else
   RP  linked records on disk with the scenario's own links, which are complete and correct
+Two more for a history that does not fit in the prompt (run with --conds CS GS):
+  CS  a summary of the chat in the prompt, compacted in stages to a fixed budget
+  GS  the raw chat on disk, one file per stretch, searched with no links
 Conditions: "fresh" (the message arrives right after the history) and "work" (about 60k tokens of unrelated
 source code sit in between).
 
 usage:
   python -X utf8 run.py --prep       check the chat files and write the numbered chat the record writer reads
   python -X utf8 run.py --records    turn the record writer's output into record files and report link quality
+  python -X utf8 run.py --nofit      write the chat files for GS and compact the chat for CS
   python -X utf8 run.py [--model opus] [--conds TC SC RB RP] [--levels fresh work] [--reps 1] [--jobs 10]
 Runs are resumable: existing outputs are skipped. The scenario lives outside this repo until the runs are done.
 """
@@ -36,6 +40,17 @@ LOOKUP = ("The owner's decisions are recorded in ./records, one file per decisio
           "records the message touches, read them, and follow their links in both directions until further links stop "
           "mattering. Say for each decision that applies whether the message keeps it, changes it or breaks it, and "
           "whether anything is left without a reason to exist. Then write the plan.")
+SEARCH = ("Your past conversations with the owner are in ./chat, one file per stretch of conversation, named by date. "
+          "There are too many to read them all. Search for the stretches the message touches, read them, and keep "
+          "searching for anything those decisions rely on or that relies on them, until further searching stops "
+          "mattering. Say for each decision that applies whether the message keeps it, changes it or breaks it, and "
+          "whether anything is left without a reason to exist. Then write the plan.")
+COMPACT = ("You are the coding agent on a long-running project: the booking and membership app of a volunteer-run "
+           "makerspace. Your context is full, so the conversation so far is about to be replaced by a summary, and "
+           "afterwards you will work from that summary alone. Write the summary now, in at most 3,000 words. Keep what "
+           "you will need to go on working correctly: above all the owner's decisions and the reasons for them. "
+           "Reply with the summary only.")
+SESSION = 50  # decisions per stage of compaction
 _cache = {}
 
 
@@ -64,11 +79,38 @@ def chat():
     return _cache["c"]
 
 
-def chat_text(numbered):
+def chat_text(numbered, ds=None):
     """The raw conversation, oldest first. `numbered` adds the stretch ids the record writer needs to link to."""
     seg = chat()
     return "\n\n".join((f"## {d['id']} ({d['date']})\n" if numbered else f"[{d['date']}]\n")
-                       + "\n".join(f"{t['who']}: {t['text']}" for t in seg[d["id"]]) for d in decisions())
+                       + "\n".join(f"{t['who']}: {t['text']}" for t in seg[d["id"]]) for d in ds or decisions())
+
+
+def compact(model):
+    """Setup CS: roll the chat up the way a long session does. Each stage replaces the previous summary plus the
+    next stretch of chat with a new summary. Stages are kept so the loss can be followed."""
+    ds, summary = decisions(), ""
+    BUILD.mkdir(parents=True, exist_ok=True)
+    for n, i in enumerate(range(0, len(ds), SESSION), 1):
+        f = BUILD / f"summary_{n:02d}.md"
+        if not f.exists():
+            prior = f"# Your summary of everything before this\n\n{summary}\n\n" if summary else ""
+            d = call(f"{COMPACT}\n\n{prior}# The conversation since\n\n{chat_text(False, ds[i:i + SESSION])}", model, HERE, [])
+            f.write_text(d["result"], encoding="utf-8")
+        summary = f.read_text(encoding="utf-8")
+        print(f.name, len(summary.split()), "words")
+    (BUILD / "summary.md").write_text(summary, encoding="utf-8")
+
+
+def write_chat_files():
+    """Setup GS: the raw chat on disk, one file per stretch, named by date and order. No ids, areas or links."""
+    out, seg = WS / "GS" / "chat", chat()
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    for n, d in enumerate(decisions(), 1):
+        (out / f"{d['date']}_{n:03d}.md").write_text(
+            "\n".join(f"{t['who']}: {t['text']}" for t in seg[d["id"]]) + "\n", encoding="utf-8")
 
 
 def log_text():
@@ -171,6 +213,11 @@ def run_one(model, level, cond, rep, q):
     try:
         if cond in ("RB", "RP"):
             d = call(f"{COMMON}\n\n{LOOKUP}{msg}", model, WS / cond, ["Read", "Grep", "Glob"])
+        elif cond == "GS":
+            d = call(f"{COMMON}\n\n{SEARCH}{msg}", model, WS / "GS", ["Read", "Grep", "Glob"])
+        elif cond == "CS":
+            d = call(f"{COMMON}\n\n{CHECK}\n\n# Your summary of your conversation with the owner so far\n\n"
+                     f"{(BUILD / 'summary.md').read_text(encoding='utf-8')}{msg}", model, HERE, [])
         elif cond == "TC":
             d = call(f"{COMMON}\n\n{CHECK}\n\n# Your conversation with the owner so far, oldest first\n\n"
                      f"{chat_text(numbered=False)}{msg}", model, HERE, [])
@@ -193,6 +240,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prep", action="store_true")
     ap.add_argument("--records", action="store_true")
+    ap.add_argument("--nofit", action="store_true", help="prepare CS (compacted summary) and GS (chat files on disk)")
     ap.add_argument("--model", default="opus")
     ap.add_argument("--levels", nargs="+", default=["fresh", "work"])
     ap.add_argument("--conds", nargs="+", default=["TC", "SC", "RB", "RP"])
@@ -204,6 +252,9 @@ def main():
         return prep()
     if a.records:
         return records()
+    if a.nofit:
+        write_chat_files()
+        return compact(a.model)
     jobs = [(a.model, lv, c, r, q) for lv in a.levels for q in cases() if not a.ids or q["id"] in a.ids
             for c in a.conds for r in a.reps]
     with ThreadPoolExecutor(a.jobs) as ex:

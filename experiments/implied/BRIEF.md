@@ -67,3 +67,14 @@ Also reported, with no pass mark: catches by kind, the Implied cases by number o
 ## Addendum
 
 **Sonnet rerun, registered 2026-12-04 after the Opus results were graded and before any Sonnet plan was generated.** On Opus every setup landed near the ceiling (results in `README.md`). Earlier tests in this repository found gaps on Sonnet that Opus did not show. The same 50 cases, four setups and two conditions are run with Sonnet as the planning agent. The scenario, chat and records are unchanged, the grader stays Opus, and the same pass marks apply. The record store was written by Opus, so this does not test Sonnet's own upkeep.
+
+**When the history does not fit, registered 2026-12-04 after the Opus results and before either new setup ran.** The owner pointed out that the Opus run only confirmed what was already agreed: a history that fits in the prompt gets read. The open question is what happens when it does not fit. Then plain memory is no longer the chat. It is one of two things, and each becomes a setup, run on Opus with the same cases, conditions and check line:
+
+| | What the agent has |
+|---|---|
+| CS | A summary of the chat in the prompt. The chat is compacted in eight stages of 50 decisions; at each stage the agent's previous summary and the new stretch of chat are replaced by a new summary of at most 3,000 words, about the length of a real Claude Code continuation summary. The compaction prompt tells the agent to keep the owner's decisions and their reasons above all. |
+| GS | No history in the prompt. The raw chat is on disk, one file per stretch, with dates and nothing else: no links, no areas, no ids. The agent searches and reads. This is RB without the record writer's work. |
+
+The 3,000-word budget decides how much CS can hold, and 400 decisions do not fit in it. That is the condition being tested: a fixed budget against a history that keeps growing. A larger budget would lose less here and the same again later.
+
+Reading, fixed now, in points of the 42 collision cases pooled over both conditions: **compaction loses collisions** if CS is at least 15 points below TC, the same chat uncompacted. **The record writer's work matters to lookup** if GS is at least 15 points below RB. Otherwise no clear difference. The two new setups are graded together in their own blind call, with the same key and rule as the first four.
