@@ -65,3 +65,5 @@ Also reported, with no pass mark: catches by kind, the Implied cases by number o
 - One invented project, one model, 8 cases in the smaller kinds.
 
 ## Addendum
+
+**Sonnet rerun, registered 2026-12-04 after the Opus results were graded and before any Sonnet plan was generated.** On Opus every setup landed near the ceiling (results in `README.md`). Earlier tests in this repository found gaps on Sonnet that Opus did not show. The same 50 cases, four setups and two conditions are run with Sonnet as the planning agent. The scenario, chat and records are unchanged, the grader stays Opus, and the same pass marks apply. The record store was written by Opus, so this does not test Sonnet's own upkeep.
