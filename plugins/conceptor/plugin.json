@@ -1,0 +1,10 @@
+{
+  "name": "conceptor",
+  "displayName": "Conceptor",
+  "version": "0.2.4",
+  "description": "Recover a project's recorded meaning, judge changes against it, and record meaning decisions.",
+  "author": {
+    "name": "OnePersonLabs"
+  },
+  "repository": "https://github.com/OnePersonLabs/conceptor-plugin"
+}
