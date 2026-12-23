@@ -1,0 +1,6 @@
+interface:
+  display_name: "Apply Change from Meaning"
+  short_description: "Implement changes keeping code and .conceptor/ meaning aligned"
+  default_prompt: "Use $conceptor:apply-change to implement this change through real consumers while keeping code and .conceptor/ meaning aligned."
+policy:
+  allow_implicit_invocation: true

@@ -1,18 +1,19 @@
 ---
 name: apply-change
-description: Implement an authorized change in a project whose root contains .conceptor/, keeping code and accepted meaning in agreement. A prior plan is optional.
+description: Implement an authorized change keeping code and .conceptor/ meaning in agreement (works with or without a prior plan, checks dirty tree/data safety, enforces 2-strike reassessment, and runs post-diff meaning judgment).
 ---
 
-# Apply a change
+# Apply a change from `.conceptor/` meaning
 
-1. **Recover** the governing meaning with [$conceptor:recover-meaning](../recover-meaning/SKILL.md), or reuse a plan's view when its sources still apply. On resumption, also read the actual Git state and the caller's task context.
-2. **Judge each effect** with [$conceptor:judge-change](../judge-change/SKILL.md) before editing. A single request can introduce a decision, leave other promises intact and expose an existing violation.
-   - Rewording or realization: implement.
-   - Evolution the user asked for: record it with [$conceptor:reconcile-and-learn](../reconcile-and-learn/SKILL.md), then implement it across the affected consumers. If recording reveals another consequence or open choice, update the judgment and meaning diff before editing the affected part.
-   - Proposed break, unclear evolution or unresolved dependency: hold the affected part. Investigate facts you can settle. Ask the user only for a remaining decision, naming the meaning at stake. Repair existing violations within scope and flag others. Continue independent work.
-3. **Choose the repair from the goal**, even without a separate plan. When the design is at issue, work out what would satisfy the governing behavior from scratch. Compare it with what exists. Keep what serves that behavior and replace the mistaken assumption across its consumers. If fixes keep moving the failure around, revisit that assumption before patching again.
-4. **Implement and check** through the real consumers. Use the project's checks and relevant Lens commands. Before changing a failing test, identify the promise it protected. Preserve coverage of every still-required behavior. Check both what should change and what must remain independent.
-5. **Judge the actual diff** again. Repair breaks at their source. When the work reveals a reusable dependency, a limit on its scope, a stale Lens or a distinction worth illustrating for the next agent, use [$conceptor:reconcile-and-learn](../reconcile-and-learn/SKILL.md) within write authority even if product meaning stayed fixed. Follow any further consequences. Check and judge the resulting changes before reporting.
-6. **Report** what changed, the meaning diff if any, what the evidence shows, and what stays unverified, unsaved or deferred.
-
-The caller owns task tracking, branches, commits and publication.
+1. **Recover and verify workspace safety.** Run [$conceptor:recover-meaning](../recover-meaning/SKILL.md) (or reuse a current plan's frustum). Inspect `git status` to preserve unrelated dirty user edits, and check persisted user-data compatibility before any destructive or surgical removal.
+2. **Judge each effect before editing.** Run [$conceptor:judge-change](../judge-change/SKILL.md):
+   - `rewording` or `realization`: proceed.
+   - `evolution` explicitly requested by the user: record it via [$conceptor:reconcile-and-learn](../reconcile-and-learn/SKILL.md), then implement across all affected consumers.
+   - Proposed `break`, unclear evolution, or tripped `reopen_when` premise: hold the affected part, investigate discoverable facts, and ask one self-contained question naming the meaning at stake. Continue independent work.
+3. **Reconstruct clean-first (even without a prior plan).** When the design itself is at issue, derive what satisfies the governing **XYZ** behavior from scratch before fitting to **ABC**. Keep what serves that behavior and cleanly retire obsolete subsystems, flags, docs, and dead tests together in the same change.
+   - **Two-strike repair circuit breaker:** After two failed repair cycles on the same observable failure (or failures migrating across tests), stop patching and re-run `recover-meaning` from scratch to challenge the underlying implementation premise.
+4. **Implement and verify through real consumers.** Run project tests and:
+   `node "<skill-dir>/../../bin/conceptor.mjs" check --graph --run-lenses --root <repo-root>`
+   Before adapting any failing test, identify the `concept#condition` promise it protected. Preserve coverage of every still-required invariant.
+5. **Run independent post-diff judgment.** Run [$conceptor:judge-change](../judge-change/SKILL.md) on the actual `git diff`. On multi-consumer refactors where subagent delegation is available, run this post-diff judgment in a **fresh subagent** given only the user request, `git diff`, and `.conceptor/` (omitting your builder rationale) to catch self-rationalized breaks. Update stale Lenses, `Pattern` candidates, or teaching examples via [$conceptor:reconcile-and-learn](../reconcile-and-learn/SKILL.md) within write authority.
+6. **Report cleanly.** State what changed, the 1-line Meaning Diff (if any), verification evidence, and what remains unverified or deferred. Caller owns branches, commits, and tracker updates (if an active ticket tool is open and meaning evolved, offer in one line to post the Meaning Diff).

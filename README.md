@@ -1,60 +1,89 @@
 # Conceptor
 
-**Conceptor lets a fresh Claude Code or Codex session reconstruct what your software ought to be, independently of what it's become.**
+**Conceptor lets a fresh Claude Code, Codex, or Antigravity session reconstruct what your software ought to be (XYZ), independently of what the implementation has drifted into (ABC).**
 
-An agent makes a bad design choice on Monday. By Tuesday there's code, documentation and a perfectly good test that fails if anyone undoes it. A fresh agent sees three reasons to preserve the mistake. All three came from the same guess.
+An agent makes a bad design choice on Monday. By Tuesday there is code, documentation, and a perfectly good test that fails if anyone undoes it. A fresh agent sees three witnesses confirming the mistake. All three came from the same guess.
 
-Conceptor keeps your words, the ideas behind them and the relationships that make those ideas work. The agent can use that record to work out what the software should do, then compare it with what exists. Sometimes the right fix is to replace a whole piece of the design and retire the tests that only made sense under the old assumption.
+Conceptor keeps your verbatim words, the relational concepts behind them, the tech-stack premises that could reopen an earlier choice, and the Lenses that map each perspective to code and checks. A zero-dependency Node engine projects an O(blast-radius) **frustum** into context instead of dumping 40,000 words of spec prose every turn, validates `[[concept-id]]` links and poisoned vocabulary deterministically, and shows a 1-line-per-relation Meaning Diff whenever a change moves accepted meaning.
 
-That same reasoning helps when you deliberately change the product. In one test, a radio station kept some tracks out of public view. Seven sessions later the owner asked for a different JSON format and mentioned that the export would feed the station website. The agent using Conceptor asked whether the export should now hide those tracks. It implemented the answer and recorded the connection. Four sessions later it checked the export again when holds gained expiry dates.
+## Standalone capabilities (v1.0.0)
 
-Think of a Lens as a way of looking at a concept. What does a hold mean for the player? Skip the track. For the librarian? Keep showing it. The agent records where those promises show up and how to check them. When the meaning changes, it can use those records to revisit the affected parts. The agent also works backwards from new requirements to find decisions that nobody previously connected. For instance, making an export public gives it an audience constraint even before anyone updates the map. Finding every consequence still depends on the agent's judgment.
+Installing Conceptor alone requires no companion plugins, no `npm install`, no background daemon, and no external database:
+
+- **Canonical vocabulary & poisoned-term guards (`[[concept-id]]` + `terms.ban`):** Keep every concept locked to one canonical ID across `.conceptor/meaning/` and catch poisoned synonyms (for example `drill` in an ungraded learning app) before they steer the agent into the wrong design.
+- **Two-beam `frustum` projection:** Combines a bidirectional Near-Field graph & Lens slice (Hop 0--1 full records, Hop 2 conditions + `##` headings, Hop 3 neighbor IDs) with a compact Far-Field `reopen_when` & invariant radar -- plus an explicit `[Unvisited accepted concepts]` tail so nothing is silently truncated.
+- **Tech-stack `reopen_when:` premises & scoped `Pattern` idioms:** Stack choices carry the cost, latency, or atomicity assumptions that justified them (surfacing conflicts before integration code exists), while semantic coding `Pattern` records load only when touching matching file globs (leaving syntax formatting at zero tokens in native linters).
+- **Truthful XYZ-vs-ABC `horizon` map:** Separates anchored/checked promises from unanchored North-Star **XYZ** obligations so incremental **ABC** steps never shrink or block the real product vision.
+- **Zero walled garden & zero lock-in:** Works with GitHub Issues, Linear, GitLab, Jira, or nothing at all (via optional plain-text `origin:` labels in `.conceptor/sources/`), and ships interactive `$conceptor:migrate-to-conceptor` and `$conceptor:migrate-from-conceptor` skills with 1-command Git rollback.
 
 ## What has been tested?
 
-That example comes from a [15-session build](experiments/sdd-stress2/README.md) with a simulated owner on a real music manager. The harness explicitly asked Claude Code to use Conceptor 0.2.0. The agent built its own records. In fresh sessions it later explained 12 of 13 behaviors and all 13 owner reasons. Saving the owner's messages also preserved all 13 reasons. An agent-maintained decisions file and Spec Kit matched Conceptor on final product checks after correcting a scoring error.
+In a [15-session build](experiments/sdd-stress2/README.md) on beets (51,439 lines of Python), Conceptor 0.2.0 passed 67/67 checks, recovered all 13 owner reasons in fresh sessions, and used less than a third of Spec Kit's Markdown volume at roughly half the estimated API cost (an agent-maintained `DECISIONS.md` also tied at 67/67 after a scoring correction). In a [second 24-session build](experiments/sdd-stress/README.md), Conceptor and Spec Kit caught an ambiguous reversal 5/5 times in replay where four other workflows (including OpenSpec, despite holding the rule in its merged spec) overwrote it 0/5 times.
 
-In a [second build](experiments/sdd-stress/README.md), Conceptor and Spec Kit both caught an ambiguous reversal that four other workflows missed. How often the agent will catch distant consequences without your help, and when maintaining explicit links beats a simpler log, remain open.
+[Run the original tests on all seven finished builds](experiments/sdd-stress2/replay/README.md) or [inspect the prompts, transcripts, costs, and failed predictions](experiments/sdd-stress2/comparison.md). Run Conceptor's deterministic v1.0 test suite with:
 
-[Run the original tests on all seven finished builds](experiments/sdd-stress2/replay/README.md) or [inspect the prompts, transcripts, costs and failed predictions](experiments/sdd-stress2/comparison.md). Checking the saved implementations requires no model calls.
+```powershell
+node --test tests/*.test.mjs
+```
 
-## How it works
+## How `.conceptor/` works
 
-A project uses Conceptor when `.conceptor/` exists at its repository root:
+A project uses Conceptor when `.conceptor/` exists at its repository root (nested repos and Git worktrees each have their own root):
 
-- `.conceptor/sources/` keeps your own words, verbatim and dated, with accepted clarifications. An idea you explored can differ from what you eventually decided.
-- `.conceptor/meaning/`: Concepts (the ideas the product depends on, with their relations, conditions, reasons and exceptions), Lens records (which implementations express those requirements, with optional checks), and Patterns.
+- `.conceptor/sources/`: Verbatim, dated user statements with accepted clarifications and an optional opaque `origin:` string.
+- `.conceptor/meaning/`: Concepts (`kind: concept`), Lenses (`kind: lens`), and Patterns (`kind: pattern`) in Markdown + YAML frontmatter.
 
-A decision can live in the text of a concept. Suppose changing how a race time looks on a scoreboard must leave the winners alone. Record why. The timer decides ties to the millisecond, even when the screen rounds to tenths. A future agent can check that every podium still uses the timer, leave the scoring rule alone and catch a new podium that accidentally reads the screen.
-
-Sometimes the agent only understands an idea after a long conversation. While it still has that context, Conceptor asks it to leave the next reader a short example of what they might otherwise get wrong. The agent can invent the example and label it as an illustration. See [Conceptor's own storage example](.conceptor/meaning/reconstruction.md#a-game-mechanic-can-reopen-a-storage-decision-before-any-code-exists). A new feature can make an old choice worth revisiting even when everything still works.
-
-[The meaning store](plugins/conceptor/references/meaning.md) describes the format. Keep task status, plans and evidence logs in your tracker and Git.
+Task status, plans, and work logs stay in your tracker and Git, never inside `.conceptor/`. See [the meaning store](plugins/conceptor/references/meaning.md) for the full schema and CLI reference.
 
 ## Skills
 
 | Skill | Use it to |
-|---|---|
-| `$conceptor:recover-meaning` | Get the meaning a task stands in: governing concepts, the user's deciding words, relations at risk, where the code lives. |
-| `$conceptor:judge-change` | Classify a plan or a finished diff as rewording, realization, evolution or break, with a one-line-per-relation meaning diff. |
-| `$conceptor:plan-change` | Plan the clean path from meaning, judge it, and surface any meaning change for you to decide. Authorizes no edits. |
-| `$conceptor:apply-change` | Judge the request, implement through real consumers, judge the result, and record any meaning change you asked for. |
-| `$conceptor:reconcile-and-learn` | Preserve decisions, sources, relationships and examples that make the reasoning clear to a fresh reader. |
+| --- | --- |
+| `$conceptor:recover-meaning` | Project the governing frustum, trace indirect consequences, and check verbatim sources. |
+| `$conceptor:judge-change` | Classify each effect as `rewording`, `realization`, `evolution`, or `break` with a 1-line Meaning Diff. |
+| `$conceptor:plan-change` | Plan clean-first from `.conceptor/` meaning and XYZ horizon without editing files. |
+| `$conceptor:apply-change` | Implement through real consumers (with or without a prior plan), enforcing 2-strike reassessment and post-diff judgment. |
+| `$conceptor:reconcile-and-learn` | Record verbatim sources, `[[concept-id]]` links, `reopen_when` premises, Lenses, Patterns, and teaching examples. |
+| `$conceptor:migrate-to-conceptor` | Interactively migrate an existing repo or SDD setup (OpenSpec, Spec Kit, Gemini Conductor, GSD, BMAD, Kiro, ADRs, `CLAUDE.md`) into `.conceptor/` with 1-command undo. |
+| `$conceptor:migrate-from-conceptor` | Safely migrate out of `.conceptor/` to any target tool or plain Markdown via `.conceptor-temp` deactivation and 1-command undo. |
 
-In Claude Code, invoke them as `/conceptor:name`. When meaning changes, the agent summarizes the changed promises and who depends on them. You can review those decisions before digging into the implementation.
+In Claude Code, invoke them as `/conceptor:name`.
+
+## CLI commands
+
+Run directly with Node.js 22+ (zero dependencies):
+
+```powershell
+node plugins/conceptor/bin/conceptor.mjs frustum --root . --git-diff --prompt "your task"
+node plugins/conceptor/bin/conceptor.mjs check --graph --root .
+node plugins/conceptor/bin/conceptor.mjs check --graph --run-lenses --root examples/clip
+node plugins/conceptor/bin/conceptor.mjs horizon --root .
+```
 
 ## Install
 
-The plugin is plain skills with no build step. Clone this repository into a permanent folder, then from its root:
+Clone this repository into a permanent folder, then install for your host:
+
+### Codex
 
 ```powershell
 codex plugin marketplace add .
 codex plugin add conceptor@conceptor
 ```
 
+To enable Conceptor's lightweight orientation and integrity hooks in Codex, ensure `[features].hooks = true` is enabled and approve the plugin hooks when prompted (or via `/hooks`). Skills also invoke `conceptor.mjs` directly if hooks are disabled.
+
+### Claude Code
+
 ```powershell
 claude plugin marketplace add .
 claude plugin install conceptor@conceptor
 ```
 
-Start a fresh session in the project afterwards. To start using Conceptor in a new project, ask the agent to run `$conceptor:reconcile-and-learn` on the first decision you want preserved; it creates `.conceptor/` with your words and the first concept. `examples/clip/` shows a small meaning store with Lenses and checks.
+### Antigravity
+
+```powershell
+agy plugin install ./plugins/conceptor
+```
+
+Start a fresh session in your project afterwards. To adopt Conceptor in an existing repository, run `$conceptor:migrate-to-conceptor`. To start fresh on a new project, run `$conceptor:reconcile-and-learn` on your first decision. `examples/clip/` shows a multi-language meaning store with executable Lens checks.

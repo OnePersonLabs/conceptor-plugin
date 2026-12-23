@@ -14,7 +14,7 @@ The [owner's highway example](../sources/2026-12-04-reconstruction.md#how-a-mist
 
 In software, one guess can appear to have four independent witnesses. An agent writes the code, tests its own interpretation, documents it and puts the same interpretation in a concept record. All four agree. Trace the requirement back to the decision behind it. Reconstruct the behavior from the affected perspectives.
 
-That independent picture gives [surgical change](surgical-change.md) its aim. The owner's orbital ion cannon analogy explains how to find the full reach of a changed idea, retire what lost its purpose and build what now belongs in its place. A test the agent keeps rewriting is a good place to ask which promise still holds.
+That independent picture gives [[surgical-change]] its aim. The owner's orbital ion cannon analogy explains how to find the full reach of a changed idea, retire what lost its purpose and build what now belongs in its place. A test the agent keeps rewriting is a good place to ask which promise still holds.
 
 ## Different perspectives can require different facts
 

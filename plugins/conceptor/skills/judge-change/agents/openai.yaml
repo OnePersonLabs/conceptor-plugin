@@ -1,0 +1,6 @@
+interface:
+  display_name: "Judge Change"
+  short_description: "Classify a plan or diff against .conceptor/ meaning"
+  default_prompt: "Use $conceptor:judge-change to classify each effect as rewording, realization, evolution, or break with a 1-line Meaning Diff."
+policy:
+  allow_implicit_invocation: true

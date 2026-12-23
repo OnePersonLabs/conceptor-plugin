@@ -183,7 +183,8 @@ export function computeFrustum(graph, options = {}) {
       if (distances.has(nextId)) continue;
       distances.set(nextId, dist + 1);
       edgeReasons.set(nextId, { via: current, dir, type: edge.type, status: edge.status, stopsAt: edge.stopsAt });
-      queue.push(nextId);
+      // Do not expand past an explicit isolation boundary.
+      if (!edge.stopsAt) queue.push(nextId);
     }
   }
 

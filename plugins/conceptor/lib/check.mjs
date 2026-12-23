@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { matchesAnyGlob, toPosixPath } from './glob.mjs';
 import { stripCodeSpans } from './parser.mjs';
 
@@ -221,12 +221,13 @@ export function checkStore(graph, options = {}) {
   }
 
   if (graph.banTerms.length > 0 && (targetFiles.length > 0 || diffText)) {
+    const conceptorRel = toPosixPath(relative(graph.rootDir, graph.conceptorDir));
     const scanEntries = [];
     if (diffText) {
       scanEntries.push({ relPath: '<diff>', text: diffText });
     }
     for (const rel of targetFiles) {
-      if (rel.startsWith('.conceptor/sources/')) continue;
+      if (rel.startsWith(`${conceptorRel}/sources/`)) continue;
       const abs = resolve(graph.rootDir, rel);
       if (!existsSync(abs)) continue;
       try {
@@ -238,7 +239,7 @@ export function checkStore(graph, options = {}) {
     for (const item of scanEntries) {
       const scanBody = item.relPath.endsWith('.md') ? stripCodeSpans(item.text) : item.text;
       for (const ban of graph.banTerms) {
-        if (item.relPath.startsWith('.conceptor/meaning/')) {
+        if (item.relPath.startsWith(`${conceptorRel}/meaning/`)) {
           const rec = graph.records.find((r) => r.relPath === item.relPath);
           if (rec && rec.id === ban.conceptId) continue;
         }

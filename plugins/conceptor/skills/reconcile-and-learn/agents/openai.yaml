@@ -1,0 +1,6 @@
+interface:
+  display_name: "Reconcile and Learn"
+  short_description: "Record verbatim decisions, [[concept-id]] links, Lenses, and Patterns"
+  default_prompt: "Use $conceptor:reconcile-and-learn to record this decision, its verbatim source, relations, and any teaching example in .conceptor/."
+policy:
+  allow_implicit_invocation: true

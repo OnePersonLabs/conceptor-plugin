@@ -1,0 +1,6 @@
+interface:
+  display_name: "Migrate from Conceptor"
+  short_description: "Safely migrate a project out of .conceptor/ to another tool or Markdown"
+  default_prompt: "Use $conceptor:migrate-from-conceptor to safely migrate this repository's meaning out of .conceptor/ to my chosen target format."
+policy:
+  allow_implicit_invocation: false

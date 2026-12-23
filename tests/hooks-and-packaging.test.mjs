@@ -241,4 +241,23 @@ test('3-host plugin packaging contracts hold (no hooks/hooks.json, no shipped te
     }
   }
   assertNoTests(PLUGIN_ROOT);
+
+  const expectedImplicit = {
+    'recover-meaning': 'true',
+    'judge-change': 'true',
+    'plan-change': 'true',
+    'apply-change': 'true',
+    'reconcile-and-learn': 'true',
+    'migrate-to-conceptor': 'false',
+    'migrate-from-conceptor': 'false',
+  };
+  for (const [skillName, expected] of Object.entries(expectedImplicit)) {
+    const skillDir = join(PLUGIN_ROOT, 'skills', skillName);
+    assert.ok(existsSync(join(skillDir, 'SKILL.md')), `Missing SKILL.md for ${skillName}`);
+    const openaiPath = join(skillDir, 'agents', 'openai.yaml');
+    assert.ok(existsSync(openaiPath), `Missing agents/openai.yaml for ${skillName}`);
+    const yaml = readFileSync(openaiPath, 'utf8');
+    const actual = yaml.match(/allow_implicit_invocation:\s*(true|false)/)?.[1];
+    assert.equal(actual, expected, `${skillName} allow_implicit_invocation mismatch`);
+  }
 });

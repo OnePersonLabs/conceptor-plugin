@@ -14,7 +14,7 @@ relations:
 
 Michael's [orbital surgical laser, or Command & Conquer ion cannon](../sources/2026-12-04-orbital-ion-cannon.md#the-two-sounds), makes **two sounds**. “BRRRRRRTTs” cuts out or reshapes what no longer fits. “BRROROOOWWWOOOOOP” paints in what belongs there now. The orbital view is what lets the agent aim both.
 
-[Reconstruction](reconstruction.md) answers “What should we have built if we'd understood this on day one?” Surgical change answers “Given the project people actually have, what would it take to get there?” The owner should be able to change one idea without also remembering to say “by the way, that means the thing way over there can go.”
+[[reconstruction|Reconstruction]] answers “What should we have built if we'd understood this on day one?” Surgical change answers “Given the project people actually have, what would it take to get there?” The owner should be able to change one idea without also remembering to say “by the way, that means the thing way over there can go.”
 
 ## Find the shape of the change before chasing failures
 

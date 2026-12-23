@@ -16,6 +16,7 @@ import { checkStore, matchesBannedTerm } from './check.mjs';
 import { computeFrustum, findBanHitsInText } from './frustum.mjs';
 import { findProjectContext, matchesAnyGlob, toPosixPath } from './glob.mjs';
 import { loadConceptorGraph } from './graph.mjs';
+import { stripCodeSpans } from './parser.mjs';
 
 const CLI_BIN_PATH = fileURLToPath(new URL('../bin/conceptor.mjs', import.meta.url));
 const READ_TOOL_NAMES = new Set(['Read', 'read_file', 'view_file']);
@@ -366,12 +367,18 @@ export function handleHookPayload(payload) {
     const graph = loadConceptorGraph(project.root);
     const proposed = extractProposedText(toolName, toolArgs, rawToolInput);
     if (proposed) {
+      const conceptorRel = toPosixPath(relative(project.root, project.conceptorDir));
       for (const rel of relTargets) {
-        if (rel.startsWith('.conceptor/sources/')) continue;
+        if (rel.startsWith(`${conceptorRel}/sources/`)) continue;
+        const scanText = rel.endsWith('.md') ? stripCodeSpans(proposed) : proposed;
         for (const ban of graph.banTerms) {
           if (ban.severity !== 'block') continue;
+          if (rel.startsWith(`${conceptorRel}/meaning/`)) {
+            const rec = graph.records.find((r) => r.relPath === rel);
+            if (rec && rec.id === ban.conceptId) continue;
+          }
           if (ban.scope && !matchesAnyGlob(rel, ban.scope)) continue;
-          if (matchesBannedTerm(proposed, ban.term)) {
+          if (matchesBannedTerm(scanText, ban.term)) {
             const reason = `Conceptor blocked banned term '${ban.term}' in ${rel} (${ban.conceptId}): ${ban.reason}`;
             if (host === 'antigravity') {
               return { stdout: JSON.stringify({ decision: 'deny', reason }), exitCode: 0 };

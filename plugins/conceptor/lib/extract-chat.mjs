@@ -101,7 +101,7 @@ function parseJsonlLine(obj) {
     return { role: 'user', cwd: null, timestamp: obj.timestamp ?? null, text };
   }
 
-  // Antigravity transcript.jsonl
+  // Antigravity session JSONL
   if ((obj.role === 'user' || obj.role === 'assistant' || obj.role === 'model') && (obj.content || obj.text)) {
     const role = obj.role === 'model' ? 'assistant' : obj.role;
     const text = stripInjectedBlocks(extractTextFromContent(obj.content ?? obj.text));
@@ -151,8 +151,9 @@ export async function extractChatHistory(options = {}) {
       sessionEntries.push(item);
     }
 
-    if (targetCwd && sessionCwd && sessionCwd !== targetCwd && !sessionCwd.startsWith(`${targetCwd}/`)) {
-      continue;
+    if (targetCwd) {
+      if (!sessionCwd && files.length > 1) continue;
+      if (sessionCwd && sessionCwd !== targetCwd && !sessionCwd.startsWith(`${targetCwd}/`)) continue;
     }
 
     const sessionLabel = basename(filePath, '.jsonl');

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Recover Meaning"
+  short_description: "Project the governing .conceptor/ frustum and verbatim sources"
+  default_prompt: "Use $conceptor:recover-meaning to recover the governing concepts, verbatim user words, and consequences for this task."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Migrate to Conceptor"
+  short_description: "Interactively migrate an existing repo or SDD setup into .conceptor/"
+  default_prompt: "Use $conceptor:migrate-to-conceptor to inspect this repository's current tools and safely migrate its product meaning into .conceptor/."
+policy:
+  allow_implicit_invocation: false
