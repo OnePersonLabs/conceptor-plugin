@@ -8,6 +8,8 @@ conditions:
     text: The agent can trace a changed idea to indirect effects the owner never named and explain where each effect stops.
   - id: rebuild
     text: The agent can replace an obsolete design across its consumers, supply newly required behavior and preserve the promises and data people still rely on.
+  - id: counterfactual-and-merge-diff
+    text: Pre-edit counterfactual strikes preview obsolete files, orphaned witness tests, obligation transplants, and reopened constraints, while Git/worktree Meaning Diffs catch zero-conflict semantic collisions across parallel branches.
 relations:
   - { type: requires, target: reconstruction, status: accepted }
 ---
@@ -34,3 +36,5 @@ In the [radio station example](../../experiments/sdd-stress2/two-futures.md), th
 A list of files mentioning the export gives much the same starting point in both cases. The deciding question is whether listeners still get the data. A future public feed would reopen the question even if it reused none of this code.
 
 The [Lens for changes to Conceptor itself](lenses/change-skills.md) shows where the agent learns to do this. The [original ambition](../sources/2026-12-04-orbital-ion-cannon.md#what-gets-rendered-again) is to find distant effects without rereading or regenerating the entire project for each change. The agent still has to reason and verify. A map can be incomplete.
+
+In v2.0 ([hyperspace decision](../sources/2026-12-23-hyperspace-v2.md#building-all-five-v2-capabilities)), `conceptor strike --preview` executes this two-pass counterfactual raycast before edits start, `conceptor diff` computes Git and parallel-worktree relational Meaning Diffs, and `conceptor studio` renders the live interactive constellation.

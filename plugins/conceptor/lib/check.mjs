@@ -1,11 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
+import { buildCodeGraph, classifyFileRole } from './callgraph.mjs';
 import { matchesAnyGlob, toPosixPath } from './glob.mjs';
 import { stripCodeSpans } from './parser.mjs';
 
 const VALID_KINDS = new Set(['concept', 'lens', 'pattern']);
 const VALID_STATUSES = new Set(['accepted', 'candidate', 'retired']);
+const NEGATIVE_REL_TYPES = new Set(['forbids', 'blind_to']);
 const WEASEL_WORDS = /\b(?:properly|appropriately|seamless(?:ly)?|robust(?:ly)?|flexibl[ey]|as needed|etc\.)\b/i;
 const WINDOWS_CMD_SHIMS = new Set(['npm', 'pnpm', 'npx', 'yarn', 'corepack']);
 const CMD_METACHARS = /[&|<>^%!\r\n\0"`]/;
@@ -100,6 +102,106 @@ export function runLensCheckCommand(rootDir, check, timeoutMs = 30000) {
     exitCode: res.status ?? 1,
     output: res.error ? res.error.message : output,
   };
+}
+
+export function getConceptCodeFiles(graph, conceptId) {
+  const files = new Set();
+  for (const rec of graph.records) {
+    if (rec.kind !== 'lens' || rec.status !== 'accepted') continue;
+    const coversConcept = rec.conditions.some((ref) => {
+      if (typeof ref !== 'string') return false;
+      return ref.split('#')[0].trim() === conceptId;
+    });
+    if (!coversConcept) continue;
+    const matched = graph.lensMatches.get(rec.id)?.files ?? [];
+    for (const f of matched) {
+      if (classifyFileRole(f) === 'code') files.add(f);
+    }
+  }
+  return files;
+}
+
+export function getNegativeFirewallRules(graph) {
+  const rules = [];
+  for (const rec of graph.records) {
+    if (rec.kind !== 'concept' || rec.status !== 'accepted') continue;
+    for (const rel of rec.relations) {
+      if (!rel || typeof rel !== 'object' || typeof rel.target !== 'string') continue;
+      const type = String(rel.type ?? '').trim().toLowerCase();
+      const status = String(rel.status ?? 'accepted').trim().toLowerCase();
+      if (!NEGATIVE_REL_TYPES.has(type) || status !== 'accepted') continue;
+      rules.push({
+        sourceConceptId: rec.id,
+        targetConceptId: rel.target.trim(),
+        type,
+        stopsAt: rel.stops_at ? String(rel.stops_at) : null,
+      });
+    }
+  }
+  return rules;
+}
+
+function shortestImportChain(codeGraph, startFile, targetSet) {
+  const visited = new Set([startFile]);
+  const parent = new Map();
+  const queue = [startFile];
+
+  while (queue.length > 0) {
+    const current = queue.shift();
+    const nexts = codeGraph.importsOf.get(current) ?? [];
+    for (const nxt of nexts) {
+      if (codeGraph.roleOf.get(nxt) !== 'code') continue;
+      if (visited.has(nxt)) continue;
+      visited.add(nxt);
+      parent.set(nxt, current);
+      if (targetSet.has(nxt)) {
+        const chain = [nxt];
+        let cur = current;
+        while (cur) {
+          chain.push(cur);
+          cur = parent.get(cur);
+        }
+        return chain.reverse();
+      }
+      queue.push(nxt);
+    }
+  }
+  return null;
+}
+
+export function computeNegativeFirewallViolations(graph, codeGraphOpt = null) {
+  const rules = getNegativeFirewallRules(graph);
+  if (rules.length === 0) return [];
+
+  let codeGraph = codeGraphOpt;
+  const violations = [];
+
+  for (const rule of rules) {
+    const allSource = getConceptCodeFiles(graph, rule.sourceConceptId);
+    const allTarget = getConceptCodeFiles(graph, rule.targetConceptId);
+    const sourceExclusive = new Set([...allSource].filter((f) => !allTarget.has(f)));
+    const targetExclusive = new Set([...allTarget].filter((f) => !allSource.has(f)));
+    if (sourceExclusive.size === 0 || targetExclusive.size === 0) continue;
+
+    if (!codeGraph) {
+      codeGraph = buildCodeGraph(graph.rootDir, graph.projectFiles);
+    }
+
+    for (const srcFile of sourceExclusive) {
+      const chain = shortestImportChain(codeGraph, srcFile, targetExclusive);
+      if (chain) {
+        violations.push({
+          sourceConceptId: rule.sourceConceptId,
+          targetConceptId: rule.targetConceptId,
+          type: rule.type,
+          chain,
+          message: `negative-firewall: [[${rule.sourceConceptId}]] ${rule.type} [[${rule.targetConceptId}]] violated by import chain: ${chain.join(' -> ')}`,
+        });
+      }
+    }
+  }
+
+  return violations;
 }
 
 export function checkStore(graph, options = {}) {
@@ -253,6 +355,11 @@ export function checkStore(graph, options = {}) {
     }
   }
 
+  const firewallViolations = computeNegativeFirewallViolations(graph, options.codeGraph ?? null);
+  for (const v of firewallViolations) {
+    errors.push(v.message);
+  }
+
   if (runLenses) {
     for (const record of graph.records) {
       if (record.kind !== 'lens' || record.checks.length === 0) continue;
@@ -282,5 +389,6 @@ export function checkStore(graph, options = {}) {
     warnings,
     notices,
     checkResults,
+    firewallViolations,
   };
 }

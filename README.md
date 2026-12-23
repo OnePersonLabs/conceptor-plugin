@@ -1,89 +1,208 @@
 # Conceptor
 
-**Conceptor lets a fresh Claude Code, Codex, or Antigravity session reconstruct what your software ought to be (XYZ), independently of what the implementation has drifted into (ABC).**
+**Conceptor is a causal meaning engine and plugin for Claude Code, Codex, and Antigravity. It reconstructs what your software ought to be independently of what the codebase has drifted into, previews every file and test a design pivot makes obsolete before an agent edits a byte, and reduces 80-file diffs to a 3-line Meaning Diff.**
 
-An agent makes a bad design choice on Monday. By Tuesday there is code, documentation, and a perfectly good test that fails if anyone undoes it. A fresh agent sees three witnesses confirming the mistake. All three came from the same guess.
+Code, unit tests, docs, and prose specs are all flat 2D shadows of what you meant. On Monday, an agent makes a bad architectural guess, writes the code, writes six unit tests locking the guess in place, and updates the docs. On Tuesday, a fresh session wakes up to three independent witnesses swearing that trees belong in the middle of the highway. Spec-driven tools only add a fourth Markdown shadow for you to babysit.
 
-Conceptor keeps your verbatim words, the relational concepts behind them, the tech-stack premises that could reopen an earlier choice, and the Lenses that map each perspective to code and checks. A zero-dependency Node engine projects an O(blast-radius) **frustum** into context instead of dumping 40,000 words of spec prose every turn, validates `[[concept-id]]` links and poisoned vocabulary deterministically, and shows a 1-line-per-relation Meaning Diff whenever a change moves accepted meaning.
+Conceptor keeps the 3D model above them -- captured straight from ordinary chat without you writing YAML or spec docs by hand: your verbatim dated words, a typed relational graph of concepts, the tech-stack premises (`reopen_when`) that can reopen old choices, negative boundaries (`forbids` / `blind_to` / `stops_at`), and AST/test-wired Lenses into implementation.
 
-## Standalone capabilities (v1.0.0)
+```text
+$ node plugins/conceptor/bin/conceptor.mjs strike --preview "Scrap the public website, keep the catalog internal"
 
-Installing Conceptor alone requires no companion plugins, no `npm install`, no background daemon, and no external database:
+  ORBITAL STRIKE PREVIEW  (0 files edited)
+  ---------------------------------------------------------------------------
+  [VAPORIZE]    src/web/publicCatalog.ts, scripts/buildPublicFeed.ts
+                tests/publicCatalog.format.test.ts (+9 orphaned witness tests)
+                Reason: sole justification [[public-request-page]] retired.
 
-- **Canonical vocabulary & poisoned-term guards (`[[concept-id]]` + `terms.ban`):** Keep every concept locked to one canonical ID across `.conceptor/meaning/` and catch poisoned synonyms (for example `drill` in an ungraded learning app) before they steer the agent into the wrong design.
-- **Two-beam `frustum` projection:** Combines a bidirectional Near-Field graph & Lens slice (Hop 0--1 full records, Hop 2 conditions + `##` headings, Hop 3 neighbor IDs) with a compact Far-Field `reopen_when` & invariant radar -- plus an explicit `[Unvisited accepted concepts]` tail so nothing is silently truncated.
-- **Tech-stack `reopen_when:` premises & scoped `Pattern` idioms:** Stack choices carry the cost, latency, or atomicity assumptions that justified them (surfacing conflicts before integration code exists), while semantic coding `Pattern` records load only when touching matching file globs (leaving syntax formatting at zero tokens in native linters).
-- **Truthful XYZ-vs-ABC `horizon` map:** Separates anchored/checked promises from unanchored North-Star **XYZ** obligations so incremental **ABC** steps never shrink or block the real product vision.
-- **Zero walled garden & zero lock-in:** Works with GitHub Issues, Linear, GitLab, Jira, or nothing at all (via optional plain-text `origin:` labels in `.conceptor/sources/`), and ships interactive `$conceptor:migrate-to-conceptor` and `$conceptor:migrate-from-conceptor` skills with 1-command Git rollback.
+  [REOPENED]    [[librarian-export#hide-active-holds]]
+                Reason: public audience removed. Ask owner: reveal held tracks
+                and hold reasons to staff in internal JSONL export?
 
-## What has been tested?
-
-In a [15-session build](experiments/sdd-stress2/README.md) on beets (51,439 lines of Python), Conceptor 0.2.0 passed 67/67 checks, recovered all 13 owner reasons in fresh sessions, and used less than a third of Spec Kit's Markdown volume at roughly half the estimated API cost (an agent-maintained `DECISIONS.md` also tied at 67/67 after a scoring correction). In a [second 24-session build](experiments/sdd-stress/README.md), Conceptor and Spec Kit caught an ambiguous reversal 5/5 times in replay where four other workflows (including OpenSpec, despite holding the rule in its merged spec) overwrote it 0/5 times.
-
-[Run the original tests on all seven finished builds](experiments/sdd-stress2/replay/README.md) or [inspect the prompts, transcripts, costs, and failed predictions](experiments/sdd-stress2/comparison.md). Run Conceptor's deterministic v1.0 test suite with:
-
-```powershell
-node --test tests/*.test.mjs
+  [UNTOUCHED]   [[track-holds#playback-skip]] -> src/player/scheduler.ts
+                Boundary stops at: internal playback queue (unaffected).
 ```
 
-## How `.conceptor/` works
+## Five things flat spec files cannot do
 
-A project uses Conceptor when `.conceptor/` exists at its repository root (nested repos and Git worktrees each have their own root):
+### 1. Day-one repo provenance scan (`xray`)
 
-- `.conceptor/sources/`: Verbatim, dated user statements with accepted clarifications and an optional opaque `origin:` string.
-- `.conceptor/meaning/`: Concepts (`kind: concept`), Lenses (`kind: lens`), and Patterns (`kind: pattern`) in Markdown + YAML frontmatter.
+Point Conceptor at an existing brownfield repository alongside git history and optional local Claude Code or Codex session logs (`--with-chats` or `--chat-source <dir>`). Normal helper functions stay clean because they are reachable in the callgraph from real features. Conceptor colors the codebase into three bloodlines:
 
-Task status, plans, and work logs stay in your tracker and Git, never inside `.conceptor/`. See [the meaning store](plugins/conceptor/references/meaning.md) for the full schema and CLI reference.
-
-## Skills
-
-| Skill | Use it to |
+| Bloodline | What it covers |
 | --- | --- |
-| `$conceptor:recover-meaning` | Project the governing frustum, trace indirect consequences, and check verbatim sources. |
-| `$conceptor:judge-change` | Classify each effect as `rewording`, `realization`, `evolution`, or `break` with a 1-line Meaning Diff. |
-| `$conceptor:plan-change` | Plan clean-first from `.conceptor/` meaning and XYZ horizon without editing files. |
-| `$conceptor:apply-change` | Implement through real consumers (with or without a prior plan), enforcing 2-strike reassessment and post-diff judgment. |
-| `$conceptor:reconcile-and-learn` | Record verbatim sources, `[[concept-id]]` links, `reopen_when` premises, Lenses, Patterns, and teaching examples. |
-| `$conceptor:migrate-to-conceptor` | Interactively migrate an existing repo or SDD setup (OpenSpec, Spec Kit, Gemini Conductor, GSD, BMAD, Kiro, ADRs, `CLAUDE.md`) into `.conceptor/` with 1-command undo. |
-| `$conceptor:migrate-from-conceptor` | Safely migrate out of `.conceptor/` to any target tool or plain Markdown via `.conceptor-temp` deactivation and 1-command undo. |
+| Sovereign | Anchored to a verbatim dated decision you actually made in chat or commit history. |
+| Derived | Scaffolding justified by an active tech-stack premise (such as an outbox queue required only on stateless serverless functions) or utility code reachable from live entrypoints. |
+| Barnacles | Subsystems kept alive solely because their own unit tests still import them after the feature they served died, plus retired residue and unanchored orphan modules. |
 
-In Claude Code, invoke them as `/conceptor:name`.
+### 2. Counterfactual blast-radius plans (`strike --preview`)
+
+Before an agent touches a file, `strike --preview` raycasts a proposed change across the concept graph, static import callgraph, and test-witness map in two passes:
+
+1. Pass 1 (`BRRRRRRTT` -- Vaporize) lists every subsystem, CLI flag, and orphaned witness test whose sole conceptual justification just vanished, so the agent deletes them cleanly on turn 1 instead of burning $40 trying to repair dead tests.
+2. Pass 2 (`BRROROOOWWWOOOOOP` -- Transplant & Reopen) identifies surviving promises that must migrate to a new host endpoint, coupled concepts whose restricting reason just disappeared, and `reopen_when` tech-stack, cost, latency, or atomicity tripwires that detonate while an idea is still negotiable in chat -- before integration code exists.
+
+### 3. Zero-token negative boundaries and anti-slop shields (`check`)
+
+Unit tests check inputs against outputs. They fail to stop an agent from wiring `challenge-outcomes` into `ability-estimator` six months later, or stop LLM training-weight gravity from dragging an ungraded musical playground back into a generic SaaS app full of "drills" and "scores".
+
+Conceptor checks negative relational firewalls (`forbids` and `blind_to`) across direct and transitive import chains in milliseconds at zero LLM tokens in both `check` and `PreToolUse` hooks, blocking forbidden couplings even when 100% of unit tests pass.
+
+Poisoned-vocabulary tripwires (`terms.ban`) catch poisoned synonyms (such as `drill` in an ungraded practice app) across prompts, identifiers, docs, and plans before they steer the agent into the wrong mental model.
+
+The North-Star Horizon lock (`horizon`) keeps unbuilt future obligations (XYZ) visible as active constraints so today's partial slice (ABC) never paints the architecture into a corner or shrinks your ambition into a toy mock.
+
+### 4. Parallel worktree semantic merge calculus and the 6-second Meaning Diff (`diff`)
+
+Two parallel background agents in separate git worktrees can each ship clean commits with 100% green CI and zero textual merge conflicts -- while breaking a product invariant between them. `diff` intersects the relational deltas and merged import graphs across branches (`diff main..feat-a main..feat-b`) to flag zero-conflict semantic collisions before merge, and distills sprawling refactors into human-scale review:
+
+```text
+$ node plugins/conceptor/bin/conceptor.mjs diff main..HEAD
+
+  74 files changed (+1,940 / -3,112 LOC)
+  Meaning Diff: 0 added, 1 evolved, 0 retired, 0 breaks (21 accepted conditions)
+  ~ EVOLVED  [[librarian-export]]: changed condition librarian-export#audience
+```
+
+When `0 relations moved`, an 80-file cleanup is a pure realization swap.
+
+### 5. O(blast-radius) context slicing and Orbital Studio (`slice` / `studio`)
+
+Dumping 40,000 words of spec Markdown into every session wastes quota and buries constraints in the middle of the context window. Conceptor hooks project a compact 3D camera frustum angled to the exact task under the cursor:
+
+| Band | What loads |
+| --- | --- |
+| Near-field (Hop 0--1) | Full governing concepts, verbatim owner quotes, teaching counterexamples, and active Lens code and check anchors. |
+| Mid-field (Hop 2--3) | Connected invariants and `stops_at` isolation boundaries. |
+| Far-field radar | Every global `reopen_when` tech-stack and cost tripwire across the repository, plus an explicit tail of unvisited concept IDs so nothing disappears silently. |
+
+Run `studio` to open the local `127.0.0.1` interactive constellation (or `--export-html` for a standalone offline snapshot): click any concept to inspect verbatim sources and code anchors, fire hypothetical strike previews visually, and scrub git history across commits.
+
+## Architecture: the generator above the shadows
+
+```mermaid
+flowchart TD
+  Sources["Verbatim Owner Words (.conceptor/sources)"] --> Graph["3D Concept Manifold (Relations, Invariants, reopen_when, bans)"]
+  Graph --> Strike["Counterfactual Strike & Frustum Slice Engine (~2.5k tokens)"]
+  Graph --> Firewalls["Zero-Token Import & Test-Provenance Firewalls"]
+  Strike --> Agents["Claude Code / Codex / Antigravity"]
+  Agents --> Code["Code (ABC Realization)"]
+  Agents --> Tests["Promise-Bound Test Witnesses"]
+  Agents --> Docs["Docs & Interfaces"]
+  Code --> Diff["Multi-View Consistency & 3-Line Meaning Diff"]
+  Tests --> Diff
+  Firewalls --> Diff
+  Diff --> Human["6-Second Human Verdict"]
+```
+
+## Quickstart (60 seconds, zero lock-in)
+
+Requires Node.js 22+. Zero external runtime dependencies, zero cloud daemon, zero vector DB.
+
+### 1. Install for your coding agents
+
+Clone this repository into a permanent folder, then install for your host:
+
+```powershell
+# Claude Code
+claude plugin marketplace add .
+claude plugin install conceptor@conceptor
+
+# Codex
+codex plugin marketplace add .
+codex plugin add conceptor@conceptor
+
+# Antigravity
+agy plugin install ./plugins/conceptor
+```
+
+To enable Conceptor's lightweight orientation and integrity hooks in Codex, ensure `[features].hooks = true` is enabled and approve the plugin hooks when prompted (or via `/hooks`). Skills also invoke `conceptor.mjs` directly if hooks are disabled.
+
+### 2. Scan or migrate an existing repository
+
+To assimilate a brownfield repo or existing SDD setup (OpenSpec, Spec Kit, GSD, Superpowers, Gemini Conductor, ADRs, `CLAUDE.md`, plus opt-in local chat logs) with 1-command Git rollback, run `/conceptor:migrate-to-conceptor` in Claude Code or `$conceptor:migrate-to-conceptor` in Codex / Antigravity, or run `node plugins/conceptor/bin/conceptor.mjs xray --root .` from the CLI.
+
+To start on a brand-new idea, talk through your design normally and run `$conceptor:reconcile-and-learn`. You never write YAML by hand. To eject anytime, run `$conceptor:migrate-from-conceptor`, which exports cleanly to plain Markdown or any SDD format via `.conceptor-temp` deactivation and 1-command undo.
 
 ## CLI commands
 
 Run directly with Node.js 22+ (zero dependencies):
 
 ```powershell
-node plugins/conceptor/bin/conceptor.mjs frustum --root . --git-diff --prompt "your task"
-node plugins/conceptor/bin/conceptor.mjs check --graph --root .
-node plugins/conceptor/bin/conceptor.mjs check --graph --run-lenses --root examples/clip
+node plugins/conceptor/bin/conceptor.mjs xray --root .
+node plugins/conceptor/bin/conceptor.mjs strike --preview "Replace batch export with live public search" --root .
+node plugins/conceptor/bin/conceptor.mjs slice --root . --git-diff --prompt "your task"     # alias: frustum
+node plugins/conceptor/bin/conceptor.mjs check --graph --run-lenses --root .
+node plugins/conceptor/bin/conceptor.mjs diff main..HEAD --root .
+node plugins/conceptor/bin/conceptor.mjs diff main..feat-a main..feat-b --root .
 node plugins/conceptor/bin/conceptor.mjs horizon --root .
+node plugins/conceptor/bin/conceptor.mjs studio --root . --port 4242
 ```
 
-## Install
-
-Clone this repository into a permanent folder, then install for your host:
-
-### Codex
+Run Conceptor's deterministic v2.0 test suite with:
 
 ```powershell
-codex plugin marketplace add .
-codex plugin add conceptor@conceptor
+node --test tests/*.test.mjs
 ```
 
-To enable Conceptor's lightweight orientation and integrity hooks in Codex, ensure `[features].hooks = true` is enabled and approve the plugin hooks when prompted (or via `/hooks`). Skills also invoke `conceptor.mjs` directly if hooks are disabled.
+## Skills
 
-### Claude Code
+| Skill | What it does |
+| --- | --- |
+| `$conceptor:recover-meaning` | Project the active slice, run strike previews, trace indirect consequences, and verify verbatim sources. |
+| `$conceptor:judge-change` | Classify each effect as `rewording`, `realization`, `evolution`, or `break` with a 1-line-per-relation Meaning Diff. |
+| `$conceptor:plan-change` | Plan clean-first from `.conceptor/` meaning and the XYZ horizon before touching code. |
+| `$conceptor:apply-change` | Implement across consumers, enforcing the 2-strike circuit breaker and post-diff judgment. |
+| `$conceptor:reconcile-and-learn` | Capture verbatim sources, `[[concept-id]]` links, `reopen_when` tripwires, Lenses, Patterns, and teaching counterexamples. |
+| `$conceptor:migrate-to-conceptor` | Assimilate a brownfield repo, opt-in chat history, or SDD setup into `.conceptor/` with 1-command undo. |
+| `$conceptor:migrate-from-conceptor` | Export out of `.conceptor/` to plain Markdown or any SDD tool with 1-command undo. |
 
-```powershell
-claude plugin marketplace add .
-claude plugin install conceptor@conceptor
+In Claude Code, invoke skills as `/conceptor:name`.
+
+## How `.conceptor/` stays clean forever
+
+Task queues, sprint checklists, and agent work logs belong in GitHub Issues, Linear, Jira, or Git -- never inside `.conceptor/`. The store holds only durable product truth:
+
+```yaml
+---
+id: contextual-learning
+kind: concept
+title: Musical ability is inferred from play context, blind to game round scores
+status: accepted
+terms:
+  ban:
+    - term: drill
+      reason: Pulls design toward graded pass/fail exercises instead of open play.
+      scope: ["src/**", "docs/**"]
+      severity: block
+conditions:
+  - id: challenge-blind
+    text: Ability estimation never reads challenge win/loss outcomes or private rewards.
+    evidence: static
+reopen_when:
+  - id: cloud-inference-budget
+    text: Real-time continuation exceeds local GPU latency or requires paid per-turn API calls.
+relations:
+  - { type: requires, target: provenance-separation, status: accepted }
+  - { type: forbids, target: challenge-scoring, status: accepted, stops_at: "Private round UI badges." }
+---
+Why this boundary exists, edge-case teaching counterexamples, and direct links
+to [[provenance-separation]] and verbatim quotes in `.conceptor/sources/`.
 ```
 
-### Antigravity
+Four anti-fossilization laws govern every agent turn:
 
-```powershell
-agy plugin install ./plugins/conceptor
-```
+1. **Copies of one guess carry zero authority.** Code, tests, and docs repeating an unanchored guess lose to `.conceptor/sources/`.
+2. **Tests protect promises, not old code shapes.** Every test answers to a `concept#condition`. When its sole concept retires, the test dies with the code.
+3. **Two-strike circuit breaker.** Two failed repair attempts on the same boundary halt patching and trigger clean-first reconstruction from the concept graph.
+4. **Candidate ideas are never requirements.** Brainstorms and unverified imports stay `status: candidate` until you accept them.
 
-Start a fresh session in your project afterwards. To adopt Conceptor in an existing repository, run `$conceptor:migrate-to-conceptor`. To start fresh on a new project, run `$conceptor:reconcile-and-learn` on your first decision. `examples/clip/` shows a multi-language meaning store with executable Lens checks.
+See [the meaning store reference](plugins/conceptor/references/meaning.md) for the complete schema and CLI reference. `examples/clip/` shows a multi-language meaning store with executable Lens checks.
+
+## Empirical receipts (runnable without an API key)
+
+In the [beets radio station build and two-futures pivot](experiments/sdd-stress2/two-futures.md) (51,439 lines of Python across 15 sessions), Conceptor passed 67/67 checks, recovered 13/13 owner reasons in fresh sessions, stored 12,073 words on disk vs. Spec Kit's 40,722 (while projecting <= 3,000 tokens per turn), and cost $23.54 vs. Spec Kit's $44.54 (an agent-maintained `DECISIONS.md` also tied at 67/67 after a scoring correction). When fresh Codex sessions inherited Claude's store and were asked to *"replace the export with live search"* or *"scrap the website"* (neither prompt mentioning holds), Codex deleted the dead export while transplanting hold-privacy onto search in future A, and asked unprompted whether staff should get held tracks back in the internal export in future B.
+
+In the [12-session unmarked reversal replay](experiments/sdd-stress/README.md), Conceptor caught a contradiction 12 sessions after a rule was set 5/5 times in replay, where OpenSpec (holding the rule inside its merged spec), Superpowers, and plain Claude overwrote it 0/5 times.
+
+[Run the deterministic grader on all seven finished builds](experiments/sdd-stress2/replay/README.md) · [Inspect all 105 session transcripts, failed predictions, and scoring corrections](experiments/sdd-stress2/comparison.md) · [Replay a past failure on your own repo](TRY_IT.md)

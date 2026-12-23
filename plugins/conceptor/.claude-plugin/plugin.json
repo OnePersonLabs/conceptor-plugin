@@ -1,7 +1,7 @@
 {
   "name": "conceptor",
-  "version": "1.0.0",
-  "description": "Standalone conceptual engineering engine: reconstruct product meaning, project O(blast-radius) frustums, judge changes, and migrate cleanly to or from any tool.",
+  "version": "2.0.0",
+  "description": "Causal meaning engine for Claude Code, Codex, and Antigravity: bloodline X-ray, counterfactual blast-radius strikes, zero-token negative firewalls, parallel worktree Meaning Diffs, O(blast-radius) frustum slices, and Orbital Studio.",
   "author": {
     "name": "OnePersonLabs"
   },

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conceptor -- Pre-Edit Strike &amp; Bloodline X-Ray</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 1200px; height: 675px; overflow: hidden;
+    background: radial-gradient(circle at 18% 12%, #192438 0%, #0b0f17 65%);
+    color: #e6edf7;
+    font: 18px/1.45 Consolas, "Cascadia Mono", "Liberation Mono", monospace;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .frame {
+    width: 1120px; background: #0e1421; border: 1.5px solid #263552;
+    border-radius: 16px; box-shadow: 0 28px 80px rgba(0,0,0,.6);
+    overflow: hidden;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 22px; background: #141d2e; border-bottom: 1px solid #24324d;
+  }
+  .dots { display: flex; gap: 9px; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; }
+  .d1 { background: #f87171; } .d2 { background: #fbbf24; } .d3 { background: #34d399; }
+  .title { font: 700 17px/1 "Segoe UI", system-ui, sans-serif; color: #cbd5e1; letter-spacing: .01em; }
+  .meta { font-size: 14px; color: #7c8da8; }
+  .body { padding: 24px 28px 22px; }
+  .cmd { color: #f8fafc; font-weight: 700; margin-bottom: 16px; font-size: 19px; }
+  .cmd span { color: #38bdf8; }
+  .row { display: grid; grid-template-columns: 168px 1fr; gap: 14px; margin-bottom: 15px; align-items: start; }
+  .tag {
+    display: inline-block; padding: 3px 10px; border-radius: 6px; font-weight: 700;
+    font-size: 15px; letter-spacing: .04em; text-align: center;
+  }
+  .t-vap { background: rgba(248,113,113,.16); color: #fca5a5; border: 1px solid #f87171; }
+  .t-reo { background: rgba(251,191,36,.16); color: #fde68a; border: 1px solid #fbbf24; }
+  .t-unt { background: rgba(52,211,153,.14); color: #a7f3d0; border: 1px solid #34d399; }
+  .t-bar { background: rgba(167,139,250,.16); color: #ddd6fe; border: 1px solid #a78bfa; }
+  .desc strong { color: #ffffff; }
+  .muted { color: #94a3b8; font-size: 16px; }
+  .footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px 28px; background: #111827; border-top: 1px solid #24324d;
+    font: 600 15px/1 "Segoe UI", system-ui, sans-serif; color: #94a3b8;
+  }
+  .footer b { color: #f5b942; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="topbar">
+      <div class="dots"><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div></div>
+      <div class="title">What Conceptor shows before your agent edits a single file</div>
+      <div class="meta">0 files edited · 0 LLM tokens</div>
+    </div>
+    <div class="body">
+      <div class="cmd">$ <span>conceptor strike --preview</span> "Scrap the public website, keep the catalog internal"</div>
+      <div class="row">
+        <div class="tag t-vap">[VAPORIZE]</div>
+        <div class="desc">
+          <strong>src/web/publicCatalog.ts, scripts/buildPublicFeed.ts + 10 orphaned tests</strong><br>
+          <span class="muted">Sole justification [[public-request-page]] retired -- delete on turn 1 instead of spending 40 turns "fixing" dead tests.</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="tag t-reo">[REOPENED]</div>
+        <div class="desc">
+          <strong>[[librarian-export#hide-active-holds]]</strong><br>
+          <span class="muted">Public audience is gone. Ask owner: reveal held tracks and hold reasons to staff in the internal JSONL export?</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="tag t-unt">[UNTOUCHED]</div>
+        <div class="desc">
+          <strong>[[track-holds#playback-skip]] &rarr; src/player/scheduler.ts</strong><br>
+          <span class="muted">Isolation boundary holds at internal playback queue (unaffected).</span>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:0">
+        <div class="tag t-bar">[X-RAY]</div>
+        <div class="desc">
+          <strong>1,840 LOC / 9 tests flagged as BARNACLES</strong><br>
+          <span class="muted">Dead islands kept alive solely by their own tests; traced to 0 owner decisions.</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <div><b>Conceptor v2.0</b> · Claude Code · Codex · Antigravity · Free · MIT</div>
+      <div>github.com/OnePersonLabs/conceptor-plugin</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { matchesAnyGlob, toPosixPath } from './glob.mjs';
 import { extractSourceExcerpt } from './graph.mjs';
 
-const FACET_TERMS = [
+export const FACET_TERMS = [
   ['public', 'export', 'visible', 'audience', 'listener', 'website', 'catalog', 'search'],
   ['save', 'store', 'persist', 'database', 'storage', 'offline', 'tag', 'card', 'sync'],
   ['time', 'latency', 'clock', 'audio', 'realtime', 'tempo', 'millisecond', 'expire'],
@@ -11,14 +11,14 @@ const FACET_TERMS = [
   ['delete', 'retire', 'archive', 'hold', 'remove', 'obsolete', 'cleanup', 'resume'],
 ];
 
-function tokenize(text) {
+export function tokenize(text) {
   return String(text ?? '')
     .toLowerCase()
     .split(/[^a-z0-9_-]+/)
     .filter((t) => t.length >= 3);
 }
 
-function scoreOverlap(queryTokens, candidateText) {
+export function scoreOverlap(queryTokens, candidateText) {
   if (queryTokens.size === 0) return 0;
   const candidateTokens = new Set(tokenize(candidateText));
   let score = 0;
@@ -39,7 +39,7 @@ function collectDirtyGitFiles(rootDir) {
     const res = spawnSync(
       'git',
       ['--no-optional-locks', '-c', 'core.fsmonitor=false', '--no-pager', '--no-ext-diff', 'status', '--porcelain'],
-      { cwd: rootDir, encoding: 'utf8', timeout: 500, windowsHide: true },
+      { cwd: rootDir, encoding: 'utf8', timeout: 500, windowsHide: true, shell: false },
     );
     if (res.status !== 0 || !res.stdout) return [];
     const files = [];

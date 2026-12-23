@@ -43,7 +43,8 @@ Follow [the meaning store](../../references/meaning.md) and protect against foss
 
 - Auto-park all unverified inferences safely as `status: candidate` or `observed` (zero blocking authority, zero user nagging).
 - Surface a compact **"Trees in the Highway / Contradictions"** summary and ask **at most 1--3 highest-impact contradictions per turn**, keeping a `You are here: <progress>` orientation line.
-- Validate the finished store and show the XYZ-vs-ABC map:
+- Validate the finished store, inspect bloodline provenance, and show the XYZ-vs-ABC map:
   `node "<skill-dir>/../../bin/conceptor.mjs" check --graph --root <repo-root>`
+  `node "<skill-dir>/../../bin/conceptor.mjs" xray --root <repo-root>`
   `node "<skill-dir>/../../bin/conceptor.mjs" horizon --root <repo-root>`
 - Do not delete the user's old SDD folders unless they explicitly ask after verifying `.conceptor/`.

@@ -7,7 +7,7 @@ description: Judge whether a proposed plan or finished diff keeps, deliberately 
 
 Use [the meaning store](../../references/meaning.md) and verbatim `.conceptor/sources/`. Trace disputed rules to the latest applicable human decision even when code, tests, and docs all agree on the same agent guess.
 
-1. **Recover governing context.** Run [$conceptor:recover-meaning](../recover-meaning/SKILL.md) for the request or actual `git diff` (reusing a fresh frustum if already gathered). Resolve discrepancies against `.conceptor/sources/`. Check `conceptor horizon` when a smaller **ABC** step could accidentally paint unanchored North-Star **XYZ** obligations into a corner.
+1. **Recover governing context.** Run [$conceptor:recover-meaning](../recover-meaning/SKILL.md) for the request or actual `git diff` (reusing a fresh slice if already gathered). On Git diffs or parallel worktree branches, run `node "<skill-dir>/../../bin/conceptor.mjs" diff [base..head] [--against base..other] --root <repo-root>` to surface relational deltas, silent Lens wipes, negative firewall breaches (`forbids` / `blind_to`), and cross-branch collisions. Resolve discrepancies against `.conceptor/sources/`. Check `conceptor horizon` when a smaller **ABC** step could accidentally paint unanchored North-Star **XYZ** obligations into a corner.
 2. **Separate promises from incidental choices.** List every promise the change adds, alters, or removes. Identify anything that loses its sole justifying concept (code, flags, docs, and tests that only existed for a retired assumption) and flag it for removal.
 3. **Classify each effect separately** (one request can have multiple verdicts):
    - **rewording**: prose rephrased, meaning unchanged.

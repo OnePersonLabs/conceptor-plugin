@@ -46,6 +46,7 @@ reopen_when:              # stack, cost, latency, or scaling premises that reope
 relations:
   - { type: requires, target: shared-musical-path, status: accepted }   # accepted | observed
   - { type: informs, target: mind-and-body, status: accepted, stops_at: "Private rewards unless cues change." }
+  - { type: forbids, target: challenge-scoring, status: accepted }      # forbids | blind_to: enforced across imports at 0 tokens
 ---
 Why it matters, the reasons, exceptions, examples, and links to [[shared-musical-path]]
 and the deciding passages in `.conceptor/sources/`.
@@ -99,7 +100,11 @@ Task status, sprint checklists, plans, progress counters, evidence logs, and wor
 
 Run from the installed plugin root (`node "<skill-dir>/../../bin/conceptor.mjs"`):
 
-- `frustum [--files a,b] [--git-diff] [--prompt "..."] [--terms a,b] [--budget 3500] [--json]`: Two-beam context projection (Hop 0--1 full slice, Hop 2 conditions + `##` headings, Hop 3 IDs, plus ranked `reopen_when` / unvisited invariant radar and explicit unvisited-names tail).
-- `check [--graph] [--run-lenses] [--strict-selectors] [--files a,b] [--json]`: Validates YAML, `[[concept-id]]` links, source citations, `ban:` terms, advisory precision warnings, and optionally runs Lens `checks:` (CLI-only, never run inside hooks).
+- `slice` / `frustum [--files a,b] [--git-diff] [--prompt "..."] [--terms a,b] [--budget 3500] [--json]`: Two-beam context projection (Hop 0--1 full slice, Hop 2 conditions + `##` headings, Hop 3 IDs, plus ranked `reopen_when` / unvisited invariant radar and explicit unvisited-names tail).
+- `xray [--with-chats] [--chat-source PATH] [--json]`: Forensic bloodline provenance scan across the import graph separating Sovereign (decision-anchored), Derived & Reachable Support (stack-backed or imported by live entrypoints), and Barnacles (test-only dead islands, retired residue, unanchored orphans). External chat directories are scanned only when explicitly passed via `--chat-source` or `--with-chats`.
+- `strike [--preview] "<pivot>" [--retire id1,id2] [--files a,b] [--json]`: Non-destructive counterfactual blast-radius raycast emitting `[VAPORIZE]` dead files and orphaned witness tests, `[TRANSPLANT]` surviving obligations, `[REOPENED]` coupled concepts, `[TRIPWIRE]` detonated `reopen_when` premises, and `[UNTOUCHED]` boundaries.
+- `diff [RANGE_A] [RANGE_B] [--against RANGE_B] [--json]`: Git relational Meaning Diff (`realization`, `rewording`, `evolution`, `break`, silent Lens wipes, negative firewall checks) and two-branch parallel worktree semantic collision detection.
+- `check [--graph] [--run-lenses] [--strict-selectors] [--files a,b] [--json]`: Validates YAML, `[[concept-id]]` links, source citations, `ban:` terms, `forbids`/`blind_to` zero-token import firewalls, advisory precision warnings, and optionally runs Lens `checks:` (CLI-only, never run inside hooks).
 - `horizon [--json]`: Truthful 4-bucket XYZ-vs-ABC map (Anchored + Checked, Anchored Navigation Only, Unanchored North-Star XYZ, and Watchlist of candidates / observed relations / `reopen_when` premises).
+- `studio [--port 4242] [--export-html PATH] [--json]`: Launches the local `127.0.0.1` Orbital Studio HUD (or writes a self-contained static HTML snapshot via `--export-html`) with interactive constellation, live strike preview bar, bloodline inspector, and git timeline scrubber.
 - `extract-chat --source <path> [--cwd <repo>] [--limit 40] [--max-chars 24000] [--json]`: Opt-in streaming transcript reader for Claude Code, Codex, and Antigravity JSONL logs (used only with explicit user permission during migration).

@@ -10,9 +10,20 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir, userInfo } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { join, relative, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkStore, matchesBannedTerm } from './check.mjs';
+import {
+  buildCodeGraph,
+  classifyFileRole,
+  resolveImportSpecifier,
+  scanSourceStructure,
+} from './callgraph.mjs';
+import {
+  checkStore,
+  getConceptCodeFiles,
+  getNegativeFirewallRules,
+  matchesBannedTerm,
+} from './check.mjs';
 import { computeFrustum, findBanHitsInText } from './frustum.mjs';
 import { findProjectContext, matchesAnyGlob, toPosixPath } from './glob.mjs';
 import { loadConceptorGraph } from './graph.mjs';
@@ -384,6 +395,54 @@ export function handleHookPayload(payload) {
               return { stdout: JSON.stringify({ decision: 'deny', reason }), exitCode: 0 };
             }
             return { stdout: '', stderr: `${reason}\n`, exitCode: 2 };
+          }
+        }
+      }
+
+      const firewallRules = getNegativeFirewallRules(graph);
+      if (firewallRules.length > 0) {
+        let codeGraph = null;
+        for (const rel of relTargets) {
+          if (classifyFileRole(rel) !== 'code') continue;
+          const scanned = scanSourceStructure(proposed, extname(rel));
+          if (scanned.imports.length === 0) continue;
+
+          for (const rule of firewallRules) {
+            const allSource = getConceptCodeFiles(graph, rule.sourceConceptId);
+            const allTarget = getConceptCodeFiles(graph, rule.targetConceptId);
+            if (!allSource.has(rel) || allTarget.has(rel)) continue;
+            const targetExclusive = new Set([...allTarget].filter((f) => !allSource.has(f)));
+            if (targetExclusive.size === 0) continue;
+
+            if (!codeGraph) codeGraph = buildCodeGraph(graph.rootDir, graph.projectFiles);
+            for (const spec of scanned.imports) {
+              const directTarget = resolveImportSpecifier(rel, spec, codeGraph.fileMap);
+              if (!directTarget) continue;
+              let violatedTarget = targetExclusive.has(directTarget) ? directTarget : null;
+              if (!violatedTarget) {
+                const seen = new Set([directTarget]);
+                const q = [directTarget];
+                while (q.length > 0 && !violatedTarget) {
+                  const cur = q.shift();
+                  for (const nxt of codeGraph.importsOf.get(cur) ?? []) {
+                    if (codeGraph.roleOf.get(nxt) !== 'code' || seen.has(nxt)) continue;
+                    seen.add(nxt);
+                    if (targetExclusive.has(nxt)) {
+                      violatedTarget = nxt;
+                      break;
+                    }
+                    q.push(nxt);
+                  }
+                }
+              }
+              if (violatedTarget) {
+                const reason = `Conceptor blocked forbidden coupling in ${rel}: [[${rule.sourceConceptId}]] ${rule.type} [[${rule.targetConceptId}]] (imports ${violatedTarget})`;
+                if (host === 'antigravity') {
+                  return { stdout: JSON.stringify({ decision: 'deny', reason }), exitCode: 0 };
+                }
+                return { stdout: '', stderr: `${reason}\n`, exitCode: 2 };
+              }
+            }
           }
         }
       }

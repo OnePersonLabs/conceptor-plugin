@@ -6,8 +6,10 @@ status: accepted
 conditions:
   - reconstruction#independent-basis
   - reconstruction#changed-premise
+  - reconstruction#bloodline-and-firewalls
   - surgical-change#reach
   - surgical-change#rebuild
+  - surgical-change#counterfactual-and-merge-diff
 selectors:
   - id: engine
     patterns: [plugins/conceptor/bin/conceptor.mjs, plugins/conceptor/lib/*.mjs]
@@ -36,12 +38,15 @@ checks:
       - tests/frustum-check-horizon.test.mjs
       - tests/hooks-and-packaging.test.mjs
       - tests/migration-and-extract.test.mjs
+      - tests/hyperspace-v2.test.mjs
     selectors: [engine, hooks, discovery, design, continuity, migration]
     conditions:
       - reconstruction#independent-basis
       - reconstruction#changed-premise
+      - reconstruction#bloodline-and-firewalls
       - surgical-change#reach
       - surgical-change#rebuild
+      - surgical-change#counterfactual-and-merge-diff
     evidence: runtime
 ---
 

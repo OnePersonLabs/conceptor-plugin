@@ -6,7 +6,7 @@
     {
       "name": "conceptor",
       "source": "./plugins/conceptor",
-      "description": "Standalone conceptual engineering engine: reconstruct product meaning, project O(blast-radius) frustums, judge changes, and migrate cleanly to or from any tool.",
+      "description": "Causal meaning engine for Claude Code, Codex, and Antigravity: bloodline X-ray, counterfactual blast-radius strikes, zero-token negative firewalls, parallel worktree Meaning Diffs, O(blast-radius) frustum slices, and Orbital Studio.",
       "category": "development"
     }
   ]

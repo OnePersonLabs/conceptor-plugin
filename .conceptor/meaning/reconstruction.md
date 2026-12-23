@@ -8,6 +8,8 @@ conditions:
     text: A fresh agent can reason from accepted purposes, relationships and constraints independently of the current design.
   - id: changed-premise
     text: A new requirement can reopen an earlier choice before the two have any connection in code.
+  - id: bloodline-and-firewalls
+    text: Deterministic provenance scans separate owner-anchored code and reachable helpers from test-only dead islands, and negative relational firewalls block forbidden couplings across imports at zero LLM tokens.
 ---
 
 The [owner's highway example](../sources/2026-12-04-reconstruction.md#how-a-mistake-becomes-a-requirement-by-accident) explains the danger. An agent plants a tree in the road. The next agent sees it there and concludes that driving into trees must be a design requirement.
@@ -34,3 +36,5 @@ The following agent illustrations spell out two different reasons to revisit the
 In either case, bring the consequence into the discussion while the mechanic is still negotiable. Check the actual guarantees, costs and alternatives before proposing a change. If a trade fits in one atomic update and the cost assumption holds, neither example by itself gives a reason to migrate.
 
 This is why [examples](teaching-examples.md) belong beside the idea. A bare instruction to “check for conflicts” can easily miss the second case.
+
+In v2.0 ([hyperspace decision](../sources/2026-12-23-hyperspace-v2.md#building-all-five-v2-capabilities)), `conceptor xray` automates bloodline provenance across the callgraph (Sovereign, Derived/Reachable, and Barnacles), while `forbids` and `blind_to` edges compile into sub-second zero-token import firewalls enforced in both `conceptor check` and `PreToolUse` hooks.
