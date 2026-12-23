@@ -1,8 +1,9 @@
 {
   "name": "conceptor",
   "displayName": "Conceptor",
-  "version": "0.2.4",
-  "description": "Recover a project's recorded meaning, judge changes against it, and record meaning decisions.",
+  "version": "1.0.0",
+  "description": "Standalone conceptual engineering engine: reconstruct product meaning, project O(blast-radius) frustums, judge changes, and migrate cleanly to or from any tool.",
+  "logo": "assets/logo.svg",
   "author": {
     "name": "OnePersonLabs"
   },

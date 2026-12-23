@@ -1,12 +1,12 @@
 {
   "name": "conceptor",
   "owner": { "name": "OnePersonLabs" },
-  "metadata": { "description": "Conceptor: keep agents working from a project's recorded meaning, for Claude Code and Codex." },
+  "metadata": { "description": "Conceptor: standalone conceptual engineering engine for Claude Code, Codex, and Antigravity." },
   "plugins": [
     {
       "name": "conceptor",
       "source": "./plugins/conceptor",
-      "description": "Recover a project's recorded meaning, judge changes against it, and record meaning decisions.",
+      "description": "Standalone conceptual engineering engine: reconstruct product meaning, project O(blast-radius) frustums, judge changes, and migrate cleanly to or from any tool.",
       "category": "development"
     }
   ]

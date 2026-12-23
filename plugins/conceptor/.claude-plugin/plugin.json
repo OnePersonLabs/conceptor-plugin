@@ -1,9 +1,12 @@
 {
   "name": "conceptor",
-  "version": "0.2.4",
-  "description": "Recover a project's recorded meaning, judge changes against it, and record meaning decisions.",
-  "author": { "name": "OnePersonLabs" },
+  "version": "1.0.0",
+  "description": "Standalone conceptual engineering engine: reconstruct product meaning, project O(blast-radius) frustums, judge changes, and migrate cleanly to or from any tool.",
+  "author": {
+    "name": "OnePersonLabs"
+  },
   "license": "MIT",
   "repository": "https://github.com/OnePersonLabs/conceptor-plugin",
-  "keywords": ["meaning", "intent", "drift", "judgment"]
+  "keywords": ["meaning", "intent", "drift", "judgment", "frustum", "claude-code", "codex"],
+  "hooks": "./hooks/claude-hooks.json"
 }

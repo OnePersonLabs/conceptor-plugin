@@ -1,12 +1,13 @@
 {
   "name": "conceptor",
-  "version": "0.2.4",
-  "description": "Recover a project's recorded meaning, judge changes against it, and record meaning decisions.",
+  "version": "1.0.0",
+  "description": "Standalone conceptual engineering engine: reconstruct product meaning, project O(blast-radius) frustums, judge changes, and migrate cleanly to or from any tool.",
   "skills": "./skills/",
+  "hooks": "./hooks/codex-hooks.json",
   "interface": {
     "displayName": "Conceptor",
-    "shortDescription": "Keep agents on a project's recorded meaning",
-    "longDescription": "A project's meaning lives in .conceptor/: concepts with relations and reasons, plus the user's own words. Agents recover it for each task, judge every change as rewording, realization, evolution or break, and show a one-line-per-relation meaning diff when meaning changes."
+    "shortDescription": "Reconstruct product meaning independently of drifted code",
+    "longDescription": "Keep verbatim owner decisions, relational concepts, lenses, patterns, and stack reopen premises in .conceptor/. Project O(blast-radius) frustums, judge changes as rewording, realization, evolution, or break with 1-line Meaning Diffs, and migrate cleanly to or from any SDD or memory tool."
   },
   "repository": "https://github.com/OnePersonLabs/conceptor-plugin"
 }
