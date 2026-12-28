@@ -18,7 +18,7 @@ A second independent author, who sees only the decisions, writes the stretch of 
 
 ## Cases
 
-50 new messages from the owner, each sent after all 400 decisions. No case shares content words with the older decision it turns on. The four kinds with a collision come from failures seen in a real project's history.
+50 new messages from the owner, each sent after all 400 decisions. No case shares content words with the older decision it turns on.
 
 | Kind | Count | The owner's message | A correct plan |
 |---|---|---|---|

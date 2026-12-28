@@ -25,29 +25,29 @@ One named idea the product depends on. Its identity is its relations and invaria
 
 ```yaml
 ---
-id: contextual-learning
+id: held-items
 kind: concept
-title: Ability is learned from context, blind to challenge results
+title: Held items stay out of public view
 status: accepted          # accepted | candidate | retired
 terms:
-  aliases: [contextual-assessment]
+  aliases: [item-hold]
   ban:
-    - term: drill
-      reason: Invites graded pass/fail exercises instead of self-led practice.
+    - term: delete
+      reason: Suggests the item is gone. Staff still see it and the hold can end.
       scope: ["src/**", "docs/**"]
       severity: warn      # warn (default) | block
 conditions:               # checkable promises; the body prose stays authoritative too
-  - id: challenge-blind
-    text: Assessment never reads challenge outcomes.
+  - id: public-hidden
+    text: Public exports never include an item with an active hold.
     evidence: runtime     # runtime | static
 reopen_when:              # stack, cost, latency, or scaling premises that reopen this choice
-  - id: cross-owner-atomicity
-    text: A new mechanic requires atomic cross-player transfers or more than 10 writes per turn.
+  - id: cross-branch-atomicity
+    text: A hold must take effect at several branches in one atomic write.
 relations:
-  - { type: requires, target: shared-musical-path, status: accepted }   # accepted | observed
-  - { type: informs, target: mind-and-body, status: accepted, stops_at: "Private rewards unless cues change." }
+  - { type: requires, target: item-catalog, status: accepted }   # accepted | observed
+  - { type: informs, target: staff-display, status: accepted, stops_at: "Staff-only views unless they become public." }
 ---
-Why it matters, the reasons, exceptions, examples, and links to [[shared-musical-path]]
+Why it matters, the reasons, exceptions, examples, and links to [[item-catalog]]
 and the deciding passages in `.conceptor/sources/`.
 ```
 

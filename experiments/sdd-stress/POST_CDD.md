@@ -24,7 +24,7 @@ Conceptor and Spec Kit asked in all seven runs. Plain, the saved-messages setup,
 
 Asking too often would make it useless, so I counted. Over a 24-session run Conceptor asked me twice, both on calls only I could make. On average I had about 480 words to review per session with Conceptor, and about 1,470 words of specs and plans with Spec Kit.
 
-I tried Spec Kit, OpenSpec and GSD before building this. With each one I ended up writing, reading and maintaining spec docs, and I was the guardian of the specs. I'm a solo dev with ADHD and don't have the attention span for that. When I miss something I find out late. My music app has been rewritten four times.
+I tried Spec Kit, OpenSpec and GSD before building this. With each one I ended up writing, reading and maintaining spec docs, and I was the guardian of the specs. I'm a solo dev with ADHD and don't have the attention span for that. When I miss something I find out late.
 
 What I kept explaining to the agent was in no file: what each part of the project is for, why I decided it that way, and what else depends on it. I call that the concept. A spec is one way of writing it down, and so are the code and the tests. Conceptor keeps the concept in the repo as files. Each idea the project depends on gets a short file with what it is, what it relates to, the reasons, and my words from when I decided it, verbatim and dated. The agent writes those when I make a decision. Before it builds, the model sorts the request: it keeps what I decided, changes it on purpose, or breaks it. It only interrupts me for the last two.
 
