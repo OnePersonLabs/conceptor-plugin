@@ -150,7 +150,7 @@ node --test tests/*.test.mjs
 | Skill | What it does |
 | --- | --- |
 | `$conceptor:recover-meaning` | Project the active slice, run strike previews, trace indirect consequences, and verify verbatim sources. |
-| `$conceptor:judge-change` | Classify each effect as `rewording`, `realization`, `evolution`, or `break` with a 1-line-per-relation Meaning Diff. |
+| `$conceptor:judge-change` | Classify each effect as `rewording`, `realization`, `evolution`, or `break`. Check affected comments even outside the diff and use a concrete case to clarify ambiguous requests. Report each evolution or break in a 1-line-per-relation Meaning Diff. |
 | `$conceptor:plan-change` | Plan clean-first from `.conceptor/` meaning and the XYZ horizon before touching code. |
 | `$conceptor:apply-change` | Implement across consumers, enforcing the 2-strike circuit breaker and post-diff judgment. |
 | `$conceptor:reconcile-and-learn` | Capture verbatim sources, `[[concept-id]]` links, `reopen_when` tripwires, Lenses, Patterns, and teaching counterexamples. |
