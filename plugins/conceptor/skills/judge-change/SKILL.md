@@ -15,5 +15,5 @@ Use [the meaning store](../../references/meaning.md) and verbatim `.conceptor/so
    - **evolution**: the user clearly and deliberately asked to add, revise, or retire accepted meaning.
    - **break**: the change violates, weakens, or silently loses accepted meaning (or triggers a `reopen_when` premise without addressing it), even if all tests pass.
 4. **Hold proposed breaks.** Explain in plain English what accepted promise would be lost, quote the deciding `.conceptor/sources/` words, and propose a clean alternative that serves the user's goal.
-5. **Emit a 1-line-per-relation Meaning Diff** whenever meaning evolves or breaks (for example: `"Sessions now own assessment; public exports inherit active holds."`), naming every affected consumer.
+5. **Emit a 1-line-per-relation Meaning Diff** whenever meaning evolves or breaks (for example: `"The website now owns the export format; public exports inherit active holds."`), naming every affected consumer.
 6. **Ask self-contained questions when ambiguous.** If a request is ambiguous between `evolution` and `break`, ask one plain, self-contained question stating what was decided before, what the new request changes, the consequence, and a recommended option. Do not guess.

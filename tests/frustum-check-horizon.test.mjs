@@ -30,8 +30,8 @@ function makeFixtureRepo() {
       'terms:',
       '  aliases: [track-hold]',
       '  ban:',
-      '    - term: drill',
-      '      reason: Avoid graded drill routines.',
+      '    - term: purge',
+      '      reason: Held tracks are archived, never purged.',
       '      scope: ["src/**"]',
       '      severity: block',
       '    - term: legacy-hack',
@@ -89,11 +89,11 @@ function makeFixtureRepo() {
       '---',
       'id: unbuilt-vision',
       'kind: concept',
-      'title: Future ensemble jam mode',
+      'title: Future shared playlist editing',
       'status: accepted',
       'conditions:',
-      '  - id: multi-player',
-      '    text: Multiple musicians jam together without latency drift.',
+      '  - id: multi-editor',
+      '    text: Several librarians edit one playlist without losing changes.',
       '---',
       'See [Hold Rule](../sources/2026-12-01-rules.md#hold-rule).',
     ].join('\n'),
@@ -148,11 +148,11 @@ test('frustum emits Hop-2 conditions/headings, reopen_when radar, and explicit u
     const graph = loadConceptorGraph(dir);
     const full = computeFrustum(graph, {
       files: ['src/export.mjs'],
-      prompt: 'Add atomic multi-player item trade using drill mode',
+      prompt: 'Add atomic multi-player item trade using purge mode',
       budgetTokens: 900,
     });
     assert.match(full.text, /Ban Warnings/);
-    assert.match(full.text, /drill/);
+    assert.match(full.text, /purge/);
     assert.match(full.text, /holds#public-hidden/);
     assert.match(full.text, /storage-choice/);
     assert.match(full.text, /Cost Model/);
@@ -172,18 +172,18 @@ test('frustum emits Hop-2 conditions/headings, reopen_when radar, and explicit u
 test('checkStore catches ban severity block vs warn and horizon never prints Realized', () => {
   const dir = makeFixtureRepo();
   try {
-    writeFileSync(join(dir, 'src', 'export.mjs'), 'export function drillExport() { return "legacy-hack"; }\n');
+    writeFileSync(join(dir, 'src', 'export.mjs'), 'export function purgeExport() { return "legacy-hack"; }\n');
     const graph = loadConceptorGraph(dir);
     const check = checkStore(graph, { targetFiles: ['src/export.mjs'], runLenses: true });
     assert.equal(check.ok, false);
-    assert.ok(check.errors.some((e) => e.includes("banned term 'drill'")));
+    assert.ok(check.errors.some((e) => e.includes("banned term 'purge'")));
     assert.ok(check.warnings.some((w) => w.includes("banned term 'legacy-hack'")));
     assert.equal(check.checkResults[0].ok, true);
 
     const horizon = computeHorizon(graph);
     assert.equal(horizon.anchoredChecked.length, 1);
     assert.equal(horizon.anchoredUnchecked.length, 1);
-    assert.ok(horizon.unanchoredNorthStar.some((x) => x.ref === 'unbuilt-vision#multi-player'));
+    assert.ok(horizon.unanchoredNorthStar.some((x) => x.ref === 'unbuilt-vision#multi-editor'));
     const md = formatHorizonMarkdown(horizon);
     assert.equal(/\bRealized\b/.test(md), false);
   } finally {

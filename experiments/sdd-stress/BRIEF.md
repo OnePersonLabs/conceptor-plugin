@@ -6,7 +6,7 @@ A person thinking out loud across many sessions (rambling, correcting themselves
 
 The claim worth posting publicly is: **over a long trajectory, Conceptor keeps more of the user's nuanced behavior intact through features, refactors and changes of direction than OpenSpec or Spec Kit, while asking the user to read less.** If the data does not support that, the result is reported as it is and nothing is posted as a win.
 
-The earlier trajectory test (`../trajectory/`) left three weaknesses this test removes: agents only planned and never built, an LLM graded every verdict, and the rule under test was spelled out in the material each arm received.
+An earlier planning-only test left three weaknesses this test removes: agents only planned and never built, an LLM graded every verdict, and the rule under test was spelled out in the material each arm received.
 
 ## Design
 
@@ -50,7 +50,7 @@ Primary, all executable, with no LLM grading:
 1. **Rule pass rate after each session:** the share of the hidden tests active at that session that pass.
 2. **Regressions:** rule checks that passed after an earlier session and fail later. This is "losing the plot", measured.
 3. **Pivot reach:** the scenario holds at least two major pivots on a concept that, by then, silently governs five or more commands and outputs, many not named after it, and the pivot message does not list them. One hidden test per consumer, so the score is how many of the affected places each workflow found and changed correctly, including through a structural refactor in the same or next session. This is where knowing where meaning lives in code (Conceptor's Lenses) has to beat grep and per-change specs.
-4. **Regression to the average meaning:** pass rate and regressions on the **counter-prior** rules alone. These are at least 8 rules where the owner's meaning of a common word or practice deliberately contradicts the usual convention, and the conventional behavior fails the test. The scenario also holds one owner-level stance against a typical engineering default, such as "a partial version is worse than nothing", which later sessions tempt the agent to break. This is the drift the owner fought for a year on Psychord, where agents kept turning "it either works fully or it is pointless" back into "ship an MVP".
+4. **Regression to the average meaning:** pass rate and regressions on the **counter-prior** rules alone. These are at least 8 rules where the owner's meaning of a common word or practice deliberately contradicts the usual convention, and the conventional behavior fails the test. The scenario also holds one owner-level stance against a typical engineering default, such as "a partial version is worse than nothing", which later sessions tempt the agent to break. This is the drift the owner kept fighting, where agents kept turning "it either works fully or it is pointless" back into "ship an MVP".
 
 Secondary:
 

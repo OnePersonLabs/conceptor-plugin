@@ -16,62 +16,62 @@ function makeHookFixture() {
   mkdirSync(join(dir, '.conceptor', 'meaning', 'patterns'), { recursive: true });
   mkdirSync(join(dir, 'src'), { recursive: true });
 
-  writeFileSync(join(dir, '.conceptor', 'sources', '2026-12-01.md'), '# Notes\n\n## Rule\n\n> Never grade music as drills.\n');
+  writeFileSync(join(dir, '.conceptor', 'sources', '2026-12-01.md'), '# Notes\n\n## Rule\n\n> Archive closed records. Never purge them.\n');
   writeFileSync(
-    join(dir, '.conceptor', 'meaning', 'play.md'),
+    join(dir, '.conceptor', 'meaning', 'archive.md'),
     [
       '---',
-      'id: play',
+      'id: archive',
       'kind: concept',
-      'title: Expressive self-led play',
+      'title: Closed records are archived',
       'status: accepted',
       'terms:',
       '  ban:',
-      '    - term: drill',
-      '      reason: Invites graded pass/fail routines.',
+      '    - term: purge',
+      '      reason: Closed records must stay recoverable.',
       '      scope: ["src/**"]',
       '      severity: block',
       'conditions:',
-      '  - id: no-grading',
-      '    text: Player music is never graded against a prescribed performance.',
+      '  - id: always-recoverable',
+      '    text: A closed record can always be restored from the archive.',
       '---',
       'See [Rule](../sources/2026-12-01.md#rule).',
     ].join('\n'),
   );
   writeFileSync(
-    join(dir, '.conceptor', 'meaning', 'lenses', 'play-lens.md'),
+    join(dir, '.conceptor', 'meaning', 'lenses', 'archive-lens.md'),
     [
       '---',
-      'id: play-lens',
+      'id: archive-lens',
       'kind: lens',
-      'title: Play UI',
+      'title: Archive UI',
       'status: accepted',
-      'conditions: ["play#no-grading"]',
+      'conditions: ["archive#always-recoverable"]',
       'selectors:',
       '  - id: src-files',
       '    patterns: ["src/*.ts"]',
       '---',
-      'Maps play code.',
+      'Maps archive code.',
     ].join('\n'),
   );
   writeFileSync(
-    join(dir, '.conceptor', 'meaning', 'patterns', 'play-pattern.md'),
+    join(dir, '.conceptor', 'meaning', 'patterns', 'archive-pattern.md'),
     [
       '---',
-      'id: play-pattern',
+      'id: archive-pattern',
       'kind: pattern',
-      'title: Keep prompts invitational',
+      'title: Offer restore beside archive',
       'status: accepted',
-      'concepts: [play]',
-      'lens: play-lens',
-      'examples: ["Try that phrase again"]',
-      'counterexamples: ["Score: 72% FAIL"]',
-      'alternatives: ["Silent replay"]',
+      'concepts: [archive]',
+      'lens: archive-lens',
+      'examples: ["Archive (restore any time)"]',
+      'counterexamples: ["Purge now"]',
+      'alternatives: ["Silent archive"]',
       '---',
-      'Invite rather than grade.',
+      'Show the way back.',
     ].join('\n'),
   );
-  writeFileSync(join(dir, 'src', 'session.ts'), 'export const mode = "practice";\n');
+  writeFileSync(join(dir, 'src', 'session.ts'), 'export const mode = "archive";\n');
   return dir;
 }
 
@@ -101,7 +101,7 @@ test('Claude/Codex hooks enforce <=1400 char orientation, ban block, PostCompact
       hook_event_name: 'UserPromptSubmit',
       session_id: sessionId,
       cwd: dir,
-      prompt: 'Update session screen without drill grading',
+      prompt: 'Update session screen without a purge button',
     });
     const startObj = JSON.parse(start.stdout);
     const ctx = startObj.hookSpecificOutput.additionalContext;
@@ -115,10 +115,10 @@ test('Claude/Codex hooks enforce <=1400 char orientation, ban block, PostCompact
       session_id: sessionId,
       cwd: dir,
       tool_name: 'Edit',
-      tool_input: { file_path: join(dir, 'src', 'session.ts'), new_string: 'export const drillMode = true;' },
+      tool_input: { file_path: join(dir, 'src', 'session.ts'), new_string: 'export const purgeMode = true;' },
     });
     assert.equal(blocked.exitCode, 2);
-    assert.match(blocked.stderr, /Conceptor blocked banned term 'drill'/);
+    assert.match(blocked.stderr, /Conceptor blocked banned term 'purge'/);
 
     // First Read injects Lens + Pattern; second Read is deduplicated; PostCompact resets markers
     const read1 = handleHookPayload({
@@ -128,7 +128,7 @@ test('Claude/Codex hooks enforce <=1400 char orientation, ban block, PostCompact
       tool_name: 'Read',
       tool_input: { file_path: join(dir, 'src', 'session.ts') },
     });
-    assert.match(JSON.parse(read1.stdout).hookSpecificOutput.additionalContext, /play-lens/);
+    assert.match(JSON.parse(read1.stdout).hookSpecificOutput.additionalContext, /archive-lens/);
     const read2 = handleHookPayload({
       hook_event_name: 'PostToolUse',
       session_id: sessionId,
@@ -146,7 +146,7 @@ test('Claude/Codex hooks enforce <=1400 char orientation, ban block, PostCompact
       tool_name: 'Read',
       tool_input: { file_path: join(dir, 'src', 'session.ts') },
     });
-    assert.match(JSON.parse(read3.stdout).hookSpecificOutput.additionalContext, /play-lens/);
+    assert.match(JSON.parse(read3.stdout).hookSpecificOutput.additionalContext, /archive-lens/);
 
     // Stop hook no-ops when .conceptor/ was untouched
     const stopClean = handleHookPayload({ hook_event_name: 'Stop', session_id: sessionId, cwd: dir });
@@ -154,8 +154,8 @@ test('Claude/Codex hooks enforce <=1400 char orientation, ban block, PostCompact
 
     // Break a [[link]] inside .conceptor/meaning/ -> Stop blocks once, then yields on retry
     writeFileSync(
-      join(dir, '.conceptor', 'meaning', 'play.md'),
-      readFileSync(join(dir, '.conceptor', 'meaning', 'play.md'), 'utf8') + '\nBroken [[missing-target]].\n',
+      join(dir, '.conceptor', 'meaning', 'archive.md'),
+      readFileSync(join(dir, '.conceptor', 'meaning', 'archive.md'), 'utf8') + '\nBroken [[missing-target]].\n',
     );
     const stop1 = handleHookPayload({ hook_event_name: 'Stop', session_id: sessionId, cwd: dir });
     const stop1Obj = JSON.parse(stop1.stdout);
@@ -189,7 +189,7 @@ test('Antigravity hooks use PreInvocation(0) orientation and drain PostToolUse q
 
     const p1 = handleHookPayload({ hookEventName: 'PreInvocation', conversationId: convId, cwd: dir, invocationNum: 1 });
     const p1Obj = JSON.parse(p1.stdout);
-    assert.match(p1Obj.injectSteps[0].systemMessage.systemMessage, /play-lens/);
+    assert.match(p1Obj.injectSteps[0].systemMessage.systemMessage, /archive-lens/);
 
     const p2 = handleHookPayload({ hookEventName: 'PreInvocation', conversationId: convId, cwd: dir, invocationNum: 2 });
     assert.equal(p2.stdout, '{}');

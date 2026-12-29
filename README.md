@@ -10,7 +10,7 @@ Conceptor keeps your verbatim words, the relational concepts behind them, the te
 
 Installing Conceptor alone requires no companion plugins, no `npm install`, no background daemon, and no external database:
 
-- **Canonical vocabulary & poisoned-term guards (`[[concept-id]]` + `terms.ban`):** Keep every concept locked to one canonical ID across `.conceptor/meaning/` and catch poisoned synonyms (for example `drill` in an ungraded learning app) before they steer the agent into the wrong design.
+- **Canonical vocabulary & poisoned-term guards (`[[concept-id]]` + `terms.ban`):** Keep every concept locked to one canonical ID across `.conceptor/meaning/` and catch poisoned synonyms (for example `delete` in an app that only archives) before they steer the agent into the wrong design.
 - **Two-beam `frustum` projection:** Combines a bidirectional Near-Field graph & Lens slice (Hop 0--1 full records, Hop 2 conditions + `##` headings, Hop 3 neighbor IDs) with a compact Far-Field `reopen_when` & invariant radar -- plus an explicit `[Unvisited accepted concepts]` tail so nothing is silently truncated.
 - **Tech-stack `reopen_when:` premises & scoped `Pattern` idioms:** Stack choices carry the cost, latency, or atomicity assumptions that justified them (surfacing conflicts before integration code exists), while semantic coding `Pattern` records load only when touching matching file globs (leaving syntax formatting at zero tokens in native linters).
 - **Truthful XYZ-vs-ABC `horizon` map:** Separates anchored/checked promises from unanchored North-Star **XYZ** obligations so incremental **ABC** steps never shrink or block the real product vision.

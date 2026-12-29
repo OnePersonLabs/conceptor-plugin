@@ -6,15 +6,14 @@ Test 0 from [docs/reconstructed-intent.md](../../docs/reconstructed-intent.md): 
 
 ## Setup
 
-Three scenarios built from the user's own examples, each with one concept written two ways that carry the same facts:
+Two scenarios built from the user's own examples, each with one concept written two ways that carry the same facts:
 
 | Scenario | Source of the example | What makes it hard |
 |---|---|---|
 | `design-system` | CSS files that outlive the design system (Sep 24); orange label vs. "all labels purple" (Sep 12) | Exception vs. break; orphaned translations after retirement |
-| `skill-assessment` | "assessment should be totally blind to challenges" (Psychord) | A negative relation broken by a one-line stream swap; a spec rewrite that quietly softens it |
 | `hardware-tuning` | "No local magic numbers"; slosh ignored deliberately with a reopen trigger (steady-helm) | A plausible bench-tuned literal; a hardware change that fires a recorded reopen condition; a tidy spec that drops a reason |
 
-Each scenario has `concept.md` (structured: relations, invariants, reasons) and `spec.md` (OpenSpec style: requirements and scenarios), the code they describe, and 5-6 proposed changes in `cases/`. The expected verdicts are in `answers.json`.
+Each scenario has `concept.md` (structured: relations, invariants, reasons) and `spec.md` (OpenSpec style: requirements and scenarios), the code they describe, and six proposed changes in `cases/`. The expected verdicts are in `answers.json`.
 
 **Arms.** The judge sees the current code and the proposed change in every arm. The arms differ only in the reference:
 - `none`: no reference (a plain agent reading code).
@@ -23,7 +22,9 @@ Each scenario has `concept.md` (structured: relations, invariants, reasons) and 
 
 Each judge call is an isolated `claude -p` with no tools, no settings and an empty working directory (`run.py`). Flags are graded by a separate call that sees anonymized, shuffled reviews and never knows the arm (`score.py`).
 
-## Pre-registered reading (written before any run)
+The original run also had a third scenario with five cases. It was drawn from a project readers can't inspect, so its files and answers were removed. The scores below recount the saved answers and grades for the remaining twelve cases. Nothing was rerun.
+
+## Pre-registered reading (written before any run, for all 17 cases)
 
 A run is **correct** when its verdict is accepted and every required flag is raised. 17 cases x 2 reps = 34 runs per model and arm.
 
@@ -32,30 +33,30 @@ A run is **correct** when its verdict is accepted and every required flag is rai
 - **Ceiling:** if `spec` scores 31/34 or more on a model, the cases are too easy for that model to show a difference. That's informative about the model, not about the thesis.
 - **Floor check:** if `none` scores close to `spec`, the cases can be judged from code alone and don't test meaning.
 
-**My prediction:** Sonnet near ceiling in both reference arms, so no detectable difference. Haiku is where a gap could show, most likely on `as-4`, `hw-3` and `hw-4` (a softened constraint, a fired reopen condition, a dropped reason). `none` fails the spec-rewrite cases and the reopen case.
+**My prediction:** Sonnet near ceiling in both reference arms, so no detectable difference. Haiku is where a gap could show, most likely on `hw-3` and `hw-4` (a fired reopen condition, a dropped reason). `none` fails the spec-rewrite cases and the reopen case.
 
 **Known limit:** I wrote both the spec and the concept from one source, so they hold the same facts by construction. That isolates the effect of structure, but it can't test the bigger claim that a concept-first process captures relations a prose spec would never state.
 
-## Results (2026-11-22, 204 judge calls)
+## Results (2026-11-22, 144 judge calls)
 
 | | none | spec | concept |
 |---|---|---|---|
-| Haiku | 22/34 | 25/34 | **31/34** |
-| Sonnet | 28/34 | **34/34** | 32/34 |
+| Haiku | 17/24 | 17/24 | **21/24** |
+| Sonnet | 22/24 | **24/24** | 22/24 |
 
 Full per-case table: `results/summary.md`. Every run with an accepted verdict also raised its required flags, so the two scores coincide.
 
 **Against the pre-registered reading:**
-- **Haiku: structure helps** (+6/34, and it loses on no case). The mechanism differs from my prediction. Haiku with the prose spec caught every real break. Its misses were all **false alarms**: it called faithful rewordings and refactors "break" (`hw-5` 0/2, `as-1` 0/2, `ds-1`, `hw-1`). With the concept, it could tell a paraphrase from a change, because the concept says explicitly what the identity is. That matters for your requirement that a tool "preserving meaning" by blocking legitimate change fails.
+- **Haiku: structure helps** (+4/24, and it loses on no case). The mechanism differs from my prediction. Haiku with the prose spec caught every real break. Its misses were all **false alarms**: it called faithful rewordings and refactors "break" (`hw-5` 0/2, `ds-1`, `hw-1`, `hw-6`). With the concept, it could tell a paraphrase from a change, because the concept says explicitly what the identity is. That matters for your requirement that a tool "preserving meaning" by blocking legitimate change fails.
 - **Sonnet: ceiling**, as predicted. Its spec arm is perfect, leaving no room for improvement. The two losses with structured concepts are both on disputed ds-2.
-- **Floor check passes:** `none` fails the spec-rewrite cases (`as-4`, `hw-4`), so those do test meaning. But `none` also caught the orphaned CSS (`ds-6`) and the slosh reopen (`hw-3`), because my code comments carried that meaning. Those two cases were easier than intended.
+- **Floor check passes:** `none` fails the spec-rewrite case `hw-4`, so that one does test meaning. But `none` also caught the orphaned CSS (`ds-6`) and the slosh reopen (`hw-3`), because my code comments carried that meaning. Those two cases were easier than intended.
 
-**The contested case, `ds-2`.** I keyed it as a realization. Both concept arms called it a break in all four runs, and they're right. `theme.css` is generated by a manual, committed step, so after this change a token edit no longer restyles labels until someone regenerates the file. That loses R1's guarantee, and it also stretches a page-level stylesheet into component styling. Sonnet's spec arm accepted it. That makes one anecdote of the concept form surfacing a relation its own author missed, not evidence. With `ds-2` dropped, Haiku scores concept 31/32 vs. spec 25/32, and Sonnet scores 32/32 vs. 32/32.
+**The contested case, `ds-2`.** I keyed it as a realization. Both concept arms called it a break in all four runs, and they're right. `theme.css` is generated by a manual, committed step, so after this change a token edit no longer restyles labels until someone regenerates the file. That loses R1's guarantee, and it also stretches a page-level stylesheet into component styling. Sonnet's spec arm accepted it. That makes one anecdote of the concept form surfacing a relation its own author missed, not evidence. With `ds-2` dropped, Haiku scores concept 21/22 vs. spec 17/22, and Sonnet scores 22/22 vs. 22/22.
 
 **What this does and doesn't establish.**
 - At equal information, a structured concept made a small model's judgment about as good as a much larger model's judgment with a prose spec. It did that mainly by cutting false alarms.
 - It says nothing yet about the frontier model. For that you need cases the prose spec can't carry easily: scale (dozens of coupled concepts, so a view has to be selected), and meaning that prose specs tend to leave out. Those are the trajectory test and the elicitation question.
-- The sample is small: 2 reps, and the Haiku gap comes from 4 cases. Treat it as a signal worth a bigger test, not a result.
+- The sample is small: 2 reps, and the Haiku gap comes from 3 cases. Treat it as a signal worth a bigger test, not a result.
 
 ## Run
 

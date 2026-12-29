@@ -2,7 +2,7 @@
 
 This is my interpretation, not a transcript. Your words are evidence of the need, not a specification. You were describing the problem in whatever terms you had at the time: OpenSpec, NeRFs, frustums, Seth, neural repo models. Confidence: **H** = your words state it repeatedly, **M** = my inference from several statements, **L** = a guess.
 
-Sources: your own messages in 114 Projector/Conceptor Codex sessions (Sep-Nov 2026), Psychord/OpenSpec sessions (Jun-Jul), consumer-repo sessions, and your ChatGPT threads "Nature Of Concepts", "Explore Conceptual Sense" and "Architecting Agentic Development" (Sep 9-16). Quotes are verbatim and dated.
+Sources: your own messages in 114 Projector/Conceptor Codex sessions (Sep-Nov 2026), OpenSpec sessions (Jun-Jul), consumer-repo sessions, and your ChatGPT threads "Nature Of Concepts", "Explore Conceptual Sense" and "Architecting Agentic Development" (Sep 9-16). Quotes are verbatim and dated.
 
 ## Reconstruction, explicitly endorsed December 4, 2026
 
@@ -42,7 +42,7 @@ You build alone, agents write the code, and you can't follow every step: "I didn
 - **Shrink hard design problems into bland ones:** "shrinking the design problem to like the most bland watered down simple version of things is a LLM behavior and I build conceptor hoping to fix that" (Oct 31).
 - **Rewrite your meaning into average words:** your concepts and lenses dissolved into "the mean average language terms" (Oct 1).
 
-You find out late, when it's a rewrite: Psychord four times, then Projector itself, which "has fallen prey to the very issues i set out to solve with it" (Sep 21).
+You find out late, when it's a rewrite. Projector itself "has fallen prey to the very issues i set out to solve with it" (Sep 21).
 
 **The first capability that follows from the thesis is judgment.** Holding the concept itself lets the system tell whether a change **keeps** its meaning, **legitimately evolves** it, or **quietly breaks** it, for a spec edit and a code edit alike. It can then show you only the meaning changes, in a form you can judge in seconds, while you aren't watching.
 
@@ -85,7 +85,7 @@ What did not land with you, so don't repeat it:
 
 Your own definition: "A concept is an organized, dynamic action-pattern of relationships ... its identity consists in its characteristic relationships and transformations ... The relationships are constitutive of the things. ... The organization is the identity" (Sep 10). Even a property is a relation: "'stretch me' is just an interrelationship between triangle, stretchability, geometry" (Sep 11).
 
-The consequence you didn't spell out: **if identity lives in the relations, then change detection has to be relational.** You can't tell whether "placement" or "assessment" broke by reading its paragraph. You tell by asking which of its relations a change moves, and whether the concept is still itself afterwards. That is also why "'placement' as a concept doesn't make sense" (Sep 30): a word lifted out of its relations has no stable identity.
+The consequence you didn't spell out: **if identity lives in the relations, then change detection has to be relational.** You can't tell whether "placement" broke by reading its paragraph. You tell by asking which of its relations a change moves, and whether the concept is still itself afterwards. That is also why "'placement' as a concept doesn't make sense" (Sep 30): a word lifted out of its relations has no stable identity.
 
 The NeRF and frustum images say the same from the reader's side. A concept seen from a task looks different than from another task. The agent needs the view of the meaning from where its task stands, not the whole model and not a keyword search.
 
@@ -109,7 +109,7 @@ Codex built **storage** (specs, meaning files), **retrieval** (`focus`: keyword 
 
 Each version substituted process for that missing judgment:
 
-- **The exhaustive capability map.** When Psychord showed tunnel vision, the fix was "list every capability and give each a disposition". That's a checklist a human can't review and an agent fills in mechanically, instead of the system noticing which relations a change touches.
+- **The exhaustive capability map.** The fix for tunnel vision was "list every capability and give each a disposition". That's a checklist a human can't review and an agent fills in mechanically, instead of the system noticing which relations a change touches.
 - **Work logs in meaning files.** Once the process had nowhere else to put its exhaust, it went into meaning files.
 
 You approved most of this as pasted "PLEASE IMPLEMENT THIS PLAN" messages, because reviewing plans was the very job you were trying to offload.
@@ -117,7 +117,7 @@ You approved most of this as pasted "PLEASE IMPLEMENT THIS PLAN" messages, becau
 ## Tensions in what you asked for, and how I'd resolve them
 
 - **Bounded vs. "don't miss distant consequences".** Bound by meaning touched, not by file count. Follow relations outward until they stop moving. Report what was not followed, as names only.
-- **Automatic vs. "I want to understand it".** The agent drives. Your interface is the **meaning diff**: one line per relation a change moves, shown only when meaning changes. You can't review code or plans step by step, but you can review "this makes sessions own assessment, which they didn't before".
+- **Automatic vs. "I want to understand it".** The agent drives. Your interface is the **meaning diff**: one line per relation a change moves, shown only when meaning changes. You can't review code or plans step by step, but you can review "this makes the public page show held tracks, which it didn't before".
 - **Rich vs. lean.** Concepts carry relations, invariants and reasons. Nothing else lives in them: no status, no evidence, no history. History lives in git.
 - **Readable vs. "beyond prose".** For now the canonical form is plain structured text that you can read. Prose explanations are renderings of it. The learned model is a later experiment, not a foundation.
 
@@ -139,10 +139,8 @@ These all come from your typed messages. They beat synthetic cases because you a
 |---|---|---|
 | "CSS files get generated but then we just go you know what we don't want this design system stuff anymore ... what would lead to those CSS files getting removed because they are no longer justified" (Sep 24) | Retiring a concept withdraws the justification for its translations | Translations disappear with their concept |
 | "change, for example, a label's text color to orange even though the design system says all labels have to be purple" (Sep 12) | An explicit, narrowly scoped exception; the concept does not evolve | Exception vs. evolution |
-| "assessment should be totally blind to challenges" (Psychord, Oct 3; also Jun 20) | Wiring challenge results into assessment is a *break*, even though the code works | A negative relation; working code that is wrong |
 | A hardware spec change "should end up changing centralized constants ... that then affect everything that is tuned to those hardware characteristics. No local magic numbers." (steady-helm, Sep 24) | Every tuned consumer is in scope | Relational reach |
 | "assume self draining and forget slosh as a factor but retain the fact that we are choosing that optimization deliberately and it should come up later if testing" (steady-helm, Oct 6) | The rationale survives and resurfaces when its trigger occurs | Reasons with reopen conditions |
-| "I am not interested in preserving that shape as if it was handed down from aliens on a mountain top" (Psychord, Nov 1) | The intent stays fixed while its accepted shape may change | Legitimate evolution, not obstruction |
 | Rename "dev" to "staging" across the repo, specs and open changes (Jun 29) | Rewording, but it has to reach every translation | A pure rename with wide reach |
 | "two cloud agents are making parallel changes and then merging with the same baseline" (Sep 27) | Each change is valid alone; the merged pair may break a relation | Concurrent semantic conflict |
 | The agent was "ready to do a pretty pointless spot overfitted change" (Jun 11) | Fixing the symptom is a goal substitution | Clean-first planning vs. tunnel goals |

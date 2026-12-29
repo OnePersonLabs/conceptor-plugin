@@ -1,8 +1,8 @@
 # Draft: Reddit post (not posted)
 
-> Historical draft. Hold publication. The claims below refer to the [old image](https://github.com/OnePersonLabs/conceptor-plugin/blob/effa447/experiments/sdd-stress/post/contrast.png). See the [current draft](../../docs/reddit.md), [new comparison](../../docs/reddit-comparison.png) and [evidence audit](../../docs/evidence.md).
+> Historical draft. Hold publication. See the [current draft](../../docs/reddit.md), [new comparison](../../docs/reddit-comparison.png) and [evidence audit](../../docs/evidence.md).
 
-Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top: `experiments/sdd-stress/post/contrast.png`. The long evidence goes in a first comment, posted right after.
+Post to r/ClaudeCode only, after reading its self-promotion rules. One image, at the top. The long evidence goes in a first comment, posted right after.
 
 The title is the author's own sentence, used as he said it.
 
@@ -10,7 +10,7 @@ The title is the author's own sentence, used as he said it.
 
 ---
 
-How many times have you restarted a project because the agent rotted it? Four, for me, on one music app.
+How many times have you restarted a project because the agent rotted it?
 
 If you've been there, you know the loop. Decisions you made in chat get compacted away. Spec tools trade that for a pile of documents to babysit. Look away for a day and the code is past rescue. The agent patches one failure, breaks another, and never steps back to rebuild the broken part properly. Meanwhile everything you decided sits buried in session logs. So I built the thing that would have prevented it.
 
@@ -28,9 +28,7 @@ And every request is checked against the concepts before anything gets built. It
 
 It's not mystical: small text files in your repo that the agent writes and you never touch. They're plain text, so they come with you when you switch models or tools. There's a real one in my comment below.
 
-**The receipts.** On my own app I replayed a chain of 16 real commits from its history, twice. With no record of my decisions, the agent's plan went against what I'd told it in 12 of 32 steps on Sonnet and 17 of 32 on Opus. The better model drifted more. With my own words from that week written down where the agent could read them, 0 of 32 on both. The catch is that in real life nobody wrote them down that week, which is how I got three days of drift. So this shows what a record does once it exists. On Opus it also scored 0 when it just read those records as plain files, so the records are the point, not my plugin's ceremony. On Sonnet the check still earned its keep: reading the records as plain files broke 3 steps, and the check broke none.
-
-Then the one about compaction. A year of chat, 400 decisions deep, and 50 new requests that each quietly collide with something old, in different words. With the whole chat still in the prompt, the agent caught 95% of them. After the chat got compacted, the way any long session keeps going, it caught 69%. Linked records on disk caught 96%, and 100% after a fix that test pointed me at.
+**The receipts.** The first one is about compaction. A year of chat, 400 decisions deep, and 50 new requests that each quietly collide with something old, in different words. With the whole chat still in the prompt, the agent caught 95% of them. After the chat got compacted, the way any long session keeps going, it caught 69%. Linked records on disk caught 96%, and 100% after a fix that test pointed me at.
 
 I also ran it against Spec Kit, OpenSpec and Superpowers (image). Where it didn't win, and what I haven't tested yet, are in my comment below.
 
@@ -85,7 +83,6 @@ I ran each setup through a whole project, one fresh Claude Code session per chan
 Opus is good, and three things follow from that.
 
 - On the 51,000-line repo, told to ask about conflicts, plain Claude Code caught every direct reversal, and plain Claude Code with a hand-kept DECISIONS.md got close to Conceptor on everything. Two claims I committed to in advance (clearly ahead on a big repo, beats the DIY file) failed.
-- On my own app's history, Opus broke 0 of 32 steps whether it used the concept records through the plugin or read the same records as plain files. On 17 one-off requests built to break one of my decisions, it broke 2 to 5 of 34 in every setup, including the one with no records. That test was too easy for it.
 - A year deep, with requests that share no words with the decision they collide with, plain chat history still sitting in the prompt caught 95% with one "check this against what I decided" line. Raw chat saved to disk and grepped, no links, caught 94%, the same as the linked records. At that size, what did the work was having it written down outside the context. My format added nothing I could measure. (That test used records in Conceptor's shape written by a separate agent; the plugin wasn't in the loop.) What's still untested is a history too big to read at all.
 
 If you just want the cheap 80%, put this in your CLAUDE.md:
