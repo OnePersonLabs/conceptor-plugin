@@ -85,7 +85,7 @@ function collectFrontmatterSources(data, recordAbsPath, rootDir) {
   return out;
 }
 
-export function loadConceptorGraph(rootDir, conceptorDirOpt = '.conceptor') {
+export function loadConceptorGraph(rootDir, conceptorDirOpt = '.conceptor', fileContents = null) {
   const absRoot = resolve(rootDir);
   const conceptorDir = isAbsolute(conceptorDirOpt)
     ? resolve(conceptorDirOpt)
@@ -93,10 +93,21 @@ export function loadConceptorGraph(rootDir, conceptorDirOpt = '.conceptor') {
   const meaningDir = join(conceptorDir, 'meaning');
   const sourcesDir = join(conceptorDir, 'sources');
 
-  const sourcesDirExists = existsSync(sourcesDir) && statSync(sourcesDir).isDirectory();
+  const projectFiles = fileContents ? [...fileContents.keys()].sort() : walkProjectFiles(absRoot);
+  const markdown = (dir) => {
+    if (!fileContents) return walkMarkdown(dir);
+    const prefix = toPosixPath(relative(absRoot, dir)) + '/';
+    return projectFiles.filter((f) => f.startsWith(prefix) && /\.md$/i.test(f))
+      .map((f) => resolve(absRoot, f));
+  };
+  const readText = (path) => fileContents
+    ? fileContents.get(toPosixPath(relative(absRoot, path))).toString('utf8')
+    : readFileSync(path, 'utf8');
+  const sourcePaths = markdown(sourcesDir);
+  const sourcesDirExists = fileContents ? sourcePaths.length > 0 : existsSync(sourcesDir) && statSync(sourcesDir).isDirectory();
   const sourceFiles = new Map();
-  for (const absPath of walkMarkdown(sourcesDir)) {
-    const content = readFileSync(absPath, 'utf8');
+  for (const absPath of sourcePaths) {
+    const content = readText(absPath);
     const meta = extractBodyMetadata(content, 1);
     const relPath = toPosixPath(relative(absRoot, absPath));
     sourceFiles.set(resolve(absPath).toLowerCase(), {
@@ -113,9 +124,9 @@ export function loadConceptorGraph(rootDir, conceptorDirOpt = '.conceptor') {
   const duplicateIds = [];
   const parseErrors = [];
 
-  for (const absPath of walkMarkdown(meaningDir)) {
+  for (const absPath of markdown(meaningDir)) {
     const relPath = toPosixPath(relative(absRoot, absPath));
-    const raw = readFileSync(absPath, 'utf8');
+    const raw = readText(absPath);
     const parsed = parseFrontmatter(raw, relPath);
     if (parsed.errors.length > 0) parseErrors.push(...parsed.errors);
     const meta = extractBodyMetadata(parsed.body, parsed.bodyStartLine);
@@ -169,7 +180,6 @@ export function loadConceptorGraph(rootDir, conceptorDirOpt = '.conceptor') {
     }
   }
 
-  const projectFiles = walkProjectFiles(absRoot);
   const outgoing = new Map();
   const incoming = new Map();
   const ensureList = (map, key) => {
@@ -184,25 +194,36 @@ export function loadConceptorGraph(rootDir, conceptorDirOpt = '.conceptor') {
   };
 
   const termIndex = new Map();
+  const discoveryTerms = new Map();
   const banTerms = [];
   const lensMatches = new Map();
   const filesToLenses = new Map();
   const filesToPatterns = new Map();
 
   for (const record of records) {
+    const indexTerm = (term) => {
+      if (record.status === 'accepted') {
+        const previous = termIndex.get(term);
+        if (previous && previous !== record.id) {
+          parseErrors.push(record.relPath + ': duplicate accepted term ' + term + ' also names ' + previous);
+          return;
+        }
+        termIndex.set(term, record.id);
+      } else if (record.status === 'candidate') discoveryTerms.set(term, record.id);
+    };
     if (record.id) {
-      termIndex.set(record.id.toLowerCase(), record.id);
+      indexTerm(record.id.toLowerCase());
     }
     if (record.data.terms && typeof record.data.terms === 'object') {
       const { aliases, ban } = record.data.terms;
       if (Array.isArray(aliases)) {
         for (const alias of aliases) {
           if (typeof alias === 'string' && alias.trim()) {
-            termIndex.set(alias.trim().toLowerCase(), record.id);
+            indexTerm(alias.trim().toLowerCase());
           }
         }
       }
-      if (Array.isArray(ban)) {
+      if (record.status === 'accepted' && Array.isArray(ban)) {
         for (const entry of ban) {
           if (typeof entry === 'string' && entry.trim()) {
             banTerms.push({
@@ -212,7 +233,7 @@ export function loadConceptorGraph(rootDir, conceptorDirOpt = '.conceptor') {
               scope: null,
               severity: 'warn',
             });
-          } else if (entry && typeof entry === 'object' && typeof entry.term === 'string') {
+          } else if (entry && typeof entry === 'object' && typeof entry.term === 'string' && entry.term.trim()) {
             banTerms.push({
               conceptId: record.id,
               term: entry.term.trim(),
@@ -322,6 +343,8 @@ export function loadConceptorGraph(rootDir, conceptorDirOpt = '.conceptor') {
     filesToLenses,
     filesToPatterns,
     termIndex,
+    discoveryTerms,
+    fileContents,
     banTerms,
   };
 }
@@ -339,12 +362,22 @@ export function extractSourceExcerpt(graph, citation, maxChars = 420) {
   );
   if (headingIndex === -1) return null;
   const startLine = src.headings[headingIndex].line - 1;
-  const nextHeading = src.headings[headingIndex + 1];
+  const heading = src.headings[headingIndex];
+  const nextHeading = src.headings.slice(headingIndex + 1).find((h) => h.level <= heading.level);
+  const context = [src.lines.slice(0, src.headings[0].line - 1).join('\n').trim()];
+  let level = heading.level;
+  for (let i = headingIndex - 1; i >= 0; i--) {
+    const parent = src.headings[i];
+    if (parent.level >= level) continue;
+    context.splice(1, 0, src.lines[parent.line - 1]);
+    level = parent.level;
+  }
   const endLine = nextHeading ? nextHeading.line - 1 : src.lines.length;
   const sectionText = src.lines.slice(startLine, endLine).join('\n').trim();
   return {
     relPath: src.relPath,
     anchor: citation.anchor,
+    context,
     excerpt: sectionText.length > maxChars ? `${sectionText.slice(0, maxChars - 3)}...` : sectionText,
   };
 }

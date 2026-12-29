@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { basename } from 'node:path';
 import { matchesAnyGlob, toPosixPath } from './glob.mjs';
 import { extractSourceExcerpt } from './graph.mjs';
 
@@ -38,22 +39,13 @@ function collectDirtyGitFiles(rootDir) {
   try {
     const res = spawnSync(
       'git',
-      ['--no-optional-locks', '-c', 'core.fsmonitor=false', '--no-pager', '--no-ext-diff', 'status', '--porcelain'],
-      { cwd: rootDir, encoding: 'utf8', timeout: 500, windowsHide: true, shell: false },
+      ['--no-optional-locks', '-c', 'core.fsmonitor=false', '--no-pager', 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames'],
+      { cwd: rootDir, encoding: 'utf8', timeout: 5000, windowsHide: true, shell: false },
     );
-    if (res.status !== 0 || !res.stdout) return [];
-    const files = [];
-    for (const line of res.stdout.split(/\r?\n/)) {
-      if (line.length < 4) continue;
-      let pathPart = line.slice(3).trim();
-      const arrow = pathPart.indexOf(' -> ');
-      if (arrow !== -1) pathPart = pathPart.slice(arrow + 4);
-      pathPart = pathPart.replace(/^"|"$/g, '');
-      if (pathPart) files.push(toPosixPath(pathPart));
-    }
-    return files;
+    if (res.status !== 0 || res.error) return null;
+    return res.stdout.split('\0').filter(Boolean).map((line) => toPosixPath(line.slice(3)));
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -104,19 +96,20 @@ export function computeFrustum(graph, options = {}) {
   const budgetChars = Math.max(800, budgetTokens * 4);
   const prompt = String(options.prompt ?? '');
   const gitFiles = options.gitDiff ? collectDirtyGitFiles(graph.rootDir) : [];
-  const files = [...new Set([...(options.files ?? []).map(toPosixPath), ...gitFiles])];
+  const files = [...new Set([...(options.files ?? []).map(toPosixPath), ...(gitFiles ?? [])])];
   const explicitTerms = (options.terms ?? []).map((t) => String(t).trim().toLowerCase()).filter(Boolean);
 
   const focalIds = new Set();
   const { lensIds: matchedLensIds, patternIds: matchedPatternIds } = matchFilesToLensesAndPatterns(graph, files);
 
+  const terms = new Map([...graph.discoveryTerms, ...graph.termIndex]);
   for (const term of explicitTerms) {
-    const resolved = graph.termIndex.get(term);
+    const resolved = terms.get(term);
     if (resolved) focalIds.add(resolved);
   }
 
   const promptLower = prompt.toLowerCase();
-  for (const [termKey, recordId] of graph.termIndex.entries()) {
+  for (const [termKey, recordId] of terms) {
     if (promptLower.includes(`[[${termKey}`) || new RegExp(`\\b${termKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(promptLower)) {
       focalIds.add(recordId);
     }
@@ -195,6 +188,7 @@ export function computeFrustum(graph, options = {}) {
     usedChars += chunk.length + 1;
   };
 
+  if (gitFiles === null) append('Git change scan unavailable. Supply affected paths with --files before relying on this slice.');
   const banHits = findBanHitsInText(graph, prompt, files);
   if (banHits.length > 0) {
     append('## Ban Warnings');
@@ -242,9 +236,30 @@ export function computeFrustum(graph, options = {}) {
             : trimmedBody;
           append(slice);
         }
-        for (const cit of rec.sourceCitations.slice(0, 2)) {
-          const ex = extractSourceExcerpt(graph, cit, 260);
-          if (ex) append(`> Source (${ex.relPath}${ex.anchor ? `#${ex.anchor}` : ''}): ${ex.excerpt.replace(/\n+/g, ' ')}`);
+        const citations = new Map();
+        for (const cit of rec.sourceCitations) {
+          const key = JSON.stringify([cit.absPath, cit.anchor]);
+          const date = basename(cit.absPath).match(/^\d{4}-\d{2}-\d{2}(?=[^0-9]|$)/)?.[0] ?? '';
+          citations.set(key, { cit, date });
+        }
+        const ranked = [...citations.values()].map(({ cit, date }) => {
+          const ex = extractSourceExcerpt(graph, cit, 1024);
+          return { cit, ex, date, relevance: scoreOverlap(queryTokens, ex?.excerpt) };
+        }).sort((a, b) => b.date.localeCompare(a.date));
+        const best = ranked.filter((item) => item.ex).sort((a, b) => b.relevance - a.relevance)[0];
+        if (best) ranked.unshift(...ranked.splice(ranked.indexOf(best), 1));
+        const shown = new Set();
+        for (const { cit, ex, date } of ranked) {
+          if (!ex) continue;
+          const excerpt = ex.excerpt.slice(0, 260).replace(/\n+/g, ' ');
+          append(`> Source (${ex.relPath}${ex.anchor ? `#${ex.anchor}` : ''}): ${date ? '' : '[undated] '}${excerpt}${ex.excerpt.length > 260 ? ' [clipped]' : ''}`);
+          shown.add(cit);
+          if (shown.size === 2) break;
+        }
+        if (citations.size > shown.size) {
+          const omitted = [...citations.values()].filter(({ cit }) => !shown.has(cit))
+            .map(({ cit }) => typeof cit.raw === 'string' ? cit.raw : basename(cit.absPath) + (cit.anchor ? '#' + cit.anchor : ''));
+          append(`- ${omitted.length} source reference(s) not shown: ${omitted.join(', ')}. Inspect ${rec.relPath} before deciding.`);
         }
       } else if (rec.kind === 'lens') {
         const patterns = rec.selectors.flatMap((s) => s.patterns ?? []).slice(0, 8);
@@ -299,6 +314,10 @@ export function computeFrustum(graph, options = {}) {
     append(`[Hop-3 adjacent: ${hop3.join(', ')}]`);
   }
 
+  const omittedNearIds = [...hop01, ...hop2].filter((r) => !emittedIds.has(r.id)).map((r) => r.id);
+  if (omittedNearIds.length) {
+    append(`[Near-field records omitted by budget: ${omittedNearIds.join(', ')}. Read these records directly.]`);
+  }
   const unvisitedAccepted = graph.records.filter(
     (r) => r.kind === 'concept' && r.status === 'accepted' && !emittedIds.has(r.id),
   );
@@ -350,10 +369,12 @@ export function computeFrustum(graph, options = {}) {
   const text = lines.join('\n');
   return {
     text,
+    gitDiffUnavailable: gitFiles === null,
     focalIds: [...focalIds],
     matchedLensIds,
     matchedPatternIds,
     banHits,
+    omittedNearIds,
     omittedConceptIds,
     estimatedTokens: Math.ceil(text.length / 4),
   };

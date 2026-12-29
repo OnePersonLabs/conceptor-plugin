@@ -1,528 +1,342 @@
-import { spawnSync } from 'node:child_process';
-import { dirname, posix, resolve } from 'node:path';
-import { buildCodeGraph, classifyFileRole } from './callgraph.mjs';
-import { checkStore, computeNegativeFirewallViolations } from './check.mjs';
-import { matchesAnyGlob, toPosixPath } from './glob.mjs';
-import { loadConceptorGraph } from './graph.mjs';
-import { extractBodyMetadata, parseFrontmatter } from './parser.mjs';
+import { relative, resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { checkStore } from './check.mjs';
+import { extractSourceExcerpt, loadConceptorGraph } from './graph.mjs';
+import { commitFiles, diffStats, resolveCommit, workingFiles } from './snapshot.mjs';
 
-function runGit(rootDir, args) {
-  return spawnSync('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', ...args], {
-    cwd: rootDir,
-    encoding: 'utf8',
-    timeout: 5000,
-    windowsHide: true,
-    shell: false,
-  });
+function graphFor(root, directory, files) {
+  const rel = relative(root, resolve(root, directory));
+  if (!rel || rel === '..' || rel.startsWith('../') || rel.startsWith('..\\') || resolve(root, rel) !== resolve(root, directory)) {
+    throw new Error('The meaning store must be inside the project');
+  }
+  return loadConceptorGraph(root, directory, files);
 }
 
-function readGitFile(rootDir, ref, relPath) {
-  const res = runGit(rootDir, ['show', `${ref}:${toPosixPath(relPath)}`]);
-  return res.status === 0 ? res.stdout : null;
+export function loadConceptorGraphFromGitRef(rootDir, gitRef, directory = '.conceptor') {
+  const root = resolve(rootDir);
+  return graphFor(root, directory, commitFiles(root, resolveCommit(root, gitRef)));
 }
 
-function listGitFiles(rootDir, ref, pathPrefix = null) {
-  const args = ['ls-tree', '-r', '--name-only', ref];
-  if (pathPrefix) args.push('--', toPosixPath(pathPrefix));
-  const res = runGit(rootDir, args);
-  if (res.status !== 0 || !res.stdout) return [];
-  return res.stdout
-    .split(/\r?\n/)
-    .map((l) => toPosixPath(l.trim()))
-    .filter(Boolean);
+function parseRange(range = 'HEAD') {
+  const parts = String(range).split('..');
+  if (parts.length > 2 || parts[1]?.startsWith('.')) throw new Error('Expected BASE..HEAD or BASE for a working tree comparison');
+  return { baseRef: parts[0] || 'HEAD', headRef: parts.length === 1 ? 'WORKING_TREE' : parts[1] || 'HEAD' };
 }
 
-export function loadConceptorGraphFromGitRef(rootDir, gitRef, conceptorDirRel = '.conceptor') {
-  const absRoot = resolve(rootDir);
-  const cRel = toPosixPath(conceptorDirRel).replace(/\/+$/, '');
-  const projectFiles = listGitFiles(absRoot, gitRef);
-  const meaningPrefix = `${cRel}/meaning/`;
-  const sourcesPrefix = `${cRel}/sources/`;
-
-  const sourceFiles = new Map();
-  const records = [];
-  const recordsById = new Map();
-  const outgoing = new Map();
-  const incoming = new Map();
-  const lensMatches = new Map();
-
-  const ensureList = (map, key) => {
-    if (!map.has(key)) map.set(key, []);
-    return map.get(key);
+function readRange(root, directory, range, cache) {
+  const { baseRef, headRef } = parseRange(range);
+  const commit = (ref) => {
+    if (!cache.has('ref:' + ref)) cache.set('ref:' + ref, resolveCommit(root, ref));
+    return cache.get('ref:' + ref);
   };
-  const addEdge = (from, to, type, status, stopsAt = null) => {
-    if (!from || !to || from === to) return;
-    ensureList(outgoing, from).push({ from, to, type, status, stopsAt });
-    ensureList(incoming, to).push({ from, to, type, status, stopsAt });
+  const baseId = commit(baseRef);
+  const headId = headRef === 'WORKING_TREE' ? null : commit(headRef);
+  const snapshot = (id) => {
+    if (!cache.has(id)) {
+      const files = id ? commitFiles(root, id) : workingFiles(root);
+      cache.set(id, graphFor(root, directory, files));
+    }
+    return cache.get(id);
   };
+  const base = snapshot(baseId);
+  const head = snapshot(headId);
+  const stats = diffStats(root, baseId, headId, base.fileContents, head.fileContents);
+  return { baseId, base, head, result: compare(base, head, { baseRef, headRef, stats }) };
+}
 
-  for (const rel of projectFiles) {
-    if (rel.startsWith(sourcesPrefix) && rel.toLowerCase().endsWith('.md')) {
-      const content = readGitFile(absRoot, gitRef, rel);
-      if (content === null) continue;
-      const meta = extractBodyMetadata(content, 1);
-      sourceFiles.set(resolve(absRoot, rel).toLowerCase(), {
-        absPath: resolve(absRoot, rel),
-        relPath: rel,
-        content,
-        lines: content.replace(/\r\n/g, '\n').split('\n'),
-        headings: meta.headings,
-      });
+function checkSnapshot(graph, label, targetFiles = []) {
+  const check = checkStore(graph, { targetFiles });
+  return check.errors.map((message) => ({
+    kind: message.startsWith('negative-firewall:') ? 'negative-firewall' : 'store-check',
+    summary: label + message,
+  }));
+}
+
+function accepted(record) {
+  return record?.status === 'accepted';
+}
+
+function citations(graph, record) {
+  return new Map(record.sourceCitations.map((citation) => {
+    const passage = extractSourceExcerpt(graph, citation, Infinity);
+    return [citation.raw, passage ?? graph.fileContents.get(relative(graph.rootDir, citation.absPath).replaceAll('\\', '/'))];
+  }));
+}
+
+function changedPassages(base, before, head, after) {
+  const sources = citations(base, before);
+  return [...citations(head, after)]
+    .filter(([citation, passage]) => sources.has(citation) && !isDeepStrictEqual(sources.get(citation), passage))
+    .map(([citation]) => 'cited passage ' + citation);
+}
+
+function changedFields(before, after) {
+  const keys = new Set([...Object.keys(before.data), ...Object.keys(after.data)]);
+  return [...keys].filter((key) => key !== 'title' && !isDeepStrictEqual(before.data[key], after.data[key]));
+}
+
+function removedEntries(before, after, key) {
+  return before.filter((entry) => !after.some((other) => key(entry) === key(other)));
+}
+
+function checkLosses(base, head, before, after, broken) {
+  const loss = (kind, summary) => broken.push({ kind, conceptId: before.id, summary: '[[' + before.id + ']] ' + summary });
+  for (const condition of before.kind === 'concept' ? removedEntries(before.conditions, after.conditions, (c) => c?.id ?? c) : []) {
+    loss('removed-condition', 'lost condition ' + (condition?.id ?? condition));
+  }
+  const activeRelations = (record) => record.relations.filter((r) => (r?.status ?? 'accepted') === 'accepted');
+  for (const relation of removedEntries(activeRelations(before), activeRelations(after), (r) => r.type + ':' + r.target)) {
+    loss('removed-relation', 'lost ' + relation.type + ' relation to [[' + relation.target + ']]');
+  }
+  const bans = (graph) => graph.banTerms.filter((b) => b.conceptId === before.id);
+  for (const ban of removedEntries(bans(base), bans(head), (b) => b.term + ':' + b.severity)) {
+    loss('removed-ban', 'lost ' + ban.severity + ' ban on ' + ban.term);
+  }
+  for (const ban of bans(base)) {
+    if (ban.severity !== 'block') continue;
+    const remaining = bans(head).filter((b) => b.term === ban.term && b.severity === 'block');
+    if (!remaining.length || remaining.some((b) => !b.scope || b.scope.includes('**'))) continue;
+    const patterns = new Set(remaining.flatMap((b) => b.scope));
+    if (!ban.scope || ban.scope.some((p) => !patterns.has(p))) {
+      loss('changed-ban-scope', 'review possible loss of blocking coverage for ' + ban.term);
     }
   }
-
-  for (const rel of projectFiles) {
-    if (!rel.startsWith(meaningPrefix) || !rel.toLowerCase().endsWith('.md')) continue;
-    const raw = readGitFile(absRoot, gitRef, rel);
-    if (raw === null) continue;
-    const parsed = parseFrontmatter(raw, rel);
-    const meta = extractBodyMetadata(parsed.body, parsed.bodyStartLine);
-    const data = parsed.data ?? {};
-    const id = typeof data.id === 'string' ? data.id.trim() : '';
-    const kind = typeof data.kind === 'string' ? data.kind.trim() : '';
-    const status = typeof data.status === 'string' ? data.status.trim() : '';
-
-    const record = {
-      id,
-      kind,
-      status,
-      title: typeof data.title === 'string' ? data.title.trim() : '',
-      absPath: resolve(absRoot, rel),
-      relPath: rel,
-      data,
-      body: parsed.body,
-      bodyStartLine: parsed.bodyStartLine,
-      headings: meta.headings,
-      wikiRefs: meta.wikiRefs,
-      markdownLinks: meta.markdownLinks,
-      sourceCitations: [],
-      conditions: Array.isArray(data.conditions) ? data.conditions : [],
-      reopenWhen: Array.isArray(data.reopen_when) ? data.reopen_when : [],
-      relations: Array.isArray(data.relations) ? data.relations : [],
-      selectors: Array.isArray(data.selectors) ? data.selectors : [],
-      checks: Array.isArray(data.checks) ? data.checks : [],
-    };
-    records.push(record);
-    if (id && !recordsById.has(id)) recordsById.set(id, record);
+  for (const citation of removedEntries(before.sourceCitations, after.sourceCitations, (c) => c.raw)) {
+    loss('removed-source', 'lost citation ' + citation.raw);
   }
-
-  for (const rec of records) {
-    for (const rel of rec.relations) {
-      if (rel && typeof rel === 'object' && typeof rel.target === 'string') {
-        addEdge(
-          rec.id,
-          rel.target.trim(),
-          String(rel.type ?? 'related'),
-          String(rel.status ?? 'accepted'),
-          rel.stops_at ? String(rel.stops_at) : null,
-        );
-      }
-    }
-    if (rec.kind === 'lens') {
-      const matched = new Set();
-      const selectorResults = [];
-      for (const sel of rec.selectors) {
-        const patterns = Array.isArray(sel?.patterns) ? sel.patterns : [];
-        const files = projectFiles.filter((f) => matchesAnyGlob(f, patterns));
-        selectorResults.push({ id: sel?.id ?? 'selector', role: sel?.role ?? '', patterns, files });
-        files.forEach((f) => matched.add(f));
-      }
-      lensMatches.set(rec.id, { files: [...matched].sort(), selectors: selectorResults });
-    }
+  if (before.kind !== 'lens') return;
+  for (const check of removedEntries(before.checks, after.checks, (c) => c?.id ?? c?.command)) {
+    loss('removed-check', 'lost check ' + (check?.id ?? check?.command));
   }
-
-  return {
-    rootDir: absRoot,
-    conceptorDir: resolve(absRoot, cRel),
-    records,
-    recordsById,
-    duplicateIds: [],
-    parseErrors: [],
-    sourceFiles,
-    sourcesDirExists: sourceFiles.size > 0,
-    projectFiles,
-    outgoing,
-    incoming,
-    lensMatches,
-    termIndex: new Map(),
-    banTerms: [],
-  };
-}
-
-function loadCodeGraphFromGitRef(rootDir, gitRef, overlayRef = null, overlayFiles = []) {
-  const projectFiles = new Set(listGitFiles(rootDir, gitRef));
-  const overrides = new Map();
-
-  for (const f of projectFiles) {
-    const role = classifyFileRole(f);
-    if (role !== 'code' && role !== 'test') continue;
-    const text = readGitFile(rootDir, gitRef, f);
-    if (text !== null) overrides.set(f, text);
+  for (const ref of removedEntries(before.conditions, after.conditions, (c) => c)) {
+    if (!accepted(head.recordsById.get(String(ref).split('#')[0].trim()))) continue;
+    loss('removed-coverage', 'stopped mapping ' + ref);
   }
-
-  if (overlayRef) {
-    for (const f of overlayFiles) {
-      const text = readGitFile(rootDir, overlayRef, f);
-      if (text !== null) {
-        projectFiles.add(f);
-        overrides.set(f, text);
-      } else {
-        projectFiles.delete(f);
-        overrides.delete(f);
-      }
-    }
+  const prior = base.lensMatches.get(before.id);
+  const current = head.lensMatches.get(after.id);
+  for (const selector of prior.selectors) {
+    if (!selector.files.length) continue;
+    const replacement = current.selectors.find((s) => s.id === selector.id);
+    if (!replacement?.files.length) loss('silent-lens-wipe', 'selector ' + selector.id + ' lost all matches');
   }
-
-  return buildCodeGraph(rootDir, [...projectFiles], overrides);
 }
 
-function normalizeConditionMap(rec) {
-  const map = new Map();
-  for (const c of rec?.conditions ?? []) {
-    if (typeof c === 'object' && c) {
-      map.set(String(c.id ?? 'rule'), String(c.text ?? '').trim());
-    } else if (typeof c === 'string') {
-      map.set(c, c);
-    }
-  }
-  return map;
-}
-
-function normalizeRelationSet(rec) {
-  return new Set(
-    (rec?.relations ?? [])
-      .filter((r) => r && typeof r === 'object' && typeof r.target === 'string')
-      .map((r) => `${r.type ?? 'related'}->${r.target.trim()}|${r.status ?? 'accepted'}|${r.stops_at ?? ''}`),
-  );
-}
-
-function normalizePremiseSet(rec) {
-  return new Set(
-    (rec?.reopenWhen ?? []).map((rw) =>
-      typeof rw === 'object' && rw ? `${rw.id ?? 'reopen'}:${String(rw.text ?? '').trim()}` : String(rw).trim(),
-    ),
-  );
-}
-
-function getDiffStats(rootDir, baseRef, headRef) {
-  const args = headRef
-    ? ['diff', '--no-renames', '--numstat', `${baseRef}..${headRef}`]
-    : ['diff', '--no-renames', '--numstat', baseRef];
-  const res = runGit(rootDir, args);
-  const changedFiles = [];
-  let insertions = 0;
-  let deletions = 0;
-  if (res.status === 0 && res.stdout) {
-    for (const line of res.stdout.split(/\r?\n/)) {
-      if (!line.trim()) continue;
-      const parts = line.split('\t');
-      if (parts.length < 3) continue;
-      const ins = parts[0] === '-' ? 0 : Number(parts[0]) || 0;
-      const del = parts[1] === '-' ? 0 : Number(parts[1]) || 0;
-      const file = toPosixPath(parts[2]);
-      insertions += ins;
-      deletions += del;
-      changedFiles.push(file);
-    }
-  }
-  return { filesChanged: changedFiles.length, insertions, deletions, changedFiles };
-}
-
-function parseRange(rangeStr) {
-  if (!rangeStr) return { baseRef: 'HEAD', headRef: null };
-  const match = String(rangeStr).match(/\.{2,3}/);
-  if (!match) return { baseRef: String(rangeStr), headRef: null };
-  const baseRef = String(rangeStr).slice(0, match.index) || 'HEAD';
-  const headRef = String(rangeStr).slice(match.index + match[0].length) || 'HEAD';
-  return { baseRef, headRef };
-}
-
-export function computeMeaningDiff(rootDir, options = {}) {
-  const absRoot = resolve(rootDir);
-  const conceptorDirRel = options.conceptorDir ?? '.conceptor';
-  const { baseRef, headRef } = parseRange(options.range ?? 'HEAD');
-
-  const baseGraph = loadConceptorGraphFromGitRef(absRoot, baseRef, conceptorDirRel);
-  const headGraph = headRef
-    ? loadConceptorGraphFromGitRef(absRoot, headRef, conceptorDirRel)
-    : loadConceptorGraph(absRoot, conceptorDirRel);
-  const headCodeGraph = headRef
-    ? loadCodeGraphFromGitRef(absRoot, headRef)
-    : buildCodeGraph(absRoot, headGraph.projectFiles);
-
-  const stats = getDiffStats(absRoot, baseRef, headRef);
-
+function compare(base, head, references) {
+  const { stats } = references;
   const added = [];
   const retired = [];
   const evolved = [];
   const reworded = [];
-  const broken = [];
-
-  const allConceptIds = new Set([
-    ...baseGraph.records.filter((r) => r.kind === 'concept').map((r) => r.id),
-    ...headGraph.records.filter((r) => r.kind === 'concept').map((r) => r.id),
-  ]);
-
-  for (const cid of [...allConceptIds].sort()) {
-    const b = baseGraph.recordsById.get(cid);
-    const h = headGraph.recordsById.get(cid);
-
-    if (!b && h && h.status === 'accepted') {
-      added.push({ conceptId: cid, summary: `New accepted concept [[${cid}]]: ${h.title}` });
+  const broken = [
+    ...checkSnapshot(base, 'Base: '),
+    ...checkSnapshot(head, '', stats.changedFiles),
+  ];
+  const ids = new Set([...base.recordsById.keys(), ...head.recordsById.keys()]);
+  for (const id of [...ids].sort()) {
+    const before = base.recordsById.get(id);
+    const after = head.recordsById.get(id);
+    const record = after ?? before;
+    const label = record.kind + ' [[' + id + ']]';
+    const entry = { conceptId: id, kind: record.kind };
+    if (!accepted(before) && !accepted(after)) continue;
+    const risks = before && accepted(after) ? changedPassages(base, before, head, after) : [];
+    if (risks.length) reworded.push({ ...entry, summary: 'Review ' + label + ' for meaning changes in ' + risks.join(', ') });
+    if (!accepted(before)) {
+      if (!before) added.push({ ...entry, summary: 'New accepted ' + label });
+      else evolved.push({ ...entry, summary: 'Promoted ' + label + ' from ' + before.status });
       continue;
     }
-    if (b && b.status === 'accepted' && (!h || h.status === 'retired')) {
-      retired.push({ conceptId: cid, summary: `Retired concept [[${cid}]]` });
+    if (!accepted(after)) {
+      if (after?.status === 'candidate') {
+        broken.push({ ...entry, kind: 'demotion', summary: label + ' demoted from accepted to candidate' });
+      } else {
+        retired.push({ ...entry, summary: (after ? 'Retired ' : 'Deleted accepted ') + label });
+      }
+      if (before.kind === 'lens' && before.conditions.some((ref) => accepted(head.recordsById.get(String(ref).split('#')[0].trim())))) {
+        broken.push({ ...entry, kind: 'removed-lens', summary: label + ' lost while its concept remains accepted' });
+      }
       continue;
     }
-    if (!b || !h) continue;
-    if (b.status !== 'accepted' && h.status === 'accepted') {
-      evolved.push({ conceptId: cid, summary: `Promoted [[${cid}]] (${b.status} -> accepted)` });
+    if (before.kind !== after.kind) {
+      broken.push({ ...entry, kind: 'changed-kind', summary: label + ' replaced accepted ' + before.kind });
       continue;
     }
-    if (b.status !== 'accepted' && h.status !== 'accepted') continue;
-
-    const bConds = normalizeConditionMap(b);
-    const hConds = normalizeConditionMap(h);
-    const bRels = normalizeRelationSet(b);
-    const hRels = normalizeRelationSet(h);
-    const bPrem = normalizePremiseSet(b);
-    const hPrem = normalizePremiseSet(h);
-
-    const changes = [];
-    for (const [k, v] of hConds.entries()) {
-      if (!bConds.has(k)) changes.push(`added condition ${cid}#${k}`);
-      else if (bConds.get(k) !== v) changes.push(`changed condition ${cid}#${k}`);
-    }
-    for (const k of bConds.keys()) {
-      if (!hConds.has(k)) changes.push(`removed condition ${cid}#${k}`);
-    }
-    for (const r of hRels) if (!bRels.has(r)) changes.push(`added relation ${r.split('|')[0]}`);
-    for (const r of bRels) if (!hRels.has(r)) changes.push(`removed relation ${r.split('|')[0]}`);
-    for (const p of hPrem) if (!bPrem.has(p)) changes.push(`added reopen_when ${p.split(':')[0]}`);
-    for (const p of bPrem) if (!hPrem.has(p)) changes.push(`removed reopen_when ${p.split(':')[0]}`);
-
-    if (changes.length > 0) {
-      evolved.push({ conceptId: cid, summary: `[[${cid}]]: ${changes.join('; ')}`, changes });
-    } else if (b.title !== h.title || b.body.trim() !== h.body.trim()) {
-      reworded.push({ conceptId: cid, summary: `Reworded prose/title in [[${cid}]] (conditions & relations unchanged)` });
+    checkLosses(base, head, before, after, broken);
+    const changes = changedFields(before, after);
+    if (changes.length) evolved.push({ ...entry, changes, summary: label + ' changed ' + changes.join(', ') });
+    if (before.body.replaceAll('\r\n', '\n') !== after.body.replaceAll('\r\n', '\n') || before.title !== after.title) {
+      reworded.push({ ...entry, summary: 'Review ' + label + ' for meaning changes in prose or title' });
     }
   }
+  const acceptedConditions = head.records.filter((r) => r.kind === 'concept' && accepted(r))
+    .reduce((sum, r) => sum + r.conditions.length, 0);
+  let verdict = 'unchanged';
+  if (broken.length) verdict = 'break';
+  else if (added.length || retired.length || evolved.length) verdict = 'evolution';
+  else if (reworded.length) verdict = 'review';
+  else if (stats.filesChanged) {
+    const prefix = relative(head.rootDir, head.conceptorDir).replaceAll('\\', '/') + '/';
+    verdict = stats.changedFiles.every((path) => path.startsWith(prefix)) ? 'informational' : 'realization';
+  }
+  return { ...references, verdict, acceptedConditions, added, retired, evolved, reworded, broken, collisions: [] };
+}
 
-  // Silent Lens Wipe detection: an accepted Lens matched files before, now matches 0 while concept stays accepted.
-  for (const lens of headGraph.records) {
-    if (lens.kind !== 'lens' || lens.status !== 'accepted') continue;
-    const baseLensFiles = baseGraph.lensMatches.get(lens.id)?.files ?? [];
-    const headLensFiles = headGraph.lensMatches.get(lens.id)?.files ?? [];
-    if (baseLensFiles.length > 0 && headLensFiles.length === 0) {
-      const stillAccepted = lens.conditions.some((ref) => {
-        const cid = String(ref).split('#')[0].trim();
-        return headGraph.recordsById.get(cid)?.status === 'accepted';
-      });
-      if (stillAccepted) {
-        broken.push({
-          kind: 'silent-lens-wipe',
-          summary: `Lens [[${lens.id}]] lost all ${baseLensFiles.length} matched file(s) while its concept(s) remain accepted.`,
-        });
+export function computeMeaningDiff(rootDir, options = {}) {
+  return readRange(resolve(rootDir), options.conceptorDir ?? '.conceptor', options.range, new Map()).result;
+}
+
+function changedConcepts(side) {
+  const ids = new Set();
+  for (const event of [...side.result.added, ...side.result.retired, ...side.result.evolved, ...side.result.reworded, ...side.result.broken]) {
+    if (event.conceptId && (side.head.recordsById.get(event.conceptId) ?? side.base.recordsById.get(event.conceptId))?.kind === 'concept') {
+      ids.add(event.conceptId);
+    }
+  }
+  return ids;
+}
+
+function affectedConcepts(side, ids) {
+  const affected = new Set(ids);
+  for (const graph of [side.base, side.head]) {
+    for (const id of ids) {
+      for (const edge of [...(graph.outgoing.get(id) ?? []), ...(graph.incoming.get(id) ?? [])]) {
+        if (edge.status !== 'accepted' || edge.stopsAt || edge.type === 'mentions') continue;
+        const neighbor = edge.from === id ? edge.to : edge.from;
+        const record = graph.recordsById.get(neighbor);
+        if (record?.kind === 'concept' && accepted(record)) affected.add(neighbor);
       }
     }
   }
+  return affected;
+}
 
-  // Negative Firewall violations on headGraph.
-  const firewallViolations = computeNegativeFirewallViolations(headGraph, headCodeGraph);
-  for (const v of firewallViolations) {
-    broken.push({ kind: 'negative-firewall', summary: v.message });
-  }
-
-  // Working tree ban checks on changed files.
-  if (!headRef && stats.changedFiles.length > 0) {
-    const check = checkStore(headGraph, { targetFiles: stats.changedFiles, codeGraph: headCodeGraph });
-    for (const err of check.errors) {
-      if (err.startsWith('negative-firewall:')) continue;
-      broken.push({ kind: 'store-check', summary: err });
+function touchedConcepts(side) {
+  const ids = new Set();
+  const files = new Set(side.result.stats.changedFiles);
+  for (const graph of [side.base, side.head]) {
+    for (const record of graph.records) {
+      if (record.kind !== 'lens' || !accepted(record)) continue;
+      if (!graph.lensMatches.get(record.id).files.some((file) => files.has(file))) continue;
+      for (const ref of record.conditions) ids.add(String(ref).split('#')[0].trim());
     }
   }
+  return ids;
+}
 
-  const verifiedConditions = headGraph.records
-    .filter((r) => r.kind === 'concept' && r.status === 'accepted')
-    .reduce((acc, r) => acc + r.conditions.length, 0);
+function checkPremises(a, b, collisions) {
+  const changedA = changedConcepts(a);
+  const changedB = changedConcepts(b);
+  for (const id of changedA) {
+    if (!changedB.has(id)) continue;
+    const left = a.head.recordsById.get(id);
+    const right = b.head.recordsById.get(id);
+    if (isDeepStrictEqual(left, right) && (!left || isDeepStrictEqual(citations(a.head, left), citations(b.head, right)))) continue;
+    collisions.push({ kind: 'contradictory-meaning', conceptId: id, summary: 'Both ranges change [[' + id + ']] differently' });
+  }
+  for (const [meaning, code, changed, other] of [[a, b, changedA, changedB], [b, a, changedB, changedA]]) {
+    const affected = affectedConcepts(meaning, changed);
+    for (const id of touchedConcepts(code)) {
+      if (affected.has(id) && !other.has(id)) {
+        collisions.push({ kind: 'premise-skew', conceptId: id, summary: 'One range changes a premise governing [[' + id + ']] while the other edits its implementation' });
+      }
+    }
+  }
+}
 
-  let verdict = 'unchanged';
-  if (broken.length > 0) verdict = 'break';
-  else if (added.length > 0 || retired.length > 0 || evolved.length > 0) verdict = 'evolution';
-  else if (reworded.length > 0 && stats.filesChanged === 0) verdict = 'rewording';
-  else if (stats.filesChanged > 0) verdict = 'realization';
-
-  return {
-    baseRef,
-    headRef: headRef ?? 'WORKING_TREE',
-    stats,
-    verdict,
-    verifiedConditions,
-    added,
-    retired,
-    evolved,
-    reworded,
-    broken,
-    collisions: [],
-  };
+function checkCombined(root, directory, a, b, overlap, collisions) {
+  if (a.baseId !== b.baseId) {
+    collisions.push({ kind: 'inconclusive', summary: 'Ranges have different base commits' });
+    return;
+  }
+  if ([a, b].some((side) => side.result.broken.some((issue) => issue.kind === 'store-check' && !issue.summary.includes('banned term')))) {
+    collisions.push({ kind: 'inconclusive', summary: 'A range contains an invalid meaning store' });
+    return;
+  }
+  for (const path of overlap) {
+    if (!isDeepStrictEqual(a.head.fileContents.get(path), b.head.fileContents.get(path))) {
+      collisions.push({ kind: 'inconclusive', summary: 'Different edits to ' + path + ' require a resolved merge' });
+    }
+  }
+  if (collisions.some((c) => c.kind === 'inconclusive')) return;
+  const files = new Map(a.base.fileContents);
+  const changedFiles = new Set();
+  for (const side of [a, b]) {
+    for (const path of side.result.stats.changedFiles) {
+      changedFiles.add(path);
+      if (side.head.fileContents.has(path)) files.set(path, side.head.fileContents.get(path));
+      else files.delete(path);
+    }
+  }
+  for (const path of files.keys()) {
+    if (path.split('/').some((_, i, parts) => i > 0 && files.has(parts.slice(0, i).join('/')))) {
+      collisions.push({ kind: 'inconclusive', summary: 'File and directory conflict at ' + path });
+      return;
+    }
+  }
+  const combined = graphFor(root, directory, files);
+  const passageRisks = new Set();
+  for (const record of combined.records) {
+    if (!accepted(record)) continue;
+    for (const side of [a, b]) {
+      const prior = side.head.recordsById.get(record.id);
+      if (!accepted(prior)) continue;
+      for (const risk of changedPassages(side.head, prior, combined, record)) {
+        passageRisks.add('Review [[' + record.id + ']] after combining changes to ' + risk);
+      }
+    }
+  }
+  for (const summary of passageRisks) collisions.push({ kind: 'combined-source-review', summary });
+  const projected = compare(a.base, combined, { stats: { changedFiles: [...changedFiles], filesChanged: changedFiles.size } });
+  const existing = new Set([...a.result.broken, ...b.result.broken].map((issue) => issue.summary));
+  for (const issue of projected.broken) {
+    if (existing.has(issue.summary)) continue;
+    const kind = issue.kind === 'negative-firewall' ? 'cross-branch-firewall' : 'combined-' + issue.kind;
+    collisions.push({ ...issue, kind });
+  }
 }
 
 export function computeParallelCollision(rootDir, rangeA, rangeB, options = {}) {
-  const absRoot = resolve(rootDir);
-  const conceptorDirRel = options.conceptorDir ?? '.conceptor';
-  const diffA = computeMeaningDiff(absRoot, { range: rangeA, conceptorDir: conceptorDirRel });
-  const diffB = computeMeaningDiff(absRoot, { range: rangeB, conceptorDir: conceptorDirRel });
-
+  const root = resolve(rootDir);
+  const directory = options.conceptorDir ?? '.conceptor';
+  const cache = new Map();
+  const a = readRange(root, directory, rangeA, cache);
+  const b = readRange(root, directory, rangeB, cache);
+  const diffA = a.result;
+  const diffB = b.result;
+  const pathsB = new Set(diffB.stats.changedFiles);
+  const textualFileOverlap = diffA.stats.changedFiles.filter((path) => pathsB.has(path));
   const collisions = [];
-  const headGraphA =
-    diffA.headRef === 'WORKING_TREE'
-      ? loadConceptorGraph(absRoot, conceptorDirRel)
-      : loadConceptorGraphFromGitRef(absRoot, diffA.headRef, conceptorDirRel);
-  const headGraphB =
-    diffB.headRef === 'WORKING_TREE'
-      ? loadConceptorGraph(absRoot, conceptorDirRel)
-      : loadConceptorGraphFromGitRef(absRoot, diffB.headRef, conceptorDirRel);
-
-  const mutatedConceptsA = new Set([
-    ...diffA.evolved.map((x) => x.conceptId),
-    ...diffA.retired.map((x) => x.conceptId),
-  ]);
-  const mutatedConceptsB = new Set([
-    ...diffB.evolved.map((x) => x.conceptId),
-    ...diffB.retired.map((x) => x.conceptId),
-  ]);
-
-  // 1. Contradictory meaning mutation on same concept.
-  for (const cid of mutatedConceptsA) {
-    if (mutatedConceptsB.has(cid)) {
-      collisions.push({
-        kind: 'contradictory-meaning',
-        conceptId: cid,
-        summary: `Both ${rangeA} and ${rangeB} mutate accepted concept [[${cid}]].`,
-      });
-    }
-  }
-
-  // 2. Concept-code premise skew across disjoint files.
-  const conceptsTouchedByCode = (graph, files) => {
-    const out = new Set();
-    for (const rec of graph.records) {
-      if (rec.kind !== 'lens' || rec.status !== 'accepted') continue;
-      const matched = graph.lensMatches.get(rec.id)?.files ?? [];
-      if (matched.some((f) => files.includes(f))) {
-        for (const c of rec.conditions) {
-          const cid = String(c).split('#')[0].trim();
-          if (cid) out.add(cid);
-        }
-      }
-    }
-    return out;
-  };
-
-  const expandOneHop = (graph, conceptIds) => {
-    const out = new Set(conceptIds);
-    for (const cid of conceptIds) {
-      for (const e of graph.outgoing.get(cid) ?? []) out.add(e.to);
-      for (const e of graph.incoming.get(cid) ?? []) out.add(e.from);
-    }
-    return out;
-  };
-
-  const codeConceptsB = conceptsTouchedByCode(headGraphB, diffB.stats.changedFiles);
-  const blastA = expandOneHop(headGraphA, mutatedConceptsA);
-  for (const cid of codeConceptsB) {
-    if (blastA.has(cid) && !mutatedConceptsB.has(cid)) {
-      collisions.push({
-        kind: 'premise-skew',
-        conceptId: cid,
-        summary: `${rangeA} changes meaning of [[${[...mutatedConceptsA].join(', ')}]] while ${rangeB} edits code governed by [[${cid}]] under the old premise.`,
-      });
-    }
-  }
-
-  const codeConceptsA = conceptsTouchedByCode(headGraphA, diffA.stats.changedFiles);
-  const blastB = expandOneHop(headGraphB, mutatedConceptsB);
-  for (const cid of codeConceptsA) {
-    if (blastB.has(cid) && !mutatedConceptsA.has(cid)) {
-      collisions.push({
-        kind: 'premise-skew',
-        conceptId: cid,
-        summary: `${rangeB} changes meaning of [[${[...mutatedConceptsB].join(', ')}]] while ${rangeA} edits code governed by [[${cid}]] under the old premise.`,
-      });
-    }
-  }
-
-  // 3. Cross-branch transitive negative firewall breach (zero git conflict, green alone, illegal combined).
-  const mergedCodeGraph =
-    diffA.headRef === 'WORKING_TREE'
-      ? buildCodeGraph(absRoot, headGraphA.projectFiles)
-      : loadCodeGraphFromGitRef(
-          absRoot,
-          diffA.headRef,
-          diffB.headRef === 'WORKING_TREE' ? null : diffB.headRef,
-          diffB.stats.changedFiles,
-        );
-  const mergedFirewall = computeNegativeFirewallViolations(headGraphA, mergedCodeGraph);
-  const existingKeys = new Set([
-    ...diffA.broken.map((b) => b.summary),
-    ...diffB.broken.map((b) => b.summary),
-  ]);
-  for (const v of mergedFirewall) {
-    if (!existingKeys.has(v.message)) {
-      collisions.push({
-        kind: 'cross-branch-firewall',
-        conceptId: v.sourceConceptId,
-        summary: `Combined branches create forbidden import chain (${v.message}) even though neither branch violated it alone.`,
-      });
-    }
-  }
-
-  const fileOverlap = diffA.stats.changedFiles.filter((f) => diffB.stats.changedFiles.includes(f));
-
-  return {
-    mode: 'parallel',
-    rangeA,
-    rangeB,
-    textualFileOverlap: fileOverlap,
-    diffA,
-    diffB,
-    collisions,
-    ok: collisions.length === 0 && diffA.broken.length === 0 && diffB.broken.length === 0,
-  };
+  checkCombined(root, directory, a, b, textualFileOverlap, collisions);
+  if (!collisions.some((c) => c.kind === 'inconclusive')) checkPremises(a, b, collisions);
+  collisions.sort((x, y) => x.summary.localeCompare(y.summary));
+  const ok = collisions.length === 0 && !diffA.broken.length && !diffB.broken.length &&
+    !diffA.reworded.length && !diffB.reworded.length;
+  return { mode: 'parallel', rangeA, rangeB, textualFileOverlap, diffA, diffB, collisions, ok };
 }
 
 export function formatMeaningDiffMarkdown(result) {
   if (result.mode === 'parallel') {
     const lines = [
-      `PARALLEL WORKTREE SEMANTIC MERGE CHECK: ${result.rangeA}  vs  ${result.rangeB}`,
-      `Textual file overlap: ${result.textualFileOverlap.length} file(s)`,
-      `Semantic collisions: ${result.collisions.length}`,
-      '',
+      'PARALLEL WORKTREE SEMANTIC MERGE CHECK: ' + result.rangeA + '  vs  ' + result.rangeB,
+      'Textual file overlap: ' + result.textualFileOverlap.length + ' file(s)',
+      'Semantic collisions: ' + result.collisions.length,
     ];
-    if (result.collisions.length === 0) {
-      lines.push('OK -- no cross-branch semantic collisions detected.');
-    } else {
-      for (const c of result.collisions) {
-        lines.push(`!! COLLISION [${c.kind}]: ${c.summary}`);
-      }
+    for (const side of [result.diffA, result.diffB]) {
+      for (const issue of [...side.broken, ...side.reworded]) lines.push(side.headRef + ' -- ' + issue.summary);
     }
+    for (const c of result.collisions) lines.push('!! [' + c.kind + '] ' + c.summary);
+    if (result.ok) lines.push('OK -- no cross-branch semantic collisions detected.');
     return lines.join('\n');
   }
-
   const lines = [
     `  ${result.stats.filesChanged} files changed (+${result.stats.insertions} / -${result.stats.deletions} LOC)`,
-    `  Meaning Diff: ${result.added.length} added, ${result.evolved.length} evolved, ${result.retired.length} retired, ${result.broken.length} breaks (${result.verifiedConditions} accepted conditions)`,
+    `  Meaning Diff: ${result.added.length} added, ${result.evolved.length} evolved, ${result.retired.length} retired, ${result.broken.length} breaks (${result.acceptedConditions} accepted conditions)`,
+    '  = ' + result.verdict.toUpperCase(),
   ];
-
-  if (result.verdict === 'realization') {
-    lines.push('  = REALIZATION  0 relations moved -- pure implementation change.');
-  }
-  for (const a of result.added) lines.push(`  + ADDED    ${a.summary}`);
-  for (const e of result.evolved) lines.push(`  ~ EVOLVED  ${e.summary}`);
-  for (const r of result.retired) lines.push(`  - RETIRED  ${r.summary}`);
-  for (const w of result.reworded) lines.push(`  . REWORDED ${w.summary}`);
-  for (const b of result.broken) lines.push(`  ! BROKEN   [${b.kind}] ${b.summary}`);
-
+  for (const a of result.added) lines.push('  + ADDED    ' + a.summary);
+  for (const e of result.evolved) lines.push('  ~ EVOLVED  ' + e.summary);
+  for (const r of result.retired) lines.push('  - RETIRED  ' + r.summary);
+  for (const w of result.reworded) lines.push('  ? REVIEW   ' + w.summary);
+  for (const b of result.broken) lines.push('  ! BROKEN   [' + b.kind + '] ' + b.summary);
   return lines.join('\n');
 }

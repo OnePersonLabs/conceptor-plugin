@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,6 +8,23 @@ import { checkStore, runLensCheckCommand } from '../plugins/conceptor/lib/check.
 import { computeFrustum } from '../plugins/conceptor/lib/frustum.mjs';
 import { loadConceptorGraph } from '../plugins/conceptor/lib/graph.mjs';
 import { computeHorizon, formatHorizonMarkdown } from '../plugins/conceptor/lib/horizon.mjs';
+
+test('Git discovery distinguishes changed export paths, clean status and an unavailable scan', (t) => {
+  const dir = makeFixtureRepo();
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const graph = loadConceptorGraph(dir);
+  const slice = () => computeFrustum(graph, { gitDiff: true });
+  assert.match(slice().text, /Git change scan unavailable/);
+  const git = (...args) => execFileSync('git', args, { cwd: dir, windowsHide: true });
+  git('init', '-q');
+  git('add', 'src/export.mjs');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.org', 'commit', '--no-gpg-sign', '-qm', 'base');
+  assert.equal(slice().gitDiffUnavailable, false);
+  assert.deepEqual(slice().matchedLensIds, []);
+  writeFileSync(join(dir, 'src', 'export.mjs'), 'export const visible = true;');
+  assert.deepEqual(slice().matchedLensIds, ['export-lens']);
+  assert.ok(slice().focalIds.includes('holds'));
+});
 
 function makeFixtureRepo() {
   const dir = mkdtempSync(join(tmpdir(), 'conceptor-test-'));
@@ -141,6 +159,28 @@ function makeFixtureRepo() {
   writeFileSync(join(dir, 'src', 'export.mjs'), 'export function filterHeld(items) { return items; }\n');
   return dir;
 }
+
+test('slice exposes late corrections and names records left out of near-field context', t => {
+  const dir = makeFixtureRepo();
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = join(dir, '.conceptor');
+  for (const [date, text] of [['2026-12-03', 'Reconsider only internal exports.'], ['2026-12-02', 'Check public access.']]) {
+    writeFileSync(join(store, 'sources', date + '.md'), '# Choice\n> ' + text);
+  }
+  writeFileSync(join(store, 'meaning', 'release.md'), [
+    '---', 'kind: concept', 'id: release', 'title: Release scope', 'status: accepted', '---',
+    '[One](../sources/2026-12-01-rules.md#hold-rule)',
+    '[Three](../sources/2026-12-03.md#choice)',
+    '[Two](../sources/2026-12-02.md#choice)',
+    'Approved scope. '.repeat(60),
+  ].join('\n'));
+  const graph = loadConceptorGraph(dir);
+  const slice = computeFrustum(graph, { terms: ['release', 'holds'], budgetTokens: 200 });
+  assert.match(slice.text, /Reconsider only internal exports/);
+  assert.match(slice.text, /1 source reference.*not shown: .*2026-12-01-rules.md#hold-rule/);
+  assert.ok(slice.omittedNearIds.includes('holds'));
+  assert.match(slice.text, /Near-field records omitted by budget: .*holds/);
+});
 
 test('frustum emits Hop-2 conditions/headings, reopen_when radar, and explicit unvisited tail', () => {
   const dir = makeFixtureRepo();

@@ -41,12 +41,17 @@ function hasConditionId(record, condId) {
 
 function checkSourceCitation(graph, citation, recordRelPath, errors) {
   const abs = resolve(citation.absPath);
-  if (!existsSync(abs)) {
+  const rel = toPosixPath(relative(graph.rootDir, abs));
+  if (graph.fileContents ? !graph.fileContents.has(rel) : !existsSync(abs)) {
     errors.push(`${recordRelPath}: broken source file '${citation.raw}'`);
     return;
   }
   const src = graph.sourceFiles.get(abs.toLowerCase());
-  if (!src || !citation.anchor) return;
+  if (!citation.anchor) return;
+  if (!src) {
+    errors.push(recordRelPath + ': cannot verify source anchor ' + citation.raw);
+    return;
+  }
   const needle = citation.anchor.trim().toLowerCase();
   const found = src.headings.some(
     (h) => h.normalizedRaw === needle || h.slug === needle || h.raw.toLowerCase() === needle,
@@ -130,6 +135,8 @@ export function getNegativeFirewallRules(graph) {
       const type = String(rel.type ?? '').trim().toLowerCase();
       const status = String(rel.status ?? 'accepted').trim().toLowerCase();
       if (!NEGATIVE_REL_TYPES.has(type) || status !== 'accepted') continue;
+      const target = graph.recordsById.get(rel.target.trim());
+      if (target?.kind !== 'concept' || target.status !== 'accepted') continue;
       rules.push({
         sourceConceptId: rec.id,
         targetConceptId: rel.target.trim(),
@@ -184,7 +191,7 @@ export function computeNegativeFirewallViolations(graph, codeGraphOpt = null) {
     if (sourceExclusive.size === 0 || targetExclusive.size === 0) continue;
 
     if (!codeGraph) {
-      codeGraph = buildCodeGraph(graph.rootDir, graph.projectFiles);
+      codeGraph = buildCodeGraph(graph.rootDir, graph.projectFiles, graph.fileContents);
     }
 
     for (const srcFile of sourceExclusive) {
@@ -202,6 +209,39 @@ export function computeNegativeFirewallViolations(graph, codeGraphOpt = null) {
   }
 
   return violations;
+}
+
+function validateShape(record, errors) {
+  const invalid = (field) => errors.push(record.relPath + ': invalid ' + field);
+  for (const field of ['conditions', 'relations', 'reopen_when', 'selectors', 'checks', 'sources']) {
+    if (record.data[field] !== undefined && !Array.isArray(record.data[field])) invalid(field);
+  }
+  const ids = new Set();
+  for (const condition of record.conditions) {
+    if (typeof condition === 'string' && condition.trim()) continue;
+    if (record.kind !== 'concept' || typeof condition?.id !== 'string' || !condition.id.trim() || ids.has(condition.id)) {
+      invalid('condition or duplicate condition id');
+    } else ids.add(condition.id);
+  }
+  for (const relation of record.relations) {
+    if (typeof relation?.target !== 'string' || !relation.target.trim() ||
+        (relation.status !== undefined && !['accepted', 'observed', 'candidate', 'proposed', 'retired'].includes(relation.status))) {
+      invalid('relation');
+    }
+  }
+  for (const selector of record.selectors) {
+    if (!Array.isArray(selector?.patterns) || selector.patterns.some((p) => typeof p !== 'string' || !p.trim())) {
+      invalid('selector patterns');
+    }
+  }
+  for (const check of record.checks) {
+    if (typeof check?.command !== 'string' || !check.command.trim() ||
+        (check.args !== undefined && !Array.isArray(check.args))) invalid('Lens check');
+  }
+  const terms = record.data.terms;
+  if (terms !== undefined && (!terms || typeof terms !== 'object' || Array.isArray(terms))) invalid('terms');
+  if (terms?.ban !== undefined && !Array.isArray(terms.ban)) invalid('terms.ban');
+  if (terms?.aliases !== undefined && !Array.isArray(terms.aliases)) invalid('terms.aliases');
 }
 
 export function checkStore(graph, options = {}) {
@@ -229,6 +269,7 @@ export function checkStore(graph, options = {}) {
       errors.push(`${record.relPath}: invalid or missing 'status' ('${record.status}')`);
     }
 
+    validateShape(record, errors);
     for (const ref of record.wikiRefs) {
       const target = graph.recordsById.get(ref.targetId);
       if (!target) {
@@ -330,6 +371,11 @@ export function checkStore(graph, options = {}) {
     }
     for (const rel of targetFiles) {
       if (rel.startsWith(`${conceptorRel}/sources/`)) continue;
+      if (graph.fileContents) {
+        const content = graph.fileContents.get(rel);
+        if (content !== undefined) scanEntries.push({ relPath: rel, text: content.toString('utf8') });
+        continue;
+      }
       const abs = resolve(graph.rootDir, rel);
       if (!existsSync(abs)) continue;
       try {
@@ -360,9 +406,13 @@ export function checkStore(graph, options = {}) {
     errors.push(v.message);
   }
 
-  if (runLenses) {
+  if (runLenses && graph.fileContents) {
+    errors.push('Lens commands require a live checkout.');
+  } else if (runLenses) {
     for (const record of graph.records) {
-      if (record.kind !== 'lens' || record.checks.length === 0) continue;
+      if (record.kind !== 'lens' || record.status !== 'accepted' || record.checks.length === 0) continue;
+      if (record.conditions.length && !record.conditions.some((ref) =>
+        graph.recordsById.get(String(ref).split('#')[0].trim())?.status === 'accepted')) continue;
       if (targetFiles.length > 0) {
         const touched = record.selectors.some((s) =>
           targetFiles.some((f) => matchesAnyGlob(f, s?.patterns ?? [])),
@@ -370,6 +420,10 @@ export function checkStore(graph, options = {}) {
         if (!touched) continue;
       }
       for (const check of record.checks) {
+        if (targetFiles.length > 0 && Array.isArray(check.selectors)) {
+          const selected = graph.lensMatches.get(record.id)?.selectors ?? [];
+          if (!selected.some((sel) => check.selectors.includes(sel.id) && sel.files.some((f) => targetFiles.includes(f)))) continue;
+        }
         const result = runLensCheckCommand(graph.rootDir, check, timeoutMs);
         checkResults.push({ lensId: record.id, ...result });
         if (!result.ok) {

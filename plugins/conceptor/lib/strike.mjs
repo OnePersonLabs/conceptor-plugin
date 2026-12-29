@@ -1,338 +1,351 @@
-import { basename, extname } from 'node:path';
 import { buildCodeGraph } from './callgraph.mjs';
 import { scoreOverlap, tokenize } from './frustum.mjs';
 import { toPosixPath } from './glob.mjs';
 
-function matchConceptIdsInClause(graph, clauseText) {
-  const lower = String(clauseText ?? '').toLowerCase().trim();
-  if (!lower) return [];
-  const hits = new Map();
-
-  for (const [termKey, recId] of graph.termIndex.entries()) {
-    const rec = graph.recordsById.get(recId);
-    if (!rec || rec.kind !== 'concept' || rec.status === 'retired') continue;
-    const escaped = termKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const spaced = termKey.replace(/[-_]+/g, '[\\s_-]+');
-    if (
-      new RegExp(`\\b${escaped}\\b`, 'i').test(lower) ||
-      new RegExp(`\\b${spaced}\\b`, 'i').test(lower)
-    ) {
-      hits.set(recId, (hits.get(recId) ?? 0) + 10);
-    }
-  }
-
-  const clauseTokens = new Set(tokenize(lower));
-  if (hits.size === 0 && clauseTokens.size > 0) {
-    for (const rec of graph.records) {
-      if (rec.kind !== 'concept' || rec.status === 'retired') continue;
-      const haystack = `${rec.id.replace(/[-_]/g, ' ')} ${rec.title}`;
-      const score = scoreOverlap(clauseTokens, haystack);
-      if (score >= 3) hits.set(rec.id, score);
-    }
-  }
-
-  return [...hits.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([id]) => id);
+function acceptedConcept(record) {
+  return record?.kind === 'concept' && record.status === 'accepted';
 }
 
-function parseStrikeIntent(graph, prompt, explicitRetireIds = []) {
-  const retired = new Set();
-  for (const id of explicitRetireIds) {
-    const clean = String(id ?? '').trim();
-    if (clean && graph.recordsById.has(clean)) retired.add(clean);
+function normalizeTerm(text) {
+  return text.trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+}
+
+function conceptTerms(graph) {
+  const terms = new Map();
+  function add(term, id) {
+    if (typeof term !== 'string' || !term.trim()) return;
+    const key = normalizeTerm(term);
+    if (!terms.has(key)) terms.set(key, new Set());
+    terms.get(key).add(id);
   }
 
-  const text = String(prompt ?? '').trim();
-  let replacementTarget = null;
-  let preservedClause = '';
+  // The lookup index alone loses colliding aliases.
+  for (const record of graph.records) {
+    if (record.kind !== 'concept') continue;
+    add(record.id, record.id);
+    const aliases = record.data?.terms?.aliases;
+    if (Array.isArray(aliases)) for (const alias of aliases) add(alias, record.id);
+  }
+  for (const [term, id] of graph.termIndex ?? []) {
+    if (graph.recordsById.get(id)?.kind === 'concept') add(term, id);
+  }
+  return terms;
+}
 
-  const replaceMatch = text.match(
-    /\b(?:replace|swap|migrate)\s+(.+?)\s+(?:with|for|to|into)\s+([^,;.]+)/i,
+function parseStrikeIntent(graph, prompt, explicitRetireIds) {
+  const terms = conceptTerms(graph);
+  const issues = [];
+  const retired = new Map();
+  const preserved = new Set();
+  const duplicateIds = new Set((graph.duplicateIds ?? []).map((entry) => entry.id));
+  let uncertainPreservation = false;
+
+  function resolve(text, explicit = false) {
+    const name = text.trim().replace(/^the\s+/i, '');
+    const bracket = name.match(/^\[\[([^\]]+)\]\]$/);
+    const id = bracket?.[1] ?? (explicit ? text.trim() : name);
+    const exact = graph.recordsById.get(id);
+    const matches = terms.get(normalizeTerm(name));
+    if (explicit || bracket) {
+      return exact?.kind === 'concept' ? [id] : [];
+    }
+    return matches ? [...matches] : [];
+  }
+
+  function select(text, target, preserve, explicit = false) {
+    const whole = resolve(text, explicit);
+    const names = whole.length || explicit ? [text] : text.split(/\s+and\s+|,\s*(?:and\s+)?/i);
+    for (const name of names) {
+      const matches = resolve(name, explicit);
+      const id = matches[0];
+      if (matches.length !== 1 || duplicateIds.has(id) || !acceptedConcept(graph.recordsById.get(id))) {
+        const choices = matches.length ? ' (' + matches.sort().join(', ') + ')' : '';
+        issues.push('Confirm an accepted concept ID for "' + name.trim() + '"' + choices + '.');
+        if (preserve) uncertainPreservation = true;
+        continue;
+      }
+      if (preserve) {
+        preserved.add(id);
+      } else if (retired.get(id) && target && retired.get(id) !== target) {
+        issues.push('Conflicting replacements for [[' + id + ']].');
+        preserved.add(id);
+      } else {
+        retired.set(id, target ?? retired.get(id) ?? null);
+      }
+    }
+  }
+
+  for (const id of explicitRetireIds) select(String(id), null, false, true);
+
+  const preservation = 'keep|keeping|preserve|preserving|retain|retaining';
+  const verbs = preservation + '|scrap|remove|drop|delete|retire|kill|sunset|close|eliminate|replace|swap|migrate';
+  const negation = "never|do not|don['’]t|not";
+  const directive = new RegExp('^(?:(' + negation + ')\\s+)?(' + verbs + ')\\s+(.+)$', 'i');
+  const actionWord = new RegExp('\\b(?:' + verbs + ')\\b', 'i');
+  const separator = new RegExp(
+    '[;\\n]+|[.!?](?=\\s|$)|\\s+(?:but|while)\\s+|(?:,\\s*(?:and\\s+)?|\\s+and\\s+)(?=(?:' +
+      verbs + '|' + negation + ')\\b)', 'i',
   );
-  if (replaceMatch) {
-    const oldPart = replaceMatch[1].trim();
-    replacementTarget = replaceMatch[2].trim();
-    const matched = matchConceptIdsInClause(graph, oldPart);
-    if (matched.length > 0) retired.add(matched[0]);
+  const hypothetical = /^(?:what if|suppose|imagine|if|preview|hypothetically,?|could we|should we|let['’]s)\s+(?:we\s+)?/i;
+  const negatedCompound = new RegExp('\\b(?:' + negation + ')\\b[^,;.!?\\n]+\\s+and\\s+(?:' + verbs + ')\\b', 'i');
+  if (negatedCompound.test(prompt)) {
+    issues.push('Confirm which actions the negation covers.');
+    uncertainPreservation = true;
   }
-
-  const clauses = text.split(/[,;]+|\b(?:but|while)\b/i).map((c) => c.trim()).filter(Boolean);
-  for (const clause of clauses) {
-    if (/^\s*(?:keep|preserve|retain)\b/i.test(clause)) {
-      preservedClause += ` ${clause}`;
+  const clauses = prompt
+    .replace(hypothetical, '')
+    .replace(/^(replac|retir|remov|delet|migrat|eliminat)ed\b/i, '$1e')
+    .replace(/^scrapped\b/i, 'scrap')
+    .split(separator);
+  for (const part of clauses) {
+    const clause = part.trim().replace(/^,\s*/, '').replace(/^please\s+/i, '');
+    const action = clause.match(directive);
+    if (!action) {
+      if (actionWord.test(clause)) {
+        issues.push('Confirm the intent of "' + clause + '".');
+        uncertainPreservation = true;
+      }
       continue;
     }
-    const retireMatch = clause.match(
-      /\b(?:scrap|remove|drop|delete|retire|kill|sunset|close|eliminate)\s+(?:the\s+)?(.+)/i,
-    );
-    if (retireMatch) {
-      const matched = matchConceptIdsInClause(graph, retireMatch[1]);
-      if (matched.length > 0) retired.add(matched[0]);
+    const [, negated, verb, object] = action;
+    const preserve = /^(?:keep|preserv|retain)/i.test(verb);
+    const replacing = /^(?:replace|swap|migrate)$/i.test(verb);
+    const replacement = replacing && object.match(/^(.+?)\s+(?:with|for|to|into)\s+(.+)$/i);
+    if (negated || preserve) {
+      const protectedName = replacement?.[1] ?? (resolve(object).length ? object : object.replace(/\s+internal$/i, ''));
+      const linked = protectedName.replace(/\[\[([^\]#|]+)(?:[#|][^\]]*)?\]\]/g, (link, rawId) => {
+        const id = rawId.trim();
+        if (!acceptedConcept(graph.recordsById.get(id)) || duplicateIds.has(id)) return link;
+        preserved.add(id);
+        return '[[' + id + ']]';
+      });
+      select(linked.replace(/\s+intact$/i, ''), null, true);
+      continue;
     }
+    if ((replacing && !replacement) || /\b(?:not|never|except|unless|instead|without|or)\b/i.test(object)) {
+      issues.push('Confirm the intent of "' + clause + '".');
+      uncertainPreservation = true;
+      continue;
+    }
+    select(replacement?.[1] ?? object, replacement?.[2] ?? null, false);
   }
 
-  if (preservedClause) {
-    const preservedIds = new Set(matchConceptIdsInClause(graph, preservedClause));
-    for (const pid of preservedIds) {
-      if (!explicitRetireIds.includes(pid)) retired.delete(pid);
-    }
+  for (const id of preserved) {
+    if (retired.delete(id)) issues.push('Conflicting instructions for [[' + id + ']]. Preserve pending review.');
   }
-
+  if (uncertainPreservation) retired.clear();
+  const targets = new Set([...retired.values()].filter(Boolean));
   return {
-    retiredConceptIds: [...retired],
-    replacementTarget,
+    retired,
+    intentIssues: issues,
+    replacementTarget: targets.size === 1 ? [...targets][0] : null,
   };
+}
+
+function findAffectedLenses(graph, retired) {
+  const affected = [];
+  const protectedFiles = new Set();
+  const candidates = new Set();
+  const checks = [];
+  const inspectChecks = [];
+  const lenses = [];
+
+  function retiredCondition(ref) {
+    if (typeof ref !== 'string') return false;
+    const [id, condition, extra] = ref.split('#').map((part) => part.trim());
+    if (!retired.has(id) || extra !== undefined) return false;
+    return condition === undefined || graph.recordsById.get(id).conditions?.some((c) => c?.id === condition);
+  }
+
+  for (const lens of graph.records) {
+    if (lens.kind !== 'lens' || lens.status !== 'accepted') continue;
+    const files = graph.lensMatches.get(lens.id)?.files ?? [];
+    const refs = lens.conditions ?? [];
+    const partners = new Set(refs.filter((ref) => typeof ref === 'string')
+      .map((ref) => ref.split('#')[0].trim()).filter((id) => retired.has(id)));
+    const exclusive = partners.size > 0 && refs.every(retiredCondition);
+    if (partners.size) affected.push({ lens, partners });
+    if (exclusive) lenses.push(lens.id);
+    for (const file of files) {
+      if (partners.size) candidates.add(file);
+      if (!exclusive) protectedFiles.add(file);
+    }
+    for (const check of lens.checks ?? []) {
+      const scope = check.conditions ?? refs;
+      if (!check.id || !partners.size) continue;
+      const key = lens.id + '/' + check.id;
+      if (Array.isArray(scope) && scope.length && scope.every(retiredCondition)) checks.push(key);
+      else if (!Array.isArray(scope) || !scope.length || scope.some((ref) =>
+        typeof ref !== 'string' || retired.has(ref.split('#')[0].trim()))) inspectChecks.push(key);
+    }
+  }
+  return { affected, protectedFiles, candidates, checks, inspectChecks, lenses };
+}
+
+function classifyFiles(codeGraph, ownership, explicitFiles) {
+  const { candidates, protectedFiles } = ownership;
+  const inspect = new Set();
+  const eligible = new Set();
+  const role = (file) => codeGraph.roleOf.get(file);
+  const canRemove = (file) => !protectedFiles.has(file) && !codeGraph.declaredEntrypoints?.has(file);
+
+  for (const file of candidates) {
+    if (role(file) !== 'code' && role(file) !== 'test') {
+      inspect.add(file);
+      continue;
+    }
+    if (canRemove(file)) eligible.add(file);
+    else inspect.add(file);
+  }
+  for (const file of explicitFiles) {
+    const path = toPosixPath(file);
+    if (codeGraph.roleOf.has(path) && !eligible.has(path)) inspect.add(path);
+  }
+
+  // Close over helpers before pruning so an isolated cycle can retire together.
+  for (const file of eligible) {
+    if (role(file) !== 'code') continue;
+    for (const dependency of codeGraph.importsOf.get(file) ?? []) {
+      if (role(dependency) === 'code' && canRemove(dependency)) eligible.add(dependency);
+    }
+  }
+  for (const file of codeGraph.files) {
+    if (role(file) !== 'test' || !canRemove(file)) continue;
+    const imports = [...(codeGraph.importsOf.get(file) ?? [])].filter((dep) => role(dep) === 'code');
+    if (imports.length && imports.every((dep) => eligible.has(dep))) eligible.add(file);
+  }
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const file of eligible) {
+      const used = [...(codeGraph.importedBy.get(file) ?? [])].some((user) => !eligible.has(user));
+      const mixedTest = role(file) === 'test' && [...(codeGraph.importsOf.get(file) ?? [])]
+        .some((dep) => role(dep) === 'code' && !eligible.has(dep));
+      if (used || mixedTest) {
+        eligible.delete(file);
+        inspect.add(file);
+        changed = true;
+      }
+    }
+  }
+  return {
+    inspectFiles: [...inspect].filter((file) => !eligible.has(file)).sort(),
+    codeFiles: [...eligible].filter((file) => role(file) === 'code').sort(),
+    testFiles: [...eligible].filter((file) => role(file) === 'test').sort(),
+  };
+}
+
+function reviewSurvivors(graph, retired, affected) {
+  const transplants = [];
+  const reopened = [];
+  for (const [partner, target] of retired) {
+    const neighbors = new Map();
+    function neighbor(id) {
+      if (!neighbors.has(id)) neighbors.set(id, { edges: [], conditions: new Set(), ambiguousHost: false });
+      return neighbors.get(id);
+    }
+    const edges = [...(graph.outgoing.get(partner) ?? []), ...(graph.incoming.get(partner) ?? [])];
+    for (const edge of edges) {
+      if (edge.type === 'mentions' || (edge.status && edge.status !== 'accepted')) continue;
+      const id = edge.from === partner ? edge.to : edge.from;
+      if (!retired.has(id) && acceptedConcept(graph.recordsById.get(id))) neighbor(id).edges.push(edge);
+    }
+    for (const { lens, partners } of affected) {
+      if (!partners.has(partner)) continue;
+      const multipleDestinations = new Set([...partners].map((id) => retired.get(id))).size > 1;
+      for (const ref of lens.conditions) {
+        if (typeof ref !== 'string') continue;
+        const [id, condition, extra] = ref.split('#').map((part) => part.trim());
+        const rec = graph.recordsById.get(id);
+        if (retired.has(id) || !acceptedConcept(rec)) continue;
+        const entry = neighbor(id);
+        if (multipleDestinations) entry.ambiguousHost = true;
+        if (condition && extra === undefined && rec.conditions?.some((c) => c?.id === condition)) {
+          entry.conditions.add(id + '#' + condition);
+        }
+      }
+    }
+
+    for (const [conceptId, { edges, conditions, ambiguousHost }] of neighbors) {
+      const relationType = edges.map((edge) => edge.type).join(', ') || 'shared Lens';
+      const boundaries = edges.filter((edge) => edge.stopsAt).map((edge) => edge.stopsAt);
+      const negative = edges.some((edge) => ['forbids', 'blind_to'].includes(edge.type));
+      const refs = [...conditions].sort();
+      const subject = refs.join(', ') || '[[' + conceptId + ']]';
+      if (target && refs.length && !negative && !boundaries.length && !ambiguousHost) {
+        transplants.push({
+          conceptId,
+          conditions: subject,
+          target,
+          reason: 'Shared Lens with [[' + partner + ']]. Confirm which obligations apply to the replacement.',
+        });
+        continue;
+      }
+      const reasons = [];
+      if (ambiguousHost) reasons.push('The shared Lens spans different destinations. Confirm which host carries the obligation.');
+      if (boundaries.length) reasons.push('Recheck premise at stops_at: ' + boundaries.join('; '));
+      if (negative) reasons.push('Review the negative boundary (' + relationType + ').');
+      if (!refs.length) reasons.push('No specific surviving condition identified.');
+      reasons.push('Does ' + subject + ' still apply after retiring [[' + partner + ']]?');
+      reopened.push({ conceptId, retiredPartner: partner, relationType, reason: reasons.join(' ') });
+    }
+  }
+  return { transplants, reopened };
 }
 
 export function computeStrike(graph, options = {}) {
   const prompt = String(options.prompt ?? '').trim();
-  const explicitRetire = (options.retireIds ?? []).filter(Boolean);
   const codeGraph = options.codeGraph ?? buildCodeGraph(graph.rootDir, graph.projectFiles);
+  const { retired, replacementTarget, intentIssues } = parseStrikeIntent(graph, prompt, options.retireIds ?? []);
+  const ownership = findAffectedLenses(graph, retired);
+  const { inspectFiles, codeFiles, testFiles } = classifyFiles(codeGraph, ownership, options.files ?? []);
+  const { transplants, reopened } = reviewSurvivors(graph, retired, ownership.affected);
 
-  const { retiredConceptIds, replacementTarget } = parseStrikeIntent(graph, prompt, explicitRetire);
-  const retiredSet = new Set(retiredConceptIds);
-
-  // Pass 1: [VAPORIZE] exclusive justification closure.
-  const retiredLenses = [];
-  const protectedBySurvivingOnlyLens = new Set();
-  const mixedLensFiles = new Set();
-  const candidateVaporizeFiles = new Set();
-  const vaporizeChecks = [];
-
-  for (const rec of graph.records) {
-    if (rec.kind !== 'lens' || rec.status !== 'accepted') continue;
-    const condConcepts = rec.conditions
-      .filter((c) => typeof c === 'string')
-      .map((c) => c.split('#')[0].trim())
-      .filter(Boolean);
-    const matchedFiles = graph.lensMatches.get(rec.id)?.files ?? [];
-    const touchesRetired = condConcepts.some((cid) => retiredSet.has(cid));
-    const allRetired = condConcepts.length > 0 && condConcepts.every((cid) => retiredSet.has(cid));
-
-    if (allRetired) {
-      retiredLenses.push(rec.id);
-      for (const f of matchedFiles) {
-        if (codeGraph.roleOf.get(f) === 'code') candidateVaporizeFiles.add(f);
-      }
-      for (const chk of rec.checks) {
-        vaporizeChecks.push(`${rec.id}/${chk.id}`);
-      }
-    } else if (!touchesRetired) {
-      for (const f of matchedFiles) {
-        if (codeGraph.roleOf.get(f) === 'code') protectedBySurvivingOnlyLens.add(f);
-      }
-    } else {
-      for (const f of matchedFiles) {
-        if (codeGraph.roleOf.get(f) !== 'code') continue;
-        const stem = basename(f, extname(f)).toLowerCase();
-        const matchesRetiredHost = [...retiredSet].some((rid) => {
-          const ridLower = rid.toLowerCase();
-          const primary = ridLower.split('-')[0];
-          return (
-            (stem.length >= 4 && ridLower.includes(stem)) ||
-            (primary.length >= 4 && stem.includes(primary))
-          );
-        });
-        if (matchesRetiredHost) {
-          candidateVaporizeFiles.add(f);
-        } else {
-          mixedLensFiles.add(f);
-        }
-      }
-      for (const chk of rec.checks) {
-        const chkConds = Array.isArray(chk?.conditions) ? chk.conditions : [];
-        if (chkConds.length > 0 && chkConds.every((c) => retiredSet.has(String(c).split('#')[0].trim()))) {
-          vaporizeChecks.push(`${rec.id}/${chk.id}`);
-        }
-      }
-    }
-  }
-
-  for (const explicitFile of options.files ?? []) {
-    const norm = toPosixPath(explicitFile);
-    if (codeGraph.roleOf.get(norm) === 'code') candidateVaporizeFiles.add(norm);
-  }
-
-  const survivingLensFiles = new Set([...protectedBySurvivingOnlyLens, ...mixedLensFiles]);
-  const vaporizeCodeSet = new Set(
-    [...candidateVaporizeFiles].filter((f) => !protectedBySurvivingOnlyLens.has(f) && !mixedLensFiles.has(f)),
-  );
-
-  // Prune any file still imported by a surviving production module (fixed-point).
-  let pruned = true;
-  while (pruned) {
-    pruned = false;
-    for (const f of [...vaporizeCodeSet]) {
-      const hasSurvivingImporter = [...(codeGraph.importedBy.get(f) ?? [])].some(
-        (imp) => codeGraph.roleOf.get(imp) === 'code' && !vaporizeCodeSet.has(imp),
-      );
-      if (hasSurvivingImporter) {
-        vaporizeCodeSet.delete(f);
-        pruned = true;
-      }
-    }
-  }
-
-  // Expand downward into helper modules imported ONLY by vaporized code.
-  let expanded = true;
-  while (expanded) {
-    expanded = false;
-    for (const vf of [...vaporizeCodeSet]) {
-      for (const dep of codeGraph.importsOf.get(vf) ?? []) {
-        if (codeGraph.roleOf.get(dep) !== 'code' || vaporizeCodeSet.has(dep) || survivingLensFiles.has(dep)) {
-          continue;
-        }
-        const prodImporters = [...(codeGraph.importedBy.get(dep) ?? [])].filter(
-          (imp) => codeGraph.roleOf.get(imp) === 'code',
-        );
-        if (prodImporters.length > 0 && prodImporters.every((imp) => vaporizeCodeSet.has(imp))) {
-          vaporizeCodeSet.add(dep);
-          expanded = true;
-        }
-      }
-    }
-  }
-
-  const vaporizeTestFiles = [];
-  for (const f of codeGraph.files) {
-    if (codeGraph.roleOf.get(f) !== 'test') continue;
-    const prodImports = [...(codeGraph.importsOf.get(f) ?? [])].filter((t) => codeGraph.roleOf.get(t) === 'code');
-    if (prodImports.length > 0 && prodImports.every((t) => vaporizeCodeSet.has(t))) {
-      vaporizeTestFiles.push(f);
-    }
-  }
-
-  // Pass 2: [TRANSPLANT] & [REOPENED] & [TRIPWIRE].
-  const transplants = [];
-  const reopened = [];
-  const untouched = [];
-  const seenReopened = new Set();
-  const seenTransplant = new Set();
-
-  for (const rid of retiredSet) {
-    const neighbors = [
-      ...(graph.outgoing.get(rid) ?? []).map((e) => ({ id: e.to, edge: e, dir: 'out' })),
-      ...(graph.incoming.get(rid) ?? []).map((e) => ({ id: e.from, edge: e, dir: 'in' })),
-    ];
-    for (const { id: nid, edge } of neighbors) {
-      if (retiredSet.has(nid)) continue;
-      const nrec = graph.recordsById.get(nid);
-      if (!nrec || nrec.kind !== 'concept' || nrec.status !== 'accepted') continue;
-      if (edge.type === 'mentions') continue;
-
-      if (edge.stopsAt) {
-        untouched.push({
-          conceptId: nid,
-          reason: `Boundary stops_at: ${edge.stopsAt}`,
-        });
-        continue;
-      }
-
-      if (replacementTarget) {
-        if (!seenTransplant.has(nid)) {
-          seenTransplant.add(nid);
-          const condSummary = nrec.conditions
-            .map((c) => (typeof c === 'object' ? `${nid}#${c.id}` : String(c)))
-            .join(', ');
-          transplants.push({
-            conceptId: nid,
-            conditions: condSummary || nid,
-            target: replacementTarget,
-            reason: `Surviving [[${nid}]] (${edge.type} retired [[${rid}]]) must re-bind to '${replacementTarget}'.`,
-          });
-        }
-      } else if (!seenReopened.has(nid)) {
-        seenReopened.add(nid);
-        reopened.push({
-          conceptId: nid,
-          retiredPartner: rid,
-          relationType: edge.type,
-          reason: `Surviving [[${nid}]] was coupled (${edge.type}) to retired [[${rid}]]. Confirm with owner whether its restriction relaxes or stays for a new reason.`,
-        });
-      }
-    }
-
-    // Also inspect surviving concepts that shared a Lens with a vaporized file.
-    for (const rec of graph.records) {
-      if (rec.kind !== 'lens' || rec.status !== 'accepted') continue;
-      const matched = graph.lensMatches.get(rec.id)?.files ?? [];
-      const lostFile = matched.some((f) => vaporizeCodeSet.has(f));
-      if (!lostFile) continue;
-      for (const condRef of rec.conditions) {
-        if (typeof condRef !== 'string') continue;
-        const cid = condRef.split('#')[0].trim();
-        if (retiredSet.has(cid) || seenTransplant.has(cid)) continue;
-        const crec = graph.recordsById.get(cid);
-        if (!crec || crec.status !== 'accepted') continue;
-        if (replacementTarget) {
-          seenTransplant.add(cid);
-          transplants.push({
-            conceptId: cid,
-            conditions: condRef,
-            target: replacementTarget,
-            reason: `Condition ${condRef} lost its host code in Lens [[${rec.id}]] and must bind to '${replacementTarget}'.`,
-          });
-        }
-      }
-    }
-  }
-
-  // Far-field reopen_when tripwires across ALL accepted concepts.
   const queryTokens = new Set(tokenize(prompt));
   const tripwires = [];
-  if (queryTokens.size > 0) {
-    for (const rec of graph.records) {
-      if (rec.kind !== 'concept' || rec.status !== 'accepted') continue;
-      for (const rw of rec.reopenWhen) {
-        const rwId = typeof rw === 'object' ? rw.id ?? 'reopen' : 'reopen';
-        const rwText = typeof rw === 'object' ? rw.text ?? '' : String(rw);
-        const score = scoreOverlap(queryTokens, `${rec.id} ${rwId} ${rwText}`);
-        if (score >= 4) {
-          tripwires.push({
-            conceptId: rec.id,
-            premiseId: rwId,
-            ref: `${rec.id}#${rwId}`,
-            text: rwText,
-            score,
-          });
-        }
-      }
+  const premisesToReview = [];
+  for (const rec of graph.records) {
+    if (!acceptedConcept(rec) || retired.has(rec.id)) continue;
+    for (const rw of rec.reopenWhen ?? []) {
+      const premiseId = rw?.id ?? 'reopen';
+      const text = rw?.text ?? String(rw);
+      const score = scoreOverlap(queryTokens, rec.id + ' ' + premiseId + ' ' + text);
+      if (score >= 4) {
+        tripwires.push({ conceptId: rec.id, premiseId, ref: rec.id + '#' + premiseId, text, score });
+      } else premisesToReview.push(rec.id + '#' + premiseId);
     }
-    tripwires.sort((a, b) => b.score - a.score || a.ref.localeCompare(b.ref));
   }
+  tripwires.sort((a, b) => b.score - a.score || a.ref.localeCompare(b.ref));
 
-  // Untouched surviving concepts outside the blast radius.
   const touchedIds = new Set([
-    ...retiredSet,
+    ...retired.keys(),
     ...transplants.map((t) => t.conceptId),
     ...reopened.map((r) => r.conceptId),
     ...tripwires.map((t) => t.conceptId),
-    ...untouched.map((u) => u.conceptId),
   ]);
-  for (const rec of graph.records) {
-    if (rec.kind !== 'concept' || rec.status !== 'accepted') continue;
-    if (touchedIds.has(rec.id)) continue;
-    untouched.push({
-      conceptId: rec.id,
-      reason: 'Unaffected by this strike.',
-    });
-  }
+  const untouched = graph.records
+    .filter((rec) => acceptedConcept(rec) && !touchedIds.has(rec.id))
+    .map((rec) => ({ conceptId: rec.id, reason: 'No identified impact in this preview.' }));
 
   return {
     prompt,
     previewOnly: true,
-    retiredConceptIds,
+    retiredConceptIds: [...retired.keys()],
     replacementTarget,
+    intentIssues,
+    inspectFiles,
+    inspectChecks: ownership.inspectChecks.sort(),
     vaporize: {
-      lenses: retiredLenses.sort(),
-      codeFiles: [...vaporizeCodeSet].sort(),
-      testFiles: vaporizeTestFiles.sort(),
-      checks: [...new Set(vaporizeChecks)].sort(),
+      lenses: ownership.lenses.sort(),
+      codeFiles,
+      testFiles,
+      checks: [...new Set(ownership.checks)].sort(),
     },
     transplants,
     reopened,
     tripwires,
+    premisesToReview: premisesToReview.sort(),
     untouched,
   };
 }
@@ -343,6 +356,10 @@ export function formatStrikeMarkdown(strike) {
     `Prompt: "${strike.prompt || '(none)'}"`,
     '-'.repeat(75),
   ];
+
+  if (strike.intentIssues.length) {
+    lines.push('[REVIEW INTENT]', ...strike.intentIssues.map((issue) => '  ' + issue), '');
+  }
 
   const hasVaporize =
     strike.vaporize.codeFiles.length > 0 ||
@@ -363,11 +380,17 @@ export function formatStrikeMarkdown(strike) {
       lines.push(`  Retired checks: ${strike.vaporize.checks.join(', ')}`);
     }
   } else {
-    lines.push('[VAPORIZE]  (none -- no concepts or code files lose sole justification)');
+    lines.push('[VAPORIZE]  (none identified)');
+  }
+
+  if (strike.inspectFiles.length || strike.inspectChecks.length) {
+    lines.push('', '[INSPECT]  Shared, protected, or unconfirmed ownership');
+    if (strike.inspectFiles.length) lines.push('  Files: ' + strike.inspectFiles.join(', '));
+    if (strike.inspectChecks.length) lines.push('  Checks: ' + strike.inspectChecks.join(', '));
   }
 
   if (strike.transplants.length > 0) {
-    lines.push('', '[TRANSPLANT]');
+    lines.push('', '[TRANSPLANT]  Candidates for review');
     for (const t of strike.transplants) {
       lines.push(`  ${t.conditions} -> ${t.target}`);
       lines.push(`    ${t.reason}`);
@@ -383,10 +406,15 @@ export function formatStrikeMarkdown(strike) {
   }
 
   if (strike.tripwires.length > 0) {
-    lines.push('', '[TRIPWIRE]');
+    lines.push('', '[TRIPWIRE]  Possible premise changes');
     for (const tw of strike.tripwires) {
       lines.push(`  ${tw.ref}: ${tw.text}`);
     }
+  }
+
+  if (strike.premisesToReview.length) {
+    lines.push('', '[OTHER PREMISES]  No lexical match. Review for indirect impacts.');
+    lines.push('  ' + strike.premisesToReview.join(', '));
   }
 
   if (strike.untouched.length > 0) {
@@ -395,7 +423,7 @@ export function formatStrikeMarkdown(strike) {
       lines.push(`  [[${u.conceptId}]]: ${u.reason}`);
     }
     if (strike.untouched.length > 8) {
-      lines.push(`  ...and ${strike.untouched.length - 8} more unaffected accepted concepts.`);
+      lines.push(`  ...and ${strike.untouched.length - 8} more accepted concepts with no identified impact.`);
     }
   }
 

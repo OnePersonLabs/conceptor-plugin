@@ -1,10 +1,12 @@
 # Conceptor
 
-**Conceptor is a causal meaning engine and plugin for Claude Code, Codex, and Antigravity. It reconstructs what your software ought to be independently of what the codebase has drifted into, previews every file and test a design pivot makes obsolete before an agent edits a byte, and reduces 80-file diffs to a 3-line Meaning Diff.**
+**Conceptor helps agents recover what you meant, trace why a decision still holds, and predict what a change would disturb. It runs in Claude Code, Codex and Antigravity.**
 
-Code, unit tests, docs, and prose specs are all flat 2D shadows of what you meant. On Monday, an agent makes a bad architectural guess, writes the code, writes six unit tests locking the guess in place, and updates the docs. On Tuesday, a fresh session wakes up to three independent witnesses swearing that trees belong in the middle of the highway. Spec-driven tools only add a fourth Markdown shadow for you to babysit.
+Code, unit tests, docs, and prose specs are all flat 2D shadows of what you meant. On Monday, an agent makes a bad architectural guess, writes the code, writes six unit tests locking the guess in place, and updates the docs. On Tuesday, a fresh session wakes up to three independent witnesses swearing that trees belong in the middle of the highway. Those witnesses all descend from one guess. What would let you challenge it?
 
-Conceptor keeps the 3D model above them -- captured straight from ordinary chat without you writing YAML or spec docs by hand: your verbatim dated words, a typed relational graph of concepts, the tech-stack premises (`reopen_when`) that can reopen old choices, negative boundaries (`forbids` / `blind_to` / `stops_at`), and AST/test-wired Lenses into implementation.
+Conceptor connects dated owner statements to accepted conditions, the reasons behind them and Lenses that locate code and tests. A change to a premise (`reopen_when`) can reopen a design choice. A boundary (`forbids`, `blind_to`, `stops_at`) explains where its effects must end. If a public page goes away, the private catalog can survive. Whether staff may see a hold reason is a separate decision.
+
+Here is a hypothetical review with those concepts mapped.
 
 ```text
 $ node plugins/conceptor/bin/conceptor.mjs strike --preview "Scrap the public website, keep the catalog internal"
@@ -27,7 +29,7 @@ $ node plugins/conceptor/bin/conceptor.mjs strike --preview "Scrap the public we
 
 ### 1. Day-one repo provenance scan (`xray`)
 
-Point Conceptor at an existing brownfield repository alongside git history and optional local Claude Code or Codex session logs (`--with-chats` or `--chat-source <dir>`). Normal helper functions stay clean because they are reachable in the callgraph from real features. Conceptor colors the codebase into three bloodlines:
+Point Conceptor at an existing brownfield repository alongside git history and optional local Claude Code or Codex session logs (`--with-chats` or `--chat-source <dir>`). Use its import and history clues to investigate three kinds of origin. Confirm authorship and intent from the cited decision before treating a classification as authoritative.
 
 | Bloodline | What it covers |
 | --- | --- |
@@ -37,22 +39,20 @@ Point Conceptor at an existing brownfield repository alongside git history and o
 
 ### 2. Counterfactual blast-radius plans (`strike --preview`)
 
-Before an agent touches a file, `strike --preview` raycasts a proposed change across the concept graph, static import callgraph, and test-witness map in two passes:
+Separate the change from what must survive. Try `strike --preview "Remove [[public-request-page]]. Keep [[track-holds]]."` using IDs from your project. Resolve warnings about ambiguous or contradictory language before acting.
 
-1. Pass 1 (`BRRRRRRTT` -- Vaporize) lists every subsystem, CLI flag, and orphaned witness test whose sole conceptual justification just vanished, so the agent deletes them cleanly on turn 1 instead of burning $40 trying to repair dead tests.
-2. Pass 2 (`BRROROOOWWWOOOOOP` -- Transplant & Reopen) identifies surviving promises that must migrate to a new host endpoint, coupled concepts whose restricting reason just disappeared, and `reopen_when` tech-stack, cost, latency, or atomicity tripwires that detonate while an idea is still negotiable in chat -- before integration code exists.
+1. Review possible retirements under `VAPORIZE`. Shared files, checks with other owners and uncertain matches need inspection. Trace dynamic imports and consumers outside the graph by hand.
+2. Check each surviving condition against its proposed destination. Reopen coupled decisions and inspect premise changes, including those without a word match. Preview edits nothing and grants no deletion authority.
 
 ### 3. Zero-token negative boundaries and anti-slop shields (`check`)
 
 Unit tests check inputs against outputs. They fail to stop an agent from wiring `challenge-outcomes` into `ability-estimator` six months later, or stop LLM training-weight gravity from dragging an ungraded musical playground back into a generic SaaS app full of "drills" and "scores".
 
-Conceptor checks negative relational firewalls (`forbids` and `blind_to`) across direct and transitive import chains in milliseconds at zero LLM tokens in both `check` and `PreToolUse` hooks, blocking forbidden couplings even when 100% of unit tests pass.
-
-Poisoned-vocabulary tripwires (`terms.ban`) catch poisoned synonyms (such as `drill` in an ungraded practice app) across prompts, identifiers, docs, and plans before they steer the agent into the wrong mental model.
+An accepted `forbids` or `blind_to` edge can expose a forbidden path through intermediate modules in the static import graph. Dynamic loading and runtime data flow need separate evidence. `terms.ban` warns or blocks within its configured scope. Candidates remain discoverable while accepted rules govern enforcement.
 
 The North-Star Horizon lock (`horizon`) keeps unbuilt future obligations (XYZ) visible as active constraints so today's partial slice (ABC) never paints the architecture into a corner or shrinks your ambition into a toy mock.
 
-### 4. Parallel worktree semantic merge calculus and the 6-second Meaning Diff (`diff`)
+### 4. Meaning Diff and parallel branches (`diff`)
 
 Two parallel background agents in separate git worktrees can each ship clean commits with 100% green CI and zero textual merge conflicts -- while breaking a product invariant between them. `diff` intersects the relational deltas and merged import graphs across branches (`diff main..feat-a main..feat-b`) to flag zero-conflict semantic collisions before merge, and distills sprawling refactors into human-scale review:
 
@@ -64,17 +64,13 @@ $ node plugins/conceptor/bin/conceptor.mjs diff main..HEAD
   ~ EVOLVED  [[librarian-export]]: changed condition librarian-export#audience
 ```
 
-When `0 relations moved`, an 80-file cleanup is a pure realization swap.
+Look at the verdict. A changed owner statement or exception merits review even when every typed edge stayed put. A demotion can remove a live obligation. Compare two committed ranges from the same base to catch an accepted boundary on one branch and a new indirect import on the other. The projection checks both contributions together. For overlapping edits or an inconclusive projection, inspect the actual combined commit. Invalid revisions fail visibly.
 
-### 5. O(blast-radius) context slicing and Orbital Studio (`slice` / `studio`)
+A `review` verdict asks for judgment and exits 0. Breaks or unresolved parallel checks exit 1. Input errors exit 2. Snapshot comparison reads regular Git files up to 16 MiB each and 256 MiB total per snapshot.
 
-Dumping 40,000 words of spec Markdown into every session wastes quota and buries constraints in the middle of the context window. Conceptor hooks project a compact 3D camera frustum angled to the exact task under the cursor:
+### 5. Context slicing and Orbital Studio (`slice` / `studio`)
 
-| Band | What loads |
-| --- | --- |
-| Near-field (Hop 0--1) | Full governing concepts, verbatim owner quotes, teaching counterexamples, and active Lens code and check anchors. |
-| Mid-field (Hop 2--3) | Connected invariants and `stops_at` isolation boundaries. |
-| Far-field radar | Every global `reopen_when` tech-stack and cost tripwire across the repository, plus an explicit tail of unvisited concept IDs so nothing disappears silently. |
+Use `slice --git-diff` to find Lenses from worktree changes, or `--files src/export.mjs` for a known path. If the scan fails, supply paths explicitly. Nearby records get more space. A slice can show two source excerpts, favoring query overlap and recent dated filenames. It marks clipping and omissions. A filename date helps retrieval and confers no authority. Read the original passage and speaker before deciding. Review omitted IDs and distant `reopen_when` premises when a change crosses boundaries.
 
 Run `studio` to open the local `127.0.0.1` interactive constellation (or `--export-html` for a standalone offline snapshot): click any concept to inspect verbatim sources and code anchors, fire hypothetical strike previews visually, and scrub git history across commits.
 

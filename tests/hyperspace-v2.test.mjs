@@ -10,7 +10,7 @@ import { checkStore } from '../plugins/conceptor/lib/check.mjs';
 import { computeMeaningDiff, computeParallelCollision } from '../plugins/conceptor/lib/diff.mjs';
 import { loadConceptorGraph } from '../plugins/conceptor/lib/graph.mjs';
 import { handleHookPayload } from '../plugins/conceptor/lib/hook-runner.mjs';
-import { computeStrike } from '../plugins/conceptor/lib/strike.mjs';
+import { computeStrike, formatStrikeMarkdown } from '../plugins/conceptor/lib/strike.mjs';
 import { exportStudioHtml, startStudioServer } from '../plugins/conceptor/lib/studio.mjs';
 import { computeXray } from '../plugins/conceptor/lib/xray.mjs';
 
@@ -307,12 +307,16 @@ test('strike --preview handles replacement transplant, website retirement reopen
   try {
     const graph = loadConceptorGraph(dir);
 
-    // Future A: Replace export-feed with live search -> vaporize export.mjs + test, transplant holds#public-hidden
+    // The shared export Lens identifies the privacy obligation and leaves file ownership open.
     const futureA = computeStrike(graph, { prompt: 'Replace export-feed with live search' });
     assert.ok(futureA.retiredConceptIds.includes('export-feed'));
-    assert.ok(futureA.vaporize.codeFiles.includes('src/export.mjs'));
-    assert.ok(futureA.vaporize.testFiles.includes('tests/export.test.mjs'));
-    assert.ok(futureA.transplants.some((t) => t.conceptId === 'holds' && t.target === 'live search'));
+    assert.ok(futureA.inspectFiles.includes('src/export.mjs'));
+    assert.ok(!futureA.vaporize.codeFiles.includes('src/export.mjs'));
+    assert.ok(!futureA.vaporize.testFiles.includes('tests/export.test.mjs'));
+    assert.deepEqual(futureA.transplants.map((t) => [t.conditions, t.target]), [
+      ['holds#public-hidden', 'live search'],
+    ]);
+    assert.match(formatStrikeMarkdown(futureA), /\[INSPECT\]/);
 
     // Future B: Scrap public-website, keep export-feed internal -> vaporize website, reopen export-feed
     const futureB = computeStrike(graph, { prompt: 'Scrap public-website, keep export-feed internal' });
@@ -325,9 +329,141 @@ test('strike --preview handles replacement transplant, website retirement reopen
     // Storage tripwire: atomic multi-player item trades detonates storage-choice#atomic-trade
     const trip = computeStrike(graph, { prompt: 'Add atomic multi-player item trades' });
     assert.ok(trip.tripwires.some((tw) => tw.ref === 'storage-choice#atomic-trade'));
+    assert.ok(!trip.untouched.some((u) => u.conceptId === 'storage-choice'));
+    assert.deepEqual(futureA.tripwires, []);
+    assert.deepEqual(futureA.premisesToReview, ['storage-choice#atomic-trade']);
+    assert.match(formatStrikeMarkdown(futureA), /\[OTHER PREMISES\]/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('strike accepts complete hypothetical requests and rejects ambiguous or protected targets', (t) => {
+  const dir = makeHyperspaceFixture();
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const graph = loadConceptorGraph(dir);
+  const feed = graph.recordsById.get('export-feed');
+  feed.data.terms = { aliases: ['batch export', 'public feed'] };
+  graph.recordsById.get('public-website').data.terms = { aliases: ['public website', 'public feed'] };
+  graph.recordsById.get('holds').data.terms = { aliases: ['catalog'] };
+  graph.recordsById.get('storage-choice').status = 'candidate';
+  graph.recordsById.get('challenge-scoring').status = 'retired';
+  const preview = (prompt, retireIds = []) => computeStrike(graph, { prompt, retireIds });
+  for (const prompt of [
+    'Do not retire export-feed, keep holds',
+    'Never replace export-feed with JSON',
+    'Never replace export-feed with JSON and retire holds',
+    "Don't scrap public website",
+    'Retire export-feed, keep batch export',
+    'Remove export-feed. Keep [[export-feed]] intact.',
+    'Remove export-feed. Keep [[export-feed#jsonl-format]] intact.',
+    'Remove export-feed. Keep the previous workflow intact.',
+    'Remove export-feed. Preserve [[unknown]] intact.',
+    'Retire public website while preserving public website',
+    'Remove a typo in the footer',
+    'Remove a typo in export-feed',
+    'Remove export-feed.mjs',
+    'Remove the public feed',
+    'Retire storage-choice',
+    'Replace challenge-scoring with badges',
+    'Replace the export-feed format with JSON',
+  ]) {
+    const result = preview(prompt);
+    assert.deepEqual(result.retiredConceptIds, [], prompt);
+    assert.equal(result.replacementTarget, null, prompt);
+    assert.deepEqual(result.vaporize.codeFiles, [], prompt);
+  }
+  assert.match(formatStrikeMarkdown(preview('Remove the public feed')), /export-feed, public-website/);
+  assert.deepEqual(preview('What if we scrap public website and batch export?').retiredConceptIds,
+    ['public-website', 'export-feed']);
+  assert.deepEqual(preview('What if we replaced batch export with live search?').retiredConceptIds,
+    ['export-feed']);
+  assert.deepEqual(preview('Scrap the public website, keep the catalog internal').retiredConceptIds,
+    ['public-website']);
+  assert.deepEqual(preview('Never replace batch export with JSON, retire public website').retiredConceptIds,
+    ['public-website']);
+  assert.deepEqual(preview('Replace batch export with live search, keep holds').retiredConceptIds,
+    ['export-feed']);
+  assert.deepEqual(preview('', ['public-website', 'storage-choice', 'challenge-scoring', 'website-lens']).retiredConceptIds,
+    ['public-website']);
+  assert.deepEqual(preview('Keep public website', ['public-website']).retiredConceptIds, []);
+  assert.deepEqual(preview('Remove export-feed. Keep [[holds#playback-skip]] intact.').retiredConceptIds, ['export-feed']);
+  assert.deepEqual(preview('Preserve the previous workflow', ['public-website']).retiredConceptIds, []);
+  assert.deepEqual(preview('Retire export-feed, keep holds').retiredConceptIds, ['export-feed']);
+});
+
+test('strike combines affected Lens conditions and rechecks negative and stopped relations', (t) => {
+  const dir = makeHyperspaceFixture();
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const graph = loadConceptorGraph(dir);
+  const holds = graph.recordsById.get('holds');
+  graph.recordsById.get('export-lens').checks.push(
+    { id: 'shared' },
+    { id: 'format', conditions: ['export-feed#jsonl-format'] },
+    { id: 'playback', conditions: ['holds#playback-skip'] },
+  );
+  holds.conditions.push({ id: 'hidden-reasons', text: 'Reasons stay private.' });
+  graph.records.push({
+    kind: 'lens', id: 'reasons-lens', status: 'accepted',
+    conditions: ['export-feed#jsonl-format', 'holds#hidden-reasons'],
+  });
+  const result = computeStrike(graph, { prompt: 'Replace export-feed with live search' });
+  assert.deepEqual(result.transplants.map((item) => item.conditions), ['holds#hidden-reasons, holds#public-hidden']);
+  assert.deepEqual(result.inspectChecks, ['export-lens/shared']);
+  assert.deepEqual(result.vaporize.checks, ['export-lens/format']);
+  assert.ok(result.reopened.some((item) => item.conceptId === 'public-website'));
+  assert.ok(!result.untouched.some((item) => item.conceptId === 'holds'));
+  const retire = computeStrike(graph, { prompt: 'Scrap export-feed' });
+  assert.ok(retire.reopened.some((item) => item.reason.includes('holds#public-hidden')));
+  graph.recordsById.get('export-lens').conditions.push('public-website#public-catalog');
+  const split = computeStrike(graph, { prompt: 'Replace export-feed with search, replace public-website with a feed' });
+  assert.deepEqual(split.transplants, []);
+  assert.ok(split.reopened.some((item) => item.reason.includes('different destinations')));
+  graph.recordsById.get('export-lens').conditions.pop();
+
+  const edge = graph.incoming.get('export-feed').find((item) => item.from === 'holds');
+  edge.stopsAt = 'Private playback queue';
+  const stopped = computeStrike(graph, { prompt: 'Replace export-feed with live search' });
+  assert.deepEqual(stopped.transplants, []);
+  assert.match(formatStrikeMarkdown(stopped), /Recheck premise at stops_at: Private playback queue/);
+  assert.ok(!stopped.untouched.some((item) => item.conceptId === 'holds'));
+
+  graph.recordsById.get('challenge-lens').conditions.push('contextual-learning#challenge-blind');
+  const negative = computeStrike(graph, { prompt: 'Replace challenge-scoring with badges' });
+  assert.deepEqual(negative.transplants, []);
+  assert.ok(negative.reopened.some((item) => item.relationType === 'forbids'));
+});
+
+test('strike protects shared helpers, shared file owners and surviving tests', (t) => {
+  const dir = makeHyperspaceFixture();
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'src', 'website.mjs'), [
+    'import { fmt } from "./utils/format.mjs";',
+    'import { passthrough } from "./bridge.mjs";',
+    'export function renderCatalog() { return fmt(passthrough("ok")); }',
+  ].join('\n'));
+  const graph = loadConceptorGraph(dir);
+  const options = { retireIds: ['public-website'] };
+  const result = computeStrike(graph, options);
+  assert.deepEqual(result.vaporize.codeFiles, ['src/website.mjs']);
+  assert.deepEqual(result.vaporize.testFiles, ['tests/website.test.mjs']);
+  assert.ok(result.inspectFiles.includes('src/utils/format.mjs'));
+  assert.ok(result.inspectFiles.includes('src/bridge.mjs'));
+  graph.lensMatches.get('playback-lens').files.push('src/website.mjs');
+  const shared = computeStrike(graph, { ...options, files: ['src/website.mjs'] });
+  assert.deepEqual(shared.vaporize.codeFiles, []);
+  assert.deepEqual(shared.vaporize.testFiles, []);
+  assert.ok(shared.inspectFiles.includes('src/website.mjs'));
+  writeFileSync(join(dir, 'src', 'dynamic.mjs'), 'export const load = () => import("./website.mjs");');
+  const dynamic = computeStrike(loadConceptorGraph(dir), options);
+  assert.deepEqual(dynamic.vaporize.codeFiles, []);
+  assert.ok(dynamic.inspectFiles.includes('src/website.mjs'));
+  writeFileSync(join(dir, 'src', 'dynamic.mjs'), '');
+  writeFileSync(join(dir, 'tests', 'mixed.test.mjs'), 'import "../src/website.mjs"; import "../src/player.mjs";');
+  const mixed = computeStrike(loadConceptorGraph(dir), options);
+  assert.deepEqual(mixed.vaporize.codeFiles, []);
+  assert.deepEqual(mixed.vaporize.testFiles, []);
+  assert.ok(mixed.inspectFiles.includes('src/website.mjs'));
 });
 
 test('negative firewalls catch transitive forbids import in checkStore and block live edit in PreToolUse hook', () => {
@@ -469,6 +605,7 @@ test('studio serves live HTTP endpoints on 127.0.0.1 and CLI slice alias matches
     const htmlContent = readFileSync(exp.outputPath, 'utf8');
     assert.match(htmlContent, /CONCEPTOR ORBITAL STUDIO/);
     assert.match(htmlContent, /contextual-learning/);
+    assert.match(htmlContent, /activeDiff\.reworded/);
 
     const srv = await startStudioServer({ rootDir: dir, port: 0 });
     try {

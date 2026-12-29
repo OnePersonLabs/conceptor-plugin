@@ -135,7 +135,7 @@ export function renderStudioHtml(payload) {
 <header>
   <h1>CONCEPTOR ORBITAL STUDIO</h1>
   <form class="strike-form" id="strikeForm">
-    <input id="strikeInput" placeholder='Preview an orbital strike: e.g. "Scrap the public website, keep catalog internal"' />
+    <input id="strikeInput" placeholder='Preview a pivot with a concept ID or alias, e.g. "Scrap public-website"' />
     <button type="submit">Strike Preview</button>
   </form>
 </header>
@@ -231,12 +231,16 @@ function renderInspector() {
     + '</div>';
   if (activeStrike) {
     html += '<div class="card"><h3>Orbital Strike Preview</h3><pre>'
+      + 'Review intent: ' + esc(activeStrike.intentIssues?.join('; ') || 'none') + '\\n'
       + 'Retire: ' + esc(activeStrike.retiredConceptIds?.join(', ') || 'none') + '\\n'
+      + 'Inspect: ' + esc(activeStrike.inspectFiles?.join(', ') || 'none') + '\\n'
+      + 'Inspect checks: ' + esc(activeStrike.inspectChecks?.join(', ') || 'none') + '\\n'
       + 'Vaporize code: ' + esc(activeStrike.vaporize?.codeFiles?.join(', ') || 'none') + '\\n'
       + 'Orphan tests: ' + esc(activeStrike.vaporize?.testFiles?.join(', ') || 'none') + '\\n'
-      + 'Transplants: ' + esc(activeStrike.transplants?.map(t => t.conditions + ' -> ' + t.target).join('; ') || 'none') + '\\n'
-      + 'Reopened: ' + esc(activeStrike.reopened?.map(r => r.conceptId).join(', ') || 'none') + '\\n'
-      + 'Tripwires: ' + esc(activeStrike.tripwires?.map(t => t.ref).join(', ') || 'none')
+      + 'Transfer candidates: ' + esc(activeStrike.transplants?.map(t => t.conditions + ' -> ' + t.target).join('; ') || 'none') + '\\n'
+      + 'Reopened: ' + esc(activeStrike.reopened?.map(r => r.conceptId + ' -- ' + r.reason).join('; ') || 'none') + '\\n'
+      + 'Tripwires: ' + esc(activeStrike.tripwires?.map(t => t.ref).join(', ') || 'none') + '\\n'
+      + 'Other premises: ' + esc(activeStrike.premisesToReview?.join(', ') || 'none')
       + '</pre></div>';
   }
   if (activeDiff) {
@@ -244,10 +248,11 @@ function renderInspector() {
     const ad = (activeDiff.added || []).map(x => '+ ' + x.summary);
     const rt = (activeDiff.retired || []).map(x => '- ' + x.summary);
     const br = (activeDiff.broken || []).map(x => '! ' + x.summary);
-    const rows = [...ad, ...ev, ...rt, ...br];
+    const review = (activeDiff.reworded || []).map(x => '? ' + x.summary);
+    const rows = [...ad, ...ev, ...rt, ...review, ...br];
     html += '<div class="card"><h3>Timeline Meaning Diff (' + esc(activeDiff.baseRef) + '..' + esc(activeDiff.headRef) + ')</h3><pre>'
       + esc((activeDiff.stats?.filesChanged ?? 0) + ' files changed | verdict: ' + (activeDiff.verdict || 'unchanged'))
-      + (rows.length ? '\\n' + esc(rows.join('\\n')) : '\\n0 relations moved')
+      + (rows.length ? '\\n' + esc(rows.join('\\n')) : '\\nNo structural findings')
       + '</pre></div>';
   }
   if (n) {

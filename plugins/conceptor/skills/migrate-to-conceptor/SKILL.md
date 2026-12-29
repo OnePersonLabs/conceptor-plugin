@@ -13,8 +13,10 @@ Keep the migration calm, transparent, reversible, and low-cognitive-load. Never 
 2. If the checkout has uncommitted edits or hidden index flags, help the user get to a clean recovery point (checkpoint commit or stash) before creating `.conceptor/`.
 3. Once clean (with user confirmation), create a local safety tag:
    `git tag conceptor-pre-adopt-<YYYYMMDD-HHMMSS>`
-   and present the exact **1-command undo** up front:
-   `git checkout conceptor-pre-adopt-<YYYYMMDD-HHMMSS> -- . && rm -rf .conceptor`
+   Explain how to undo adoption before writing. Compare with the tag and
+   inspect untracked files and later edits. Reverse only adoption-owned
+   changes. Preserve existing records, later decisions and unrelated work.
+   If ownership overlaps, show the affected paths before removing anything.
 
 ## 2. Deep tool reconnaissance
 

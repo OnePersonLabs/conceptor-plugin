@@ -347,12 +347,12 @@ export function resolveImportSpecifier(fromRelPath, specifier, projectFilesOrMap
   return null;
 }
 
-function collectPackageEntrypoints(rootDir, fileMap) {
+function collectPackageEntrypoints(rootDir, fileMap, fileOverrides) {
   const entries = new Set();
   const pkgPath = join(rootDir, 'package.json');
-  if (!existsSync(pkgPath)) return entries;
+  if (fileOverrides ? !fileOverrides.has('package.json') : !existsSync(pkgPath)) return entries;
   try {
-    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+    const pkg = JSON.parse(fileOverrides ? fileOverrides.get('package.json').toString('utf8') : readFileSync(pkgPath, 'utf8'));
     const addValue = (val) => {
       if (typeof val === 'string') {
         const hit = findInFileSet(val, fileMap);
@@ -413,8 +413,9 @@ export function buildCodeGraph(rootDir, projectFiles, fileOverrides = null) {
     if (!CODE_EXTENSIONS.has(ext)) continue;
 
     let text = null;
-    if (fileOverrides && fileOverrides.has(f)) {
-      text = fileOverrides.get(f);
+    if (fileOverrides) {
+      if (!fileOverrides.has(f)) throw new Error('Missing snapshot content for ' + f);
+      text = fileOverrides.get(f).toString('utf8');
     } else {
       const abs = join(absRoot, f);
       if (!existsSync(abs)) continue;
@@ -440,7 +441,7 @@ export function buildCodeGraph(rootDir, projectFiles, fileOverrides = null) {
     }
   }
 
-  const declaredEntrypoints = collectPackageEntrypoints(absRoot, fileMap);
+  const declaredEntrypoints = collectPackageEntrypoints(absRoot, fileMap, fileOverrides);
   for (const f of files) {
     if (roleOf.get(f) !== 'code') continue;
     if (matchesAnyGlob(f, CONVENTIONAL_ENTRYPOINT_PATTERNS)) {
