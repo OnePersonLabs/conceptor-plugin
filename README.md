@@ -116,7 +116,7 @@ To enable Conceptor's lightweight orientation and integrity hooks in Codex, ensu
 
 ### 2. Scan or migrate an existing repository
 
-To assimilate a brownfield repo or existing SDD setup (OpenSpec, Spec Kit, GSD, Superpowers, Gemini Conductor, ADRs, `CLAUDE.md`, plus opt-in local chat logs) with 1-command Git rollback, run `/conceptor:migrate-to-conceptor` in Claude Code or `$conceptor:migrate-to-conceptor` in Codex / Antigravity, or run `node plugins/conceptor/bin/conceptor.mjs xray --root .` from the CLI.
+To assimilate a brownfield repo or existing SDD setup (OpenSpec, Spec Kit, Google EGM, GSD, Superpowers, Gemini Conductor, ADRs, `CLAUDE.md`, plus opt-in local chat logs) with 1-command Git rollback, run `/conceptor:migrate-to-conceptor` in Claude Code or `$conceptor:migrate-to-conceptor` in Codex / Antigravity, or run `node plugins/conceptor/bin/conceptor.mjs xray --root .` from the CLI.
 
 To start on a brand-new idea, talk through your design normally and run `$conceptor:reconcile-and-learn`. You never write YAML by hand. To eject anytime, run `$conceptor:migrate-from-conceptor`, which exports cleanly to plain Markdown or any SDD format via `.conceptor-temp` deactivation and 1-command undo.
 
